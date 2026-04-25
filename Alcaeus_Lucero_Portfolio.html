@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alcaeus Lucero — Portfolio</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --accent: #6366F1;
+      --accent-light: #818CF8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --dark: #0F172A;
+      --dark2: #1E293B;
+      --mid: #64748B;
+      --light: #94A3B8;
+      --white: #FFFFFF;
+      --gray: #F8FAFC;
+      --card: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--white);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8%;
+      height: 72px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      color: var(--dark);
+      letter-spacing: -1px;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mid);
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--dark);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ─── COVER ─── */
+    #cover {
+      min-height: 100vh;
+      max-width: 100%;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      background: var(--dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 40%);
+      opacity: 0.8;
+    }
+
+    .cover-glow {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+    }
+
+    .cover-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 8%;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .cover-tag {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--accent-light);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border-radius: 100px;
+      margin-bottom: 32px;
+      animation: fadeInUp 0.8s ease backwards;
+    }
+
+    .cover-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(56px, 8vw, 100px);
+      color: var(--white);
+      line-height: 0.9;
+      letter-spacing: -3px;
+      margin-bottom: 16px;
+      animation: fadeInUp 0.8s ease 0.2s backwards;
+    }
+
+    .cover-name span {
+      background: linear-gradient(90deg, var(--accent-light), #C084FC);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-role {
+      font-size: clamp(16px, 2vw, 22px);
+      color: var(--light);
+      font-weight: 400;
+      margin-bottom: 48px;
+      letter-spacing: 0.5px;
+      animation: fadeInUp 0.8s ease 0.4s backwards;
+    }
+
+    .cover-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 56px;
+      animation: fadeInUp 0.8s ease 0.6s backwards;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      padding: 8px 20px;
+      border-radius: 100px;
+      transition: all 0.3s ease;
+    }
+
+    .pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border-color: var(--accent-light);
+    }
+
+    .cover-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      animation: fadeInUp 0.8s ease 0.8s backwards;
+    }
+
+    .cover-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent);
+      color: var(--white);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 18px 36px;
+      border-radius: 12px;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .cover-cta:hover {
+      background: #4F46E5;
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px -10px rgba(99, 102, 241, 0.5);
+    }
+
+    .cover-cta-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 18px 36px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .cover-cta-ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .cover-scroll {
+      position: absolute;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scroll-line {
+      width: 2px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      border-radius: 2px;
+      animation: scrollPulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes scrollPulse {
+      0% {
+        transform: scaleY(0.2);
+        transform-origin: top;
+        opacity: 0;
+      }
+
+      50% {
+        transform: scaleY(1);
+        transform-origin: top;
+        opacity: 1;
+      }
+
+      100% {
+        transform: scaleY(0.2);
+        transform-origin: bottom;
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header {
+      margin-bottom: 64px;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      opacity: 0.8;
+    }
+
+    .section-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(32px, 5vw, 48px);
+      color: var(--dark);
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+    }
+
+    .section-line {
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      margin-top: 24px;
+      border-radius: 10px;
+    }
+
+    /* ─── ABOUT ─── */
+    #about {
+      background: var(--gray);
+      max-width: 100%;
+      padding: 120px 8%;
+    }
+
+    .about-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text p {
+      font-size: 16px;
+      color: var(--mid);
+      margin-bottom: 24px;
+      font-weight: 400;
+      line-height: 1.8;
+    }
+
+    .about-text strong {
+      color: var(--dark);
+      font-weight: 600;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-number {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 42px;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ─── SKILLS ─── */
+    #skills {
+      padding: 120px 8%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 20px;
+    }
+
+    .skill-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: default;
+    }
+
+    .skill-card:hover {
+      border-color: var(--accent-light);
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1);
+    }
+
+    .skill-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: inline-block;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    .skill-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .skill-type {
+      font-size: 12px;
+      color: var(--light);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .skills-divider {
+      margin: 48px 0 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .skills-divider-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+
+    .skills-divider-line {
+      flex: 1;
+      height: 1px;
+      background: #E8E8F0;
+    }
+
+    /* ─── SERVICES ─── */
+    #services {
+      background: var(--gray);
+      max-width: 100%;
+      padding: 120px 8%;
+    }
+
+    .services-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+    }
+
+    .service-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 48px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card:hover {
+      box-shadow: 0 30px 50px -12px rgba(99, 102, 241, 0.15);
+      transform: translateY(-10px);
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    .service-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--accent-glow);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 32px;
+      color: var(--accent);
+    }
+
+    .service-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--dark);
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .service-desc {
+      font-size: 15px;
+      color: var(--mid);
+      margin-bottom: 32px;
+      line-height: 1.8;
+    }
+
+    .service-list {
+      list-style: none;
+    }
+
+    .service-list li {
+      font-size: 14px;
+      color: var(--mid);
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .service-list li::before {
+      content: "✓";
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    /* ─── PROJECTS ─── */
+    #projects {
+      padding: 120px 8%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .project-card {
+      background: var(--white);
+      border-radius: 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .project-card:hover {
+      box-shadow: 0 40px 60px -15px rgba(0, 0, 0, 0.1);
+      transform: translateY(-8px);
+    }
+
+    .project-body {
+      padding: 60px;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .project-badge {
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+    }
+
+    .project-role {
+      font-size: 13px;
+      color: var(--light);
+      font-weight: 600;
+    }
+
+    .project-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 36px;
+      color: var(--dark);
+      letter-spacing: -1.5px;
+      margin-bottom: 8px;
+    }
+
+    .project-subtitle {
+      font-size: 15px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .project-desc {
+      font-size: 16px;
+      color: var(--mid);
+      margin-bottom: 40px;
+      line-height: 1.8;
+    }
+
+    .features-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--dark);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 40px;
+    }
+
+    .feature-list li {
+      font-size: 14px;
+      color: var(--mid);
+      padding: 6px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .feature-list li::before {
+      content: "→";
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tool-tag {
+      background: var(--gray);
+      color: var(--mid);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .project-visual {
+      background: #F1F5F9;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .project-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .project-card:hover .project-visual img {
+      transform: scale(1.05);
+    }
+
+    .project-visual-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.05), transparent);
+      pointer-events: none;
+    }
+
+    /* ─── CONTACT ─── */
+    #contact {
+      background: var(--dark);
+      max-width: 100%;
+      padding: 140px 8%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #contact::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 100%, var(--accent-glow) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .contact-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    #contact .section-tag {
+      color: var(--accent-light);
+      opacity: 1;
+    }
+
+    #contact .section-title {
+      color: var(--white);
+    }
+
+    #contact .section-line {
+      margin: 24px auto 0;
+    }
+
+    .contact-sub {
+      font-size: 18px;
+      color: var(--light);
+      margin: 32px 0 64px;
+      line-height: 1.6;
+    }
+
+    .contact-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+
+    .contact-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 32px;
+      text-align: left;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .contact-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--accent-light);
+      transform: translateY(-5px);
+    }
+
+    .contact-card-label {
+      font-size: 12px;
+      color: var(--light);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .contact-card-value {
+      font-size: 16px;
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .contact-footer {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.3);
+      margin-top: 80px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 800px) {
+      nav {
+        padding: 0 24px;
+      }
+
+      .nav-links {
+        gap: 16px;
+      }
+
+      section {
+        padding: 72px 24px;
+      }
+
+      #cover,
+      #about,
+      #services,
+      #contact {
+        padding: 72px 24px;
+      }
+
+      .cover-content {
+        padding: 0 24px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+
+      .project-visual {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">AL<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- COVER -->
+  <section id="cover">
+    <div class="cover-grid"></div>
+    <div class="cover-glow"></div>
+    <div class="cover-content">
+      <div class="cover-tag">Open to opportunities</div>
+      <div class="cover-name">ALCAEUS<br><span>LUCERO</span></div>
+      <div class="cover-role">BSIT – Mobile & Web Applications &nbsp;·&nbsp; National University – Dasmariñas</div>
+      <div class="cover-pills">
+        <span class="pill">Virtual Assistant</span>
+        <span class="pill">Web Developer</span>
+        <span class="pill">Project Coordinator</span>
+        <span class="pill">Backend Integration</span>
+      </div>
+      <div class="cover-cta-group">
+        <a href="#projects" class="cover-cta">View My Projects</a>
+        <a href="#contact" class="cover-cta-ghost">Get in Touch</a>
+      </div>
+    </div>
+    <div class="cover-scroll">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-inner">
+      <div class="section-header">
+        <div class="section-tag">01 — About Me</div>
+        <h2 class="section-title">Builder. Organizer.<br>Problem Solver.</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>I'm a <strong>second-year BSIT student</strong> specializing in Mobile & Web Applications at National
+            University – Dasmariñas, Philippines. I don't just study tech — I build with it.</p>
+          <p>From leading a full team as a <strong>Project Manager</strong> on PrintPro, to going solo on FitFuel, I
+            bring initiative and accountability to every project I touch. My internship at the Municipality of Silang
+            gave me real-world experience in professional administrative environments.</p>
+          <p>I'm actively looking for <strong>Virtual Assistant</strong> or <strong>junior tech roles</strong> where I
+            can contribute technical skills, organizational discipline, and a genuine drive to deliver quality work.</p>
+        </div>
+        <div class="about-stats">
+          <div class="stat-card">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Projects Built</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">2+</div>
+            <div class="stat-label">Years Studying IT</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">10+</div>
+            <div class="stat-label">Technologies Used</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">1</div>
+            <div class="stat-label">Real-World Internship</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-header">
+      <div class="section-tag">02 — Skills</div>
+      <h2 class="section-title">What I Work With</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-name">HTML5 & CSS3</div>
+        <div class="skill-type">Frontend</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">⚡</div>
+        <div class="skill-name">JavaScript</div>
+        <div class="skill-type">Frontend</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">☕</div>
+        <div class="skill-name">Java</div>
+        <div class="skill-type">Backend</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🐍</div>
+        <div class="skill-name">Python</div>
+        <div class="skill-type">Backend</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🖥️</div>
+        <div class="skill-name">Visual Basic</div>
+        <div class="skill-type">Desktop</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🐘</div>
+        <div class="skill-name">PHP</div>
+        <div class="skill-type">Backend</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">📱</div>
+        <div class="skill-name">Android Studio</div>
+        <div class="skill-type">Mobile</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔥</div>
+        <div class="skill-name">Firebase</div>
+        <div class="skill-type">Cloud / DB</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🗄️</div>
+        <div class="skill-name">MySQL</div>
+        <div class="skill-type">Database</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔀</div>
+        <div class="skill-name">Git & GitHub</div>
+        <div class="skill-type">Version Control</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🎨</div>
+        <div class="skill-name">Figma</div>
+        <div class="skill-type">UI Design</div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🏗️</div>
+        <div class="skill-name">Bootstrap</div>
+        <div class="skill-type">CSS Framework</div>
+      </div>
+    </div>
+
+    <div class="skills-divider">
+      <div class="skills-divider-label">Professional Skills</div>
+      <div class="skills-divider-line"></div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">Project Management</div>
+        <div class="skill-type">Leadership</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">⚙️</div>
+        <div class="skill-name">Systems Analysis</div>
+        <div class="skill-type">Planning</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🔌</div>
+        <div class="skill-name">Backend Integration</div>
+        <div class="skill-type">Technical</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">🗄️</div>
+        <div class="skill-name">Data Entry & Mgmt</div>
+        <div class="skill-type">Admin</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">📅</div>
+        <div class="skill-name">Email & Calendar</div>
+        <div class="skill-type">VA Skills</div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-icon">📄</div>
+        <div class="skill-name">Document Processing</div>
+        <div class="skill-type">Admin</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="services-inner">
+      <div class="section-header">
+        <div class="section-tag">03 — Services</div>
+        <h2 class="section-title">How I Can Help You</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">💼</div>
+          <div class="service-title">Virtual Assistance</div>
+          <div class="service-desc">Reliable remote support for day-to-day business operations, keeping your workflow
+            organized and efficient.</div>
+          <ul class="service-list">
+            <li>Email drafting & inbox management</li>
+            <li>Calendar scheduling & coordination</li>
+            <li>Data entry & spreadsheet management</li>
+            <li>Document formatting & filing</li>
+            <li>Research & reporting tasks</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🌐</div>
+          <div class="service-title">Web Development</div>
+          <div class="service-desc">Building functional, user-friendly web systems from frontend to backend, ready for
+            real users.</div>
+          <ul class="service-list">
+            <li>HTML/CSS/JS frontend development</li>
+            <li>Backend with Python (Flask) or PHP</li>
+            <li>MySQL & SQLite database design</li>
+            <li>Web application deployment</li>
+            <li>UI design & prototyping in Figma</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">📊</div>
+          <div class="service-title">Project Support</div>
+          <div class="service-desc">Coordination and planning support to keep your team aligned and deliverables on
+            track.</div>
+          <ul class="service-list">
+            <li>Requirements gathering & documentation</li>
+            <li>Sprint planning & task tracking</li>
+            <li>Team communication facilitation</li>
+            <li>Progress reporting & status updates</li>
+            <li>Risk identification & issue logging</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">📱</div>
+          <div class="service-title">Mobile & Backend Dev</div>
+          <div class="service-desc">Android app development and backend integration for mobile-first solutions using
+            modern tools.</div>
+          <ul class="service-list">
+            <li>Android app development (Android Studio)</li>
+            <li>Firebase integration & real-time sync</li>
+            <li>PHP REST API development</li>
+            <li>Online database setup & management</li>
+            <li>Backend-to-frontend integration</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-header">
+      <div class="section-tag">04 — Projects</div>
+      <h2 class="section-title">What I've Built</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="projects-list">
+
+      <!-- PrintPro -->
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-badge">Web Application</span>
+            <span class="project-role">Full-Stack Developer</span>
+          </div>
+          <div class="project-name">PrintPro</div>
+          <div class="project-subtitle">Printing Business Management System</div>
+          <div class="project-desc">
+            An automated system designed to streamline printing business operations. It handles order tracking from
+            submission to pickup, manages inventory levels in real-time, and generates sales reports.
+          </div>
+          <div class="features-label">Key Features</div>
+          <ul class="feature-list">
+            <li>Automated order workflow and status tracking</li>
+            <li>Inventory management with low-stock alerts</li>
+            <li>Dashboard for sales analytics and daily reporting</li>
+            <li>Customer database with order history</li>
+          </ul>
+          <div class="tools-row">
+            <span class="tool-tag">PHP</span>
+            <span class="tool-tag">JavaScript</span>
+            <span class="tool-tag">MySQL</span>
+            <span class="tool-tag">Bootstrap</span>
+          </div>
+        </div>
+        <div class="project-visual" style="padding:0;overflow:hidden;background:#f8fafc;">
+          <img src="PrintProSS.png" style="width:100%;height:100%;object-fit:cover;object-position:top;"
+            alt="PrintPro Screenshot" />
+        </div>
+      </div>
+
+      <!-- ISKOnek SIS -->
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-badge">Desktop App</span>
+            <span class="project-role">Backend Developer & Integration Lead</span>
+          </div>
+          <div class="project-name">ISKOnek SIS</div>
+          <div class="project-subtitle">Student Information System</div>
+          <div class="project-desc">
+            A streamlined desktop application built in a 2-week sprint, designed to manage student administration and
+            academic records. Provides a centralized hub for students to view personal information, payment history,
+            class schedules, and upload IDs.
+          </div>
+          <div class="features-label">Key Features</div>
+          <ul class="feature-list">
+            <li>Student profile, records, and personal information management</li>
+            <li>Payment transaction history and tracking</li>
+            <li>Class schedule viewer per enrolled student</li>
+            <li>ID upload and validation module</li>
+            <li>Centralized admin interface for real-time data management</li>
+          </ul>
+          <div class="tools-row">
+            <span class="tool-tag">Java</span>
+            <span class="tool-tag">JavaFX</span>
+            <span class="tool-tag">MySQL</span>
+          </div>
+        </div>
+        <div class="project-visual"
+          style="background:linear-gradient(145deg,#1e3a5f 0%,#0f2744 100%);padding:32px;display:flex;flex-direction:column;gap:12px;justify-content:center;">
+          <div
+            style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:9px;color:#64B5F6;letter-spacing:2px;font-weight:700;margin-bottom:6px;">STUDENT
+              PROFILE</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div
+                style="width:32px;height:32px;border-radius:50%;background:#1565C0;display:flex;align-items:center;justify-content:center;font-size:14px;">
+                👤</div>
+              <div>
+                <div style="font-size:12px;color:#fff;font-weight:600;">Juan Dela Cruz</div>
+                <div style="font-size:10px;color:#90CAF9;">BSIT — 2nd Year</div>
+              </div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:9px;color:#64B5F6;letter-spacing:2px;font-weight:700;margin-bottom:8px;">CLASS
+              SCHEDULE</div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:#CFD8DC;"><span>Web
+                  Systems</span><span style="color:#A5D6A7;">7:30 AM</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:#CFD8DC;"><span>Data
+                  Structures</span><span style="color:#A5D6A7;">10:00 AM</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;color:#CFD8DC;"><span>Database
+                  Mgmt</span><span style="color:#FFD54F;">1:00 PM</span></div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:14px 16px;">
+            <div style="font-size:9px;color:#64B5F6;letter-spacing:2px;font-weight:700;margin-bottom:8px;">PAYMENT
+              STATUS</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:11px;color:#fff;font-weight:600;">Tuition Fee</div>
+                <div style="font-size:10px;color:#90CAF9;">1st Semester 2024</div>
+              </div>
+              <div
+                style="background:#1B5E20;color:#A5D6A7;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;">
+                PAID</div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:4px;">
+            <div style="font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:1px;">ISKOnek SIS — Desktop App</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FitFuel -->
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-badge">Web Design</span>
+            <span class="project-role">UI/UX Designer & Developer</span>
+          </div>
+          <div class="project-name">FitFuel</div>
+          <div class="project-subtitle">Fitness & Nutrition Landing Page</div>
+          <div class="project-desc">
+            A high-conversion landing page for a health and fitness brand. Focused on responsive design and modern
+            aesthetics to showcase meal plans and training programs.
+          </div>
+          <div class="features-label">Key Features</div>
+          <ul class="feature-list">
+            <li>Fully responsive layout (Mobile, Tablet, Desktop)</li>
+            <li>Modern UI with glassmorphism elements</li>
+            <li>Interactive pricing tables and CTA sections</li>
+            <li>Optimized performance for fast loading</li>
+          </ul>
+          <div class="tools-row">
+            <span class="tool-tag">HTML5</span>
+            <span class="tool-tag">CSS3</span>
+            <span class="tool-tag">JavaScript</span>
+            <span class="tool-tag">Figma</span>
+          </div>
+        </div>
+        <div class="project-visual" style="padding:0;overflow:hidden;background:#f8fafc;">
+          <img src="FitFuelSS.png" style="width:100%;height:100%;object-fit:cover;object-position:top;"
+            alt="FitFuel Screenshot" />
+        </div>
+      </div>
+
+      <!-- GrowBit -->
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-meta">
+            <span class="project-badge">Android App</span>
+            <span class="project-role">Backend Developer & Integration</span>
+          </div>
+          <div class="project-name">GrowBit</div>
+          <div class="project-subtitle">Habit Tracking Android Application</div>
+          <div class="project-desc">
+            A mobile habit tracking app where users set personal goals and build consistency through a day-streak
+            engagement system. Backend logic, PHP API layer, and Firebase integration were my primary responsibilities
+            on the team.
+          </div>
+          <div class="features-label">Key Features</div>
+          <ul class="feature-list">
+            <li>User-defined habit creation and goal tracking</li>
+            <li>Day-streak system to drive daily accountability</li>
+            <li>Streak reset logic with real-time progress updates</li>
+            <li>Firebase for real-time cloud sync across sessions</li>
+            <li>PHP REST API connecting Android frontend to online MySQL database</li>
+          </ul>
+          <div class="tools-row">
+            <span class="tool-tag">Android Studio</span>
+            <span class="tool-tag">Java/Kotlin</span>
+            <span class="tool-tag">Firebase</span>
+            <span class="tool-tag">PHP</span>
+            <span class="tool-tag">MySQL (Online)</span>
+          </div>
+        </div>
+
+        <div class="project-visual" style="padding:0;overflow:hidden;background:#2d4a1e;">
+          <img src="GrowbitSS.png" style="width:100%;height:100%;object-fit:cover;object-position:top;"
+            alt="GrowBit Screenshot" />
+        </div>
+      </div>
+
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="section-header">
+        <div class="section-tag">05 — Contact</div>
+        <h2 class="section-title">Let's Work Together</h2>
+        <div class="section-line"></div>
+      </div>
+      <p class="contact-sub">
+        I'm open to Virtual Assistant roles, junior web development positions,<br>
+        Android projects, and project support opportunities.
+      </p>
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="contact-card-label">Phone</div>
+          <div class="contact-card-value">0945-145-9177</div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-label">Email</div>
+          <div class="contact-card-value">alcaeusposa@gmail.com</div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-label">LinkedIn</div>
+          <div class="contact-card-value">linkedin.com/in/alcaeus-lucero</div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-card-label">Location</div>
+          <div class="contact-card-value">Philippines (Remote-Ready)</div>
+        </div>
+      </div>
+      <div class="contact-footer">
+        © 2025 Alcaeus Lucero &nbsp;·&nbsp; BSIT – Mobile & Web Applications &nbsp;·&nbsp; National University –
+        Dasmariñas
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const observerOptions = {
+      threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+
+</html>
