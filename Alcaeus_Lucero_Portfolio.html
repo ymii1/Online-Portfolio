@@ -25,6 +25,8 @@
       --card-border: rgba(0, 0, 0, 0.05);
       --divider: #E8E8F0;
       --visual-bg: #F1F5F9;
+      --cover-bg: #0F172A;
+      --cover-text: #FFFFFF;
     }
 
     body.dark-mode {
@@ -40,6 +42,8 @@
       --card-border: rgba(255, 255, 255, 0.05);
       --divider: #1E293B;
       --visual-bg: #1E293B;
+      --cover-bg: #020617;
+      --cover-text: #F8FAFC;
     }
 
     * {
@@ -156,7 +160,7 @@
       padding: 0;
       display: flex;
       align-items: center;
-      background: var(--dark);
+      background: var(--cover-bg);
       position: relative;
       overflow: hidden;
     }
@@ -207,7 +211,7 @@
       font-family: 'Montserrat', sans-serif;
       font-weight: 900;
       font-size: clamp(56px, 8vw, 100px);
-      color: var(--white);
+      color: var(--cover-text);
       line-height: 0.9;
       letter-spacing: -3px;
       margin-bottom: 16px;
@@ -250,7 +254,7 @@
 
     .pill:hover {
       background: rgba(255, 255, 255, 0.08);
-      color: var(--white);
+      color: var(--cover-text);
       border-color: var(--accent-light);
     }
 
@@ -266,7 +270,7 @@
       align-items: center;
       gap: 12px;
       background: var(--accent);
-      color: var(--white);
+      color: var(--cover-text);
       font-size: 15px;
       font-weight: 600;
       padding: 18px 36px;
@@ -300,8 +304,8 @@
 
     .cover-cta-ghost:hover {
       background: rgba(255, 255, 255, 0.05);
-      border-color: var(--white);
-      color: var(--white);
+      border-color: var(--cover-text);
+      color: var(--cover-text);
     }
 
     .cover-scroll {
@@ -785,7 +789,7 @@
 
     /* ─── CONTACT ─── */
     #contact {
-      background: var(--dark);
+      background: var(--cover-bg);
       max-width: 100%;
       padding: 140px 8%;
       text-align: center;
@@ -814,7 +818,7 @@
     }
 
     #contact .section-title {
-      color: var(--white);
+      color: var(--cover-text);
     }
 
     #contact .section-line {
@@ -862,7 +866,7 @@
 
     .contact-card-value {
       font-size: 16px;
-      color: var(--white);
+      color: var(--cover-text);
       font-weight: 600;
     }
 
