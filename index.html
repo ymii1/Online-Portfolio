@@ -14,6 +14,10 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap"
     rel="stylesheet">
+  <!-- Devicon for official tech logos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+  <!-- Font Awesome for contact icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     :root {
       --accent: #6366F1;
@@ -477,16 +481,50 @@
       margin: 0 auto;
     }
 
+    /* Category group wrapper */
+    .skill-group {
+      margin-bottom: 48px;
+    }
+
+    .skill-group:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Category heading row */
+    .skill-group-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .skill-group-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--dark);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .skill-group-line {
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+
+    /* Icon grid — same as original */
     .skills-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
     }
 
     .skill-card {
       background: var(--white);
       border-radius: 16px;
-      padding: 28px 20px;
+      padding: 24px 16px;
       text-align: center;
       border: 1px solid var(--card-border);
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -495,49 +533,35 @@
 
     .skill-card:hover {
       border-color: var(--accent-light);
-      transform: translateY(-8px) scale(1.02);
-      box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1);
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 16px 24px -6px rgba(99, 102, 241, 0.12);
     }
 
     .skill-icon {
       font-size: 32px;
-      margin-bottom: 12px;
-      display: inline-block;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+    }
+
+    .skill-icon i {
+      font-size: 36px;
+      line-height: 1;
     }
 
     .skill-name {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--dark);
     }
 
     .skill-type {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--light);
-      margin-top: 4px;
+      margin-top: 3px;
       font-weight: 500;
-    }
-
-    .skills-divider {
-      margin: 48px 0 32px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .skills-divider-label {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--dark);
-      white-space: nowrap;
-    }
-
-    .skills-divider-line {
-      flex: 1;
-      height: 1px;
-      background: #E8E8F0;
     }
 
     /* ─── SERVICES ─── */
@@ -838,42 +862,73 @@
       line-height: 1.6;
     }
 
-    .contact-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 24px;
+    /* ─── CONTACT ICONS ─── */
+    .contact-icons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 40px;
       margin-bottom: 80px;
     }
 
-    .contact-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 32px;
-      text-align: left;
-      transition: all 0.3s ease;
+    .contact-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
     }
 
-    .contact-card:hover {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: var(--accent-light);
-      transform: translateY(-5px);
+    .contact-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: rgba(255, 255, 255, 0.7);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
     }
 
-    .contact-card-label {
+    .contact-icon-wrap::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 19px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      opacity: 0;
+      z-index: -1;
+      transition: opacity 0.3s ease;
+    }
+
+    a.contact-icon-item:hover .contact-icon-wrap {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: transparent;
+      color: var(--accent-light);
+      transform: translateY(-6px) scale(1.08);
+      box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.45);
+    }
+
+    a.contact-icon-item:hover .contact-icon-wrap::after {
+      opacity: 0.25;
+    }
+
+    .contact-icon-label {
       font-size: 12px;
-      color: var(--light);
-      font-weight: 700;
-      letter-spacing: 2px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      transition: color 0.3s ease;
     }
 
-    .contact-card-value {
-      font-size: 16px;
-      color: var(--cover-text);
-      font-weight: 600;
+    a.contact-icon-item:hover .contact-icon-label {
+      color: rgba(255, 255, 255, 0.8);
     }
 
     .contact-footer {
@@ -1016,106 +1071,126 @@
       <div class="section-line"></div>
     </div>
 
-    <div class="skills-grid">
-      <div class="skill-card">
-        <div class="skill-icon">🌐</div>
-        <div class="skill-name">HTML5 & CSS3</div>
-        <div class="skill-type">Frontend</div>
+    <!-- Frontend -->
+    <div class="skill-group">
+      <div class="skill-group-header">
+        <span class="skill-group-title">Frontend</span>
+        <div class="skill-group-line"></div>
       </div>
-      <div class="skill-card">
-        <div class="skill-icon">⚡</div>
-        <div class="skill-name">JavaScript</div>
-        <div class="skill-type">Frontend</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">☕</div>
-        <div class="skill-name">Java</div>
-        <div class="skill-type">Backend</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🐍</div>
-        <div class="skill-name">Python</div>
-        <div class="skill-type">Backend</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🖥️</div>
-        <div class="skill-name">Visual Basic</div>
-        <div class="skill-type">Desktop</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🐘</div>
-        <div class="skill-name">PHP</div>
-        <div class="skill-type">Backend</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">📱</div>
-        <div class="skill-name">Android Studio</div>
-        <div class="skill-type">Mobile</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🔥</div>
-        <div class="skill-name">Firebase</div>
-        <div class="skill-type">Cloud / DB</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🗄️</div>
-        <div class="skill-name">MySQL</div>
-        <div class="skill-type">Database</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🔀</div>
-        <div class="skill-name">Git & GitHub</div>
-        <div class="skill-type">Version Control</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🎨</div>
-        <div class="skill-name">Figma</div>
-        <div class="skill-type">UI Design</div>
-      </div>
-      <div class="skill-card">
-        <div class="skill-icon">🏗️</div>
-        <div class="skill-name">Bootstrap</div>
-        <div class="skill-type">CSS Framework</div>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-html5-plain colored"></i></div>
+          <div class="skill-name">HTML5</div>
+          <div class="skill-type">Markup</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-css3-plain colored"></i></div>
+          <div class="skill-name">CSS3</div>
+          <div class="skill-type">Styling</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-javascript-plain colored"></i></div>
+          <div class="skill-name">JavaScript</div>
+          <div class="skill-type">Scripting</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-bootstrap-plain colored"></i></div>
+          <div class="skill-name">Bootstrap</div>
+          <div class="skill-type">CSS Framework</div>
+        </div>
       </div>
     </div>
 
-    <div class="skills-divider">
-      <div class="skills-divider-label">Professional Skills</div>
-      <div class="skills-divider-line"></div>
+    <!-- Backend -->
+    <div class="skill-group">
+      <div class="skill-group-header">
+        <span class="skill-group-title">Backend</span>
+        <div class="skill-group-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-java-plain colored"></i></div>
+          <div class="skill-name">Java</div>
+          <div class="skill-type">Language</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-python-plain colored"></i></div>
+          <div class="skill-name">Python</div>
+          <div class="skill-type">Language</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-php-plain colored"></i></div>
+          <div class="skill-name">PHP</div>
+          <div class="skill-type">Language</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-mysql-plain colored"></i></div>
+          <div class="skill-name">MySQL</div>
+          <div class="skill-type">Database</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-firebase-plain colored"></i></div>
+          <div class="skill-name">Firebase</div>
+          <div class="skill-type">Cloud / DB</div>
+        </div>
+      </div>
     </div>
 
-    <div class="skills-grid">
-      <div class="skill-card reveal">
-        <div class="skill-icon">📊</div>
-        <div class="skill-name">Project Management</div>
-        <div class="skill-type">Leadership</div>
+    <!-- DevOps -->
+    <div class="skill-group">
+      <div class="skill-group-header">
+        <span class="skill-group-title">DevOps</span>
+        <div class="skill-group-line"></div>
       </div>
-      <div class="skill-card reveal">
-        <div class="skill-icon">⚙️</div>
-        <div class="skill-name">Systems Analysis</div>
-        <div class="skill-type">Planning</div>
-      </div>
-      <div class="skill-card reveal">
-        <div class="skill-icon">🔌</div>
-        <div class="skill-name">Backend Integration</div>
-        <div class="skill-type">Technical</div>
-      </div>
-      <div class="skill-card reveal">
-        <div class="skill-icon">🗄️</div>
-        <div class="skill-name">Data Entry & Mgmt</div>
-        <div class="skill-type">Admin</div>
-      </div>
-      <div class="skill-card reveal">
-        <div class="skill-icon">📅</div>
-        <div class="skill-name">Email & Calendar</div>
-        <div class="skill-type">VA Skills</div>
-      </div>
-      <div class="skill-card reveal">
-        <div class="skill-icon">📄</div>
-        <div class="skill-name">Document Processing</div>
-        <div class="skill-type">Admin</div>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-git-plain colored"></i></div>
+          <div class="skill-name">Git</div>
+          <div class="skill-type">Version Control</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-github-original colored"></i></div>
+          <div class="skill-name">GitHub</div>
+          <div class="skill-type">Repository</div>
+        </div>
       </div>
     </div>
+
+    <!-- Developer Tools -->
+    <div class="skill-group">
+      <div class="skill-group-header">
+        <span class="skill-group-title">Developer Tools</span>
+        <div class="skill-group-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-androidstudio-plain colored"></i></div>
+          <div class="skill-name">Android Studio</div>
+          <div class="skill-type">Mobile IDE</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-vscode-plain colored"></i></div>
+          <div class="skill-name">VS Code</div>
+          <div class="skill-type">Editor</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-eclipse-plain colored"></i></div>
+          <div class="skill-name">Eclipse IDE</div>
+          <div class="skill-type">IDE</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-figma-plain colored"></i></div>
+          <div class="skill-name">Figma</div>
+          <div class="skill-type">UI Design</div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-icon"><i class="devicon-visualstudio-plain colored"></i></div>
+          <div class="skill-name">Visual Basic</div>
+          <div class="skill-type">Desktop</div>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <!-- SERVICES -->
@@ -1373,6 +1448,7 @@
         </div>
       </div>
 
+    </div>
   </section>
 
   <!-- CONTACT -->
@@ -1387,24 +1463,51 @@
         I'm open to Virtual Assistant roles, junior web development positions,<br>
         Android projects, and project support opportunities.
       </p>
-      <div class="contact-cards">
-        <div class="contact-card">
-          <div class="contact-card-label">Phone</div>
-          <div class="contact-card-value">0945-145-9177</div>
+
+      <div class="contact-icons">
+
+        <!-- Phone -->
+        <a href="tel:09451459177" class="contact-icon-item">
+          <div class="contact-icon-wrap">
+            <i class="fa-solid fa-phone"></i>
+          </div>
+          <span class="contact-icon-label">Phone</span>
+        </a>
+
+        <!-- Email -->
+        <a href="mailto:alcaeusposa@gmail.com" class="contact-icon-item">
+          <div class="contact-icon-wrap">
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <span class="contact-icon-label">Email</span>
+        </a>
+
+        <!-- LinkedIn -->
+        <a href="https://www.linkedin.com/in/alcaeus-lucero/" target="_blank" rel="noopener noreferrer" class="contact-icon-item">
+          <div class="contact-icon-wrap">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </div>
+          <span class="contact-icon-label">LinkedIn</span>
+        </a>
+
+        <!-- GitHub -->
+        <a href="https://github.com/ymii1" target="_blank" rel="noopener noreferrer" class="contact-icon-item">
+          <div class="contact-icon-wrap">
+            <i class="fa-brands fa-github"></i>
+          </div>
+          <span class="contact-icon-label">GitHub</span>
+        </a>
+
+        <!-- Location — not clickable -->
+        <div class="contact-icon-item">
+          <div class="contact-icon-wrap">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <span class="contact-icon-label">Philippines</span>
         </div>
-        <div class="contact-card">
-          <div class="contact-card-label">Email</div>
-          <div class="contact-card-value">alcaeusposa@gmail.com</div>
-        </div>
-        <div class="contact-card">
-          <div class="contact-card-label">LinkedIn</div>
-          <div class="contact-card-value">linkedin.com/in/alcaeus-lucero</div>
-        </div>
-        <div class="contact-card">
-          <div class="contact-card-label">Location</div>
-          <div class="contact-card-value">Philippines (Remote-Ready)</div>
-        </div>
+
       </div>
+
       <div class="contact-footer">
         © 2025 Alcaeus Lucero &nbsp;·&nbsp; BSIT – Mobile & Web Applications &nbsp;·&nbsp; National University –
         Dasmariñas
@@ -1448,6 +1551,20 @@
     }, observerOptions);
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Skills container entrance animation
+    const skillsContainer = document.getElementById('skillsContainer');
+    if (skillsContainer) {
+      const skillsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            skillsObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      skillsObserver.observe(skillsContainer);
+    }
   </script>
 </body>
 
