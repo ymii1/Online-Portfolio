@@ -33,13 +33,13 @@
       --accent-glow: rgba(99, 102, 241, 0.15);
       --dark: #0F172A;
       --dark2: #1E293B;
-      --mid: #64748B;
-      --light: #94A3B8;
+      --mid: #475569;
+      --light: #64748B;
       --white: #FFFFFF;
       --gray: #F8FAFC;
-      --card-border: rgba(0, 0, 0, 0.06);
-      --divider: #E8E8F0;
-      --visual-bg: #F1F5F9;
+      --card-border: rgba(0, 0, 0, 0.08);
+      --divider: #E2E8F0;
+      --visual-bg: #EEF2FF;
       --cover-bg: #0F172A;
       --cover-text: #FFFFFF;
       --nav-bg: rgba(15, 23, 42, 0.95);
@@ -61,21 +61,12 @@
       --dark: #F8FAFC;
       --dark2: #F1F5F9;
       --mid: #94A3B8;
-      --light: #64748B;
+      --light: #CBD5E1;
       --white: #0F172A;
       --gray: #1E293B;
       --card-border: rgba(255, 255, 255, 0.1);
       --divider: #334155;
-      --visual-bg: #1E293B;
-    }
-
-    body.dark-mode .stat-card,
-    body.dark-mode #skills,
-    body.dark-mode .service-card,
-    body.dark-mode #projects,
-    body.dark-mode .proj-card,
-    body.dark-mode .modal-content {
-      background: var(--white);
+      --visual-bg: #111827;
     }
 
     body.dark-mode .modal-header,
@@ -90,27 +81,18 @@
       border-color: var(--card-border);
     }
 
-    body.dark-mode .progress {
-      background: #334155;
-    }
-
-    body.dark-mode .accordion-button:not(.collapsed) {
-      background: rgba(99, 102, 241, 0.15);
-      color: var(--accent-light);
+    body.dark-mode .accordion-item {
+      background: var(--white);
     }
 
     body.dark-mode .accordion-button {
-      background: var(--gray);
+      background: var(--white);
       color: var(--dark);
     }
 
-    body.dark-mode .accordion-item {
-      background: var(--gray);
-      border-color: var(--card-border) !important;
-    }
-
-    body.dark-mode .accordion-body {
-      color: var(--mid);
+    body.dark-mode .accordion-button:not(.collapsed) {
+      background: var(--visual-bg);
+      color: var(--accent-light);
     }
 
     body.dark-mode .btn-close {
@@ -415,7 +397,7 @@
     }
 
     .stat-card {
-      background: #fff;
+      background: var(--white);
       border-radius: 20px;
       padding: 28px;
       border: 1px solid var(--card-border);
@@ -448,7 +430,7 @@
 
     /* ─── SKILLS ─── */
     #skills {
-      background: #fff;
+      background: var(--white);
     }
 
     /* Progress bar label */
@@ -467,7 +449,7 @@
     .progress {
       height: 8px;
       border-radius: 100px;
-      background: #EEF2FF;
+      background: var(--visual-bg);
     }
 
     .progress-bar {
@@ -570,7 +552,7 @@
     }
 
     .service-card {
-      background: #fff;
+      background: var(--white);
       border-radius: 22px;
       padding: 40px 36px;
       border: 1px solid var(--card-border);
@@ -643,11 +625,11 @@
 
     /* ─── PROJECTS ─── */
     #projects {
-      background: #fff;
+      background: var(--white);
     }
 
     .proj-card {
-      background: #fff;
+      background: var(--white);
       border-radius: 20px;
       border: 1px solid var(--card-border);
       overflow: hidden;
@@ -758,7 +740,7 @@
     }
 
     .accordion-button:not(.collapsed) {
-      background: #EEF2FF;
+      background: var(--visual-bg);
       color: var(--accent);
       box-shadow: none;
     }
@@ -1141,13 +1123,13 @@
             <h6 class="fw-bold mb-3"
               style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Soft Skills</h6>
             <div class="d-flex flex-wrap gap-2">
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Problem Solving</span>
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Teamwork</span>
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Leadership</span>
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Communication</span>
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Time Management</span>
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Adaptability</span>
-              <span class="badge soft-badge" style="background:#EEF2FF;color:var(--accent);">Critical Thinking</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Problem Solving</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Teamwork</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Leadership</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Communication</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Time Management</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Adaptability</span>
+              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Critical Thinking</span>
             </div>
           </div>
         </div>
