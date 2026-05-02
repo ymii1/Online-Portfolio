@@ -141,11 +141,13 @@
       transition: width 0.3s ease;
     }
 
-    .navbar-nav .nav-link:hover {
+    .navbar-nav .nav-link:hover,
+    .navbar-nav .nav-link.active {
       color: #fff !important;
     }
 
-    .navbar-nav .nav-link:hover::after {
+    .navbar-nav .nav-link:hover::after,
+    .navbar-nav .nav-link.active::after {
       width: calc(100% - 1.6rem);
     }
 
@@ -160,6 +162,52 @@
 
     #theme-toggle:hover {
       transform: scale(1.15);
+    }
+
+    /* ─── SCROLL REVEAL & TYPEWRITER ─── */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal-item.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .cursor {
+      display: inline-block;
+      animation: blink 1s step-end infinite;
+      margin-left: 5px;
+      font-weight: 300;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ─── BACK TO TOP ─── */
+    #backToTop {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px -5px rgba(99,102,241,0.4);
+    }
+    #backToTop.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    #backToTop:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px -5px rgba(99,102,241,0.6);
     }
 
     /* ─── HERO / COVER ─── */
@@ -457,6 +505,7 @@
       background: linear-gradient(90deg, var(--accent), var(--accent-light));
       border-radius: 100px;
       transition: width 1.2s ease;
+      width: 0 !important;
     }
 
     /* Category icon grid */
@@ -941,7 +990,9 @@
         <div class="col-md-8">
           <div class="cover-tag">Open to opportunities</div>
           <div class="cover-name">ALCAEUS<br><span>LUCERO</span></div>
-          <div class="cover-role">BSIT – Mobile & Web Applications &nbsp;·&nbsp; National University – Dasmariñas</div>
+          <div class="cover-role" style="min-height: 27px;">
+            <span id="typewriter"></span><span class="cursor">|</span>
+          </div>
           <div class="cover-pills">
             <span class="pill">Virtual Assistant</span>
             <span class="pill">Web Developer</span>
@@ -1071,7 +1122,7 @@
               <span class="skill-bar-pct">90%</span>
             </div>
             <div class="progress">
-              <div class="progress-bar" style="width:90%"></div>
+              <div class="progress-bar" data-width="90%"></div>
             </div>
           </div>
 
@@ -1081,7 +1132,7 @@
               <span class="skill-bar-pct">75%</span>
             </div>
             <div class="progress">
-              <div class="progress-bar" style="width:75%"></div>
+              <div class="progress-bar" data-width="75%"></div>
             </div>
           </div>
 
@@ -1091,7 +1142,7 @@
               <span class="skill-bar-pct">80%</span>
             </div>
             <div class="progress">
-              <div class="progress-bar" style="width:80%"></div>
+              <div class="progress-bar" data-width="80%"></div>
             </div>
           </div>
 
@@ -1101,7 +1152,7 @@
               <span class="skill-bar-pct">70%</span>
             </div>
             <div class="progress">
-              <div class="progress-bar" style="width:70%"></div>
+              <div class="progress-bar" data-width="70%"></div>
             </div>
           </div>
 
@@ -1111,7 +1162,7 @@
               <span class="skill-bar-pct">78%</span>
             </div>
             <div class="progress">
-              <div class="progress-bar" style="width:78%"></div>
+              <div class="progress-bar" data-width="78%"></div>
             </div>
           </div>
 
@@ -1121,7 +1172,7 @@
               <span class="skill-bar-pct">65%</span>
             </div>
             <div class="progress">
-              <div class="progress-bar" style="width:65%"></div>
+              <div class="progress-bar" data-width="65%"></div>
             </div>
           </div>
 
@@ -1709,6 +1760,11 @@
     </div>
   </div>
 
+  <!-- Back to Top -->
+  <button id="backToTop" class="rounded-circle" aria-label="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
   <!-- Bootstrap 5 JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -1721,8 +1777,8 @@
       themeToggle.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
     });
 
-    // Contact form submit handler
-    function submitForm() {
+    // Contact form submit handler (Async with Error Handling)
+    async function submitForm() {
       const name = document.getElementById('contactName').value.trim();
       const email = document.getElementById('contactEmail').value.trim();
       const subject = document.getElementById('contactSubject').value;
@@ -1733,48 +1789,153 @@
         return;
       }
 
-      // Send the form silently in the background using FormSubmit API
-      fetch("https://formsubmit.co/ajax/alcaeusposa@gmail.com", {
-        method: "POST",
-        headers: { 
+      const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
+      const originalBtn = document.querySelector('#contactModal .btn-accent');
+      const originalText = originalBtn.innerHTML;
+      
+      originalBtn.disabled = true;
+      originalBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
+
+      try {
+        const response = await fetch("https://formsubmit.co/ajax/alcaeusposa@gmail.com", {
+          method: "POST",
+          headers: { 
             'Content-Type': 'application/json',
             'Accept': 'application/json'
-        },
-        body: JSON.stringify({
+          },
+          body: JSON.stringify({
             name: name,
             email: email,
             subject: subject,
             message: message
-        })
-      });
+          })
+        });
 
-      const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
-      modal.hide();
+        if (!response.ok) throw new Error('Submission failed');
 
-      // Show success toast / alert
-      const toast = document.createElement('div');
-      toast.className = 'position-fixed bottom-0 end-0 m-4 p-3 rounded-3 text-white';
-      toast.style.cssText = 'background:var(--accent);z-index:9999;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(99,102,241,0.4)';
-      toast.innerHTML = '✅ Message sent successfully! I\'ll be in touch soon.';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 4000);
-
-      document.getElementById('contactForm').reset();
+        modal.hide();
+        showToast('✅ Message sent successfully! I\'ll be in touch soon.', 'var(--accent)');
+        document.getElementById('contactForm').reset();
+      } catch (error) {
+        showToast('❌ Failed to send message. Please try again later.', '#ef4444');
+      } finally {
+        originalBtn.disabled = false;
+        originalBtn.innerHTML = originalText;
+      }
     }
 
-    // Animate progress bars on scroll into view
+    function showToast(message, bgColor) {
+      const toast = document.createElement('div');
+      toast.className = 'position-fixed bottom-0 end-0 m-4 p-3 rounded-3 text-white';
+      toast.style.cssText = `background:${bgColor};z-index:9999;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.2);`;
+      toast.innerHTML = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // Scroll Reveal & Stagger Animation
+    const revealItems = document.querySelectorAll('.stat-card, .skill-card, .service-card, .proj-card, .section-title, .accordion-item');
+    revealItems.forEach(el => el.classList.add('reveal-item'));
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    // Stagger grid items
+    document.querySelectorAll('.row, .skills-grid').forEach(grid => {
+      const cards = grid.querySelectorAll('.reveal-item');
+      cards.forEach((card, i) => {
+        card.style.transitionDelay = `${i * 100}ms`;
+      });
+    });
+
+    revealItems.forEach(item => revealObserver.observe(item));
+
+    // Progress Bars Observer
     const bars = document.querySelectorAll('.progress-bar');
     const barObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const bar = entry.target;
-          bar.style.width = bar.style.width; // trigger reflow
+          bar.style.width = bar.dataset.width;
           barObserver.unobserve(bar);
         }
       });
     }, { threshold: 0.3 });
     bars.forEach(bar => barObserver.observe(bar));
+
+    // Scroll Spy for Navbar
+    const sections = document.querySelectorAll('section[id], #cover');
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    const spyObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === `#${id}`) {
+              link.classList.add('active');
+            }
+          });
+        }
+      });
+    }, { threshold: 0.3, rootMargin: "-10% 0px -70% 0px" });
+
+    sections.forEach(sec => spyObserver.observe(sec));
+
+    // Back to Top functionality
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        backToTop.classList.add('show');
+      } else {
+        backToTop.classList.remove('show');
+      }
+    });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Typewriter Effect
+    const typewriterEl = document.getElementById('typewriter');
+    const roles = ["Virtual Assistant", "Web Developer", "Backend Developer", "Project Coordinator", "Systems Analyst"];
+    let roleIdx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    let typeSpeed = 100;
+
+    function type() {
+      const currentRole = roles[roleIdx];
+      
+      if (isDeleting) {
+        typewriterEl.textContent = currentRole.substring(0, charIdx - 1);
+        charIdx--;
+        typeSpeed = 50;
+      } else {
+        typewriterEl.textContent = currentRole.substring(0, charIdx + 1);
+        charIdx++;
+        typeSpeed = 100;
+      }
+
+      if (!isDeleting && charIdx === currentRole.length) {
+        isDeleting = true;
+        typeSpeed = 2000; // Pause at end
+      } else if (isDeleting && charIdx === 0) {
+        isDeleting = false;
+        roleIdx = (roleIdx + 1) % roles.length;
+        typeSpeed = 500;
+      }
+
+      setTimeout(type, typeSpeed);
+    }
+
+    if (typewriterEl) type();
   </script>
 </body>
-
 </html>
