@@ -1733,7 +1733,10 @@
         return;
       }
 
-      // In a real deployment, you'd POST this to a backend / EmailJS / Formspree
+      // Open the user's default email client with pre-filled details
+      const mailtoLink = `mailto:alcaeusposa@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Name: " + name + "\nEmail: " + email + "\n\nMessage:\n" + message)}`;
+      window.location.href = mailtoLink;
+
       const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
       modal.hide();
 
@@ -1741,7 +1744,7 @@
       const toast = document.createElement('div');
       toast.className = 'position-fixed bottom-0 end-0 m-4 p-3 rounded-3 text-white';
       toast.style.cssText = 'background:var(--accent);z-index:9999;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(99,102,241,0.4)';
-      toast.innerHTML = '✅ Message sent! I\'ll be in touch soon.';
+      toast.innerHTML = '✅ Email client opened! Looking forward to your message.';
       document.body.appendChild(toast);
       setTimeout(() => toast.remove(), 4000);
 
