@@ -12,19 +12,35 @@
   <meta name="keywords" content="Alcaeus Lucero, Full-Stack Developer, Portfolio">
   <meta name="author" content="Alcaeus Lucero">
 
+  <!-- Preconnect -->
+  <link rel="preconnect" href="https://ui-avatars.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+
   <!-- Google Fonts: Poppins + Montserrat -->
-  <link
+  <link rel="preload"
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap"
-    rel="stylesheet">
+    as="style" onload="this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap">
+  </noscript>
 
   <!-- Bootstrap 5 CDN -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" as="style"
+    onload="this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  </noscript>
 
   <!-- Devicon -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" as="style"
+    onload="this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+  </noscript>
 
   <style>
     /* ─── GLOBAL FONT & BASE ─── */
@@ -35,7 +51,8 @@
       --dark: #0F172A;
       --dark2: #1E293B;
       --mid: #475569;
-      --light: #64748B;
+      --light: #475569;
+      /* Darkened for accessibility (from #64748B) */
       --white: #FFFFFF;
       --gray: #F8FAFC;
       --card-border: rgba(0, 0, 0, 0.08);
@@ -46,6 +63,8 @@
       --nav-bg: rgba(15, 23, 42, 0.95);
     }
 
+
+
     body {
       font-family: 'Poppins', sans-serif;
       background: var(--white);
@@ -54,7 +73,18 @@
       transition: background-color 0.4s ease, color 0.4s ease;
     }
 
-    section, .navbar, .card, .proj-card, .service-card, .stat-card, .accordion-item, .accordion-button, .modal-content, .pill, .tool-tag, .soft-badge {
+    section,
+    .navbar,
+    .card,
+    .proj-card,
+    .service-card,
+    .stat-card,
+    .accordion-item,
+    .accordion-button,
+    .modal-content,
+    .pill,
+    .tool-tag,
+    .soft-badge {
       transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
     }
 
@@ -103,6 +133,32 @@
 
     body.dark-mode .btn-close {
       filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .svg-icon {
+      width: 1.2em;
+      height: 1.2em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .fa-spin {
+      animation: fa-spin 1.5s infinite linear;
+    }
+
+    @keyframes fa-spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* ─── BOOTSTRAP NAVBAR OVERRIDE ─── */
@@ -175,17 +231,24 @@
       transform: translateY(30px);
       transition: opacity 0.8s ease, transform 0.8s ease;
     }
+
     .reveal-item.revealed {
       opacity: 1;
       transform: translateY(0);
     }
+
     .cursor {
       display: inline-block;
       animation: blink 1s step-end infinite;
       margin-left: 5px;
       font-weight: 300;
     }
-    @keyframes blink { 50% { opacity: 0; } }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
 
     /* ─── BACK TO TOP ─── */
     #backToTop {
@@ -196,7 +259,7 @@
       height: 50px;
       z-index: 1000;
       opacity: 0;
-      visibility: hidden;
+      pointer-events: none;
       transition: all 0.3s ease;
       background: var(--accent);
       color: #fff;
@@ -204,15 +267,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 25px -5px rgba(99,102,241,0.4);
+      box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
     }
+
     #backToTop.show {
       opacity: 1;
-      visibility: visible;
+      pointer-events: auto;
     }
+
     #backToTop:hover {
       transform: translateY(-5px);
-      box-shadow: 0 15px 30px -5px rgba(99,102,241,0.6);
+      box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.6);
     }
 
     /* ─── HERO / COVER ─── */
@@ -383,24 +448,22 @@
       background: linear-gradient(to bottom, var(--accent), transparent);
       border-radius: 2px;
       animation: scrollPulse 2s ease infinite;
+      transform-origin: top;
     }
 
     @keyframes scrollPulse {
       0% {
         transform: scaleY(0.2);
-        transform-origin: top;
         opacity: 0;
       }
 
       50% {
         transform: scaleY(1);
-        transform-origin: top;
         opacity: 1;
       }
 
       100% {
         transform: scaleY(0.2);
-        transform-origin: bottom;
         opacity: 0;
       }
     }
@@ -509,8 +572,9 @@
     .progress-bar {
       background: linear-gradient(90deg, var(--accent), var(--accent-light));
       border-radius: 100px;
-      transition: width 1.2s ease;
-      width: 0;
+      transition: transform 1.2s ease;
+      transform: scaleX(0);
+      transform-origin: left;
     }
 
     /* Category icon grid */
@@ -537,6 +601,7 @@
       letter-spacing: 2px;
       text-transform: uppercase;
       white-space: nowrap;
+      margin: 0;
     }
 
     .skill-group-line {
@@ -656,6 +721,7 @@
       font-size: 18px;
       color: var(--dark);
       letter-spacing: -0.4px;
+      margin: 0;
     }
 
     .service-list {
@@ -755,6 +821,7 @@
       color: var(--dark);
       letter-spacing: -0.5px;
       margin-bottom: 4px;
+      margin-top: 0;
     }
 
     .proj-subtitle {
@@ -980,729 +1047,791 @@
     </div>
   </nav>
 
-  <!-- ═══════════════════════════════════════
+  <main>
+    <!-- ═══════════════════════════════════════
        HERO SECTION
        Bootstrap two-column grid: col-md-8 + col-md-4
        Left: bio + Download CV + Hire Me buttons
        Right: profile image (.img-fluid .rounded-circle)
   ════════════════════════════════════════════ -->
-  <section id="cover" class="py-5">
-    <div class="cover-grid"></div>
-    <div class="container position-relative" style="z-index:2; padding-top: 80px;">
-      <div class="row align-items-center g-5">
+    <section id="cover" class="py-5">
+      <div class="cover-grid"></div>
+      <div class="container position-relative" style="z-index:2; padding-top: 80px;">
+        <div class="row align-items-center g-5">
 
-        <!-- LEFT col-md-8 -->
-        <div class="col-md-8">
-          <div class="cover-tag">Open to opportunities</div>
-          <div class="cover-name">ALCAEUS<br><span>LUCERO</span></div>
-          <div class="cover-role" style="min-height: 27px;">
-            <span id="typewriter"></span><span class="cursor">|</span>
+          <!-- LEFT col-md-8 -->
+          <div class="col-md-8">
+            <div class="cover-tag">Open to opportunities</div>
+            <h1 class="cover-name">ALCAEUS<br><span>LUCERO</span></h1>
+            <div class="cover-role" style="min-height: 27px;">
+              <span id="typewriter"></span><span class="cursor">|</span>
+            </div>
+            <div class="cover-pills">
+              <span class="pill">Virtual Assistant</span>
+              <span class="pill">Web Developer</span>
+              <span class="pill">Project Coordinator</span>
+              <span class="pill">Backend Integration</span>
+              <span class="pill">Systems Analyst</span>
+            </div>
+            <div class="cover-cta-group">
+              <!-- View Projects button -->
+              <a href="#projects" class="cover-cta">
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg> View My Projects
+              </a>
+              <!-- Download CV button -->
+              <a href="Alcaeus_Lucero_ATS_Resume.pdf" class="cover-cta-ghost" download>
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+                </svg> Download CV
+              </a>
+              <!-- Hire Me → opens contact modal -->
+              <a href="#" class="cover-cta-ghost" data-bs-toggle="modal" data-bs-target="#contactModal">
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                  <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
+                </svg> Hire Me
+              </a>
+            </div>
           </div>
-          <div class="cover-pills">
-            <span class="pill">Virtual Assistant</span>
-            <span class="pill">Web Developer</span>
-            <span class="pill">Project Coordinator</span>
-            <span class="pill">Backend Integration</span>
-            <span class="pill">Systems Analyst</span>
+
+          <!-- RIGHT col-md-4 -->
+          <div class="col-md-4 text-center">
+            <!-- Bootstrap .img-fluid .rounded-circle as required -->
+            <img
+              src="https://ui-avatars.com/api/?name=Alcaeus+Lucero&size=280&background=6366F1&color=fff&bold=true&font-size=0.4"
+              alt="Alcaeus Lucero" class="img-fluid rounded-circle" width="260" height="260" fetchpriority="high"
+              style="width:260px;height:260px;object-fit:cover;border:4px solid rgba(99,102,241,0.4);box-shadow:0 20px 48px -10px rgba(99,102,241,0.4);" />
           </div>
-          <div class="cover-cta-group">
-            <!-- View Projects button -->
-            <a href="#projects" class="cover-cta">
-              <i class="fa-solid fa-folder-open"></i> View My Projects
-            </a>
-            <!-- Download CV button -->
-            <a href="Alcaeus_Lucero_ATS_Resume.pdf" class="cover-cta-ghost" download>
-              <i class="fa-solid fa-download"></i> Download CV
-            </a>
-            <!-- Hire Me → opens contact modal -->
-            <a href="#" class="cover-cta-ghost" data-bs-toggle="modal" data-bs-target="#contactModal">
-              <i class="fa-solid fa-paper-plane"></i> Hire Me
-            </a>
-          </div>
+
         </div>
-
-        <!-- RIGHT col-md-4 -->
-        <div class="col-md-4 text-center">
-          <!-- Bootstrap .img-fluid .rounded-circle as required -->
-          <img
-            src="https://ui-avatars.com/api/?name=Alcaeus+Lucero&size=280&background=6366F1&color=fff&bold=true&font-size=0.4"
-            alt="Alcaeus Lucero" class="img-fluid rounded-circle"
-            style="width:260px;height:260px;object-fit:cover;border:4px solid rgba(99,102,241,0.4);box-shadow:0 20px 48px -10px rgba(99,102,241,0.4);" />
-        </div>
-
       </div>
-    </div>
-    <div class="cover-scroll">
-      <div class="scroll-line"></div>
-      Scroll
-    </div>
-  </section>
+      <div class="cover-scroll">
+        <div class="scroll-line"></div>
+        Scroll
+      </div>
+    </section>
 
-  <!-- ═══════════════════════════════════════
+    <!-- ═══════════════════════════════════════
        ABOUT SECTION — unequal columns (col-md-7 + col-md-5)
   ════════════════════════════════════════════ -->
-  <section id="about" class="py-5">
-    <div class="container py-5">
-      <div class="mb-5">
-        <div class="section-tag">01 — About Me</div>
-        <h2 class="section-title">Builder. Organizer.<br>Problem Solver.</h2>
-        <div class="section-line"></div>
-      </div>
-
-      <!-- Unequal columns: col-md-7 and col-md-5 -->
-      <div class="row g-5 align-items-start">
-        <div class="col-md-7">
-          <p style="font-size:15px;color:var(--mid);line-height:1.85;margin-bottom:20px;">
-            I'm a <strong style="color:var(--dark);font-weight:600;">second-year BSIT student</strong> specializing in
-            Mobile & Web Applications at National University – Dasmariñas, Philippines. I don't just study tech — I
-            build with it.
-          </p>
-          <p style="font-size:15px;color:var(--mid);line-height:1.85;margin-bottom:20px;">
-            From leading a full team as a <strong style="color:var(--dark);font-weight:600;">Project Manager</strong> on
-            PrintPro, to going solo on FitFuel, I bring initiative and accountability to every project I touch. My
-            internship at the Municipality of Silang, contributing to a <strong>20% improvement</strong> in document
-            turnaround efficiency, gave me real-world experience in professional administrative
-            environments.
-          </p>
-          <p style="font-size:15px;color:var(--mid);line-height:1.85;">
-            I'm actively looking for <strong style="color:var(--dark);font-weight:600;">Virtual Assistant</strong> or
-            <strong style="color:var(--dark);font-weight:600;">junior tech roles</strong> where I can contribute
-            technical skills, organizational discipline, and a genuine drive to deliver quality work.
-          </p>
+    <section id="about" class="py-5">
+      <div class="container py-5">
+        <div class="mb-5">
+          <div class="section-tag">01 — About Me</div>
+          <h2 class="section-title">Builder. Organizer.<br>Problem Solver.</h2>
+          <div class="section-line"></div>
         </div>
-        <div class="col-md-5">
-          <div class="row g-3">
-            <div class="col-6">
-              <div class="stat-card">
-                <div class="stat-number">4</div>
-                <div class="stat-label">Projects Built</div>
+
+        <!-- Unequal columns: col-md-7 and col-md-5 -->
+        <div class="row g-5 align-items-start">
+          <div class="col-md-7">
+            <p style="font-size:15px;color:var(--mid);line-height:1.85;margin-bottom:20px;">
+              I'm a <strong style="color:var(--dark);font-weight:600;">second-year BSIT student</strong> specializing in
+              Mobile & Web Applications at National University – Dasmariñas, Philippines. I don't just study tech — I
+              build with it.
+            </p>
+            <p style="font-size:15px;color:var(--mid);line-height:1.85;margin-bottom:20px;">
+              From leading a full team as a <strong style="color:var(--dark);font-weight:600;">Project Manager</strong>
+              on
+              PrintPro, to going solo on FitFuel, I bring initiative and accountability to every project I touch. My
+              internship at the Municipality of Silang, contributing to a <strong>20% improvement</strong> in document
+              turnaround efficiency, gave me real-world experience in professional administrative
+              environments.
+            </p>
+            <p style="font-size:15px;color:var(--mid);line-height:1.85;">
+              I'm actively looking for <strong style="color:var(--dark);font-weight:600;">Virtual Assistant</strong> or
+              <strong style="color:var(--dark);font-weight:600;">junior tech roles</strong> where I can contribute
+              technical skills, organizational discipline, and a genuine drive to deliver quality work.
+            </p>
+          </div>
+          <div class="col-md-5">
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-number">4</div>
+                  <div class="stat-label">Projects Built</div>
+                </div>
               </div>
-            </div>
-            <div class="col-6">
-              <div class="stat-card">
-                <div class="stat-number">2+</div>
-                <div class="stat-label">Years Studying IT</div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-number">2+</div>
+                  <div class="stat-label">Years Studying IT</div>
+                </div>
               </div>
-            </div>
-            <div class="col-6">
-              <div class="stat-card">
-                <div class="stat-number">10+</div>
-                <div class="stat-label">Technologies Used</div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-number">10+</div>
+                  <div class="stat-label">Technologies Used</div>
+                </div>
               </div>
-            </div>
-            <div class="col-6">
-              <div class="stat-card">
-                <div class="stat-number">1</div>
-                <div class="stat-label">Real-World Internship</div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="stat-number">1</div>
+                  <div class="stat-label">Real-World Internship</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ═══════════════════════════════════════
+    <!-- ═══════════════════════════════════════
        SKILLS SECTION
        Progress bars + soft skill badges + icon grid
   ════════════════════════════════════════════ -->
-  <section id="skills" class="py-5">
-    <div class="container py-5">
-      <div class="mb-5">
-        <div class="section-tag">02 — Skills</div>
-        <h2 class="section-title">What I Work With</h2>
-        <div class="section-line"></div>
-      </div>
-
-      <div class="row g-5">
-
-        <!-- LEFT: Progress Bars -->
-        <div class="col-md-6">
-          <h6 class="fw-bold mb-4"
-            style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Proficiency</h6>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="skill-bar-label">HTML & CSS</span>
-              <span class="skill-bar-pct">90%</span>
-            </div>
-            <div class="progress">
-              <div class="progress-bar" data-width="90%"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="skill-bar-label">JavaScript</span>
-              <span class="skill-bar-pct">75%</span>
-            </div>
-            <div class="progress">
-              <div class="progress-bar" data-width="75%"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="skill-bar-label">Java</span>
-              <span class="skill-bar-pct">80%</span>
-            </div>
-            <div class="progress">
-              <div class="progress-bar" data-width="80%"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="skill-bar-label">PHP</span>
-              <span class="skill-bar-pct">70%</span>
-            </div>
-            <div class="progress">
-              <div class="progress-bar" data-width="70%"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="skill-bar-label">MySQL</span>
-              <span class="skill-bar-pct">78%</span>
-            </div>
-            <div class="progress">
-              <div class="progress-bar" data-width="78%"></div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between mb-1">
-              <span class="skill-bar-label">Python</span>
-              <span class="skill-bar-pct">65%</span>
-            </div>
-            <div class="progress">
-              <div class="progress-bar" data-width="65%"></div>
-            </div>
-          </div>
-
-          <!-- Soft Skills Badges -->
-          <div class="mt-5">
-            <h6 class="fw-bold mb-3"
-              style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Soft Skills</h6>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Problem
-                Solving</span>
-              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Teamwork</span>
-              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Leadership</span>
-              <span class="badge soft-badge"
-                style="background:var(--visual-bg);color:var(--accent);">Communication</span>
-              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Time
-                Management</span>
-              <span class="badge soft-badge"
-                style="background:var(--visual-bg);color:var(--accent);">Adaptability</span>
-              <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Critical
-                Thinking</span>
-            </div>
-          </div>
+    <section id="skills" class="py-5">
+      <div class="container py-5">
+        <div class="mb-5">
+          <div class="section-tag">02 — Skills</div>
+          <h2 class="section-title">What I Work With</h2>
+          <div class="section-line"></div>
         </div>
 
-        <!-- RIGHT: Icon Grid by Category -->
-        <div class="col-md-6">
+        <div class="row g-5">
 
-          <div class="skill-group">
-            <div class="skill-group-header">
-              <span class="skill-group-title">Frontend</span>
-              <div class="skill-group-line"></div>
+          <!-- LEFT: Progress Bars -->
+          <div class="col-md-6">
+            <h3 class="fw-bold mb-4"
+              style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Proficiency</h3>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-bar-label">HTML & CSS</span>
+                <span class="skill-bar-pct">90%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" data-width="90%"></div>
+              </div>
             </div>
-            <div class="skills-grid">
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-html5-plain colored"></i></div>
-                <div class="skill-name">HTML5</div>
-                <div class="skill-type">Markup</div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-bar-label">JavaScript</span>
+                <span class="skill-bar-pct">75%</span>
               </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-css3-plain colored"></i></div>
-                <div class="skill-name">CSS3</div>
-                <div class="skill-type">Styling</div>
+              <div class="progress">
+                <div class="progress-bar" data-width="75%"></div>
               </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-javascript-plain colored"></i></div>
-                <div class="skill-name">JavaScript</div>
-                <div class="skill-type">Scripting</div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-bar-label">Java</span>
+                <span class="skill-bar-pct">80%</span>
               </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-bootstrap-plain colored"></i></div>
-                <div class="skill-name">Bootstrap</div>
-                <div class="skill-type">Framework</div>
+              <div class="progress">
+                <div class="progress-bar" data-width="80%"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-bar-label">PHP</span>
+                <span class="skill-bar-pct">70%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" data-width="70%"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-bar-label">MySQL</span>
+                <span class="skill-bar-pct">78%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" data-width="78%"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="skill-bar-label">Python</span>
+                <span class="skill-bar-pct">65%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" data-width="65%"></div>
+              </div>
+            </div>
+
+            <!-- Soft Skills Badges -->
+            <div class="mt-5">
+              <h3 class="fw-bold mb-3"
+                style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Soft Skills</h3>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Problem
+                  Solving</span>
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Teamwork</span>
+                <span class="badge soft-badge"
+                  style="background:var(--visual-bg);color:var(--accent);">Leadership</span>
+                <span class="badge soft-badge"
+                  style="background:var(--visual-bg);color:var(--accent);">Communication</span>
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Time
+                  Management</span>
+                <span class="badge soft-badge"
+                  style="background:var(--visual-bg);color:var(--accent);">Adaptability</span>
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Critical
+                  Thinking</span>
               </div>
             </div>
           </div>
 
-          <div class="skill-group">
-            <div class="skill-group-header">
-              <span class="skill-group-title">Backend</span>
-              <div class="skill-group-line"></div>
-            </div>
-            <div class="skills-grid">
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-java-plain colored"></i></div>
-                <div class="skill-name">Java</div>
-                <div class="skill-type">Language</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-python-plain colored"></i></div>
-                <div class="skill-name">Python</div>
-                <div class="skill-type">Language</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-php-plain colored"></i></div>
-                <div class="skill-name">PHP</div>
-                <div class="skill-type">Language</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-mysql-plain colored"></i></div>
-                <div class="skill-name">MySQL</div>
-                <div class="skill-type">Database</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-firebase-plain colored"></i></div>
-                <div class="skill-name">Firebase</div>
-                <div class="skill-type">Cloud / DB</div>
-              </div>
-            </div>
-          </div>
+          <!-- RIGHT: Icon Grid by Category -->
+          <div class="col-md-6">
 
-          <div class="skill-group">
-            <div class="skill-group-header">
-              <span class="skill-group-title">DevOps & Tools</span>
-              <div class="skill-group-line"></div>
-            </div>
-            <div class="skills-grid">
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-git-plain colored"></i></div>
-                <div class="skill-name">Git</div>
-                <div class="skill-type">Version Control</div>
+            <div class="skill-group">
+              <div class="skill-group-header">
+                <h3 class="skill-group-title">Frontend</h3>
+                <div class="skill-group-line"></div>
               </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-github-original colored"></i></div>
-                <div class="skill-name">GitHub</div>
-                <div class="skill-type">Repository</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-androidstudio-plain colored"></i></div>
-                <div class="skill-name">Android Studio</div>
-                <div class="skill-type">Mobile IDE</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-vscode-plain colored"></i></div>
-                <div class="skill-name">VS Code</div>
-                <div class="skill-type">Editor</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-figma-plain colored"></i></div>
-                <div class="skill-name">Figma</div>
-                <div class="skill-type">UI Design</div>
-              </div>
-              <div class="skill-card">
-                <div class="skill-icon"><i class="devicon-visualstudio-plain colored"></i></div>
-                <div class="skill-name">Visual Basic</div>
-                <div class="skill-type">Desktop</div>
+              <div class="skills-grid">
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-html5-plain colored"></i></div>
+                  <div class="skill-name">HTML5</div>
+                  <div class="skill-type">Markup</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-css3-plain colored"></i></div>
+                  <div class="skill-name">CSS3</div>
+                  <div class="skill-type">Styling</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-javascript-plain colored"></i></div>
+                  <div class="skill-name">JavaScript</div>
+                  <div class="skill-type">Scripting</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-bootstrap-plain colored"></i></div>
+                  <div class="skill-name">Bootstrap</div>
+                  <div class="skill-type">Framework</div>
+                </div>
               </div>
             </div>
-          </div>
 
+            <div class="skill-group">
+              <div class="skill-group-header">
+                <h3 class="skill-group-title">Backend</h3>
+                <div class="skill-group-line"></div>
+              </div>
+              <div class="skills-grid">
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-java-plain colored"></i></div>
+                  <div class="skill-name">Java</div>
+                  <div class="skill-type">Language</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-python-plain colored"></i></div>
+                  <div class="skill-name">Python</div>
+                  <div class="skill-type">Language</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-php-plain colored"></i></div>
+                  <div class="skill-name">PHP</div>
+                  <div class="skill-type">Language</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-mysql-plain colored"></i></div>
+                  <div class="skill-name">MySQL</div>
+                  <div class="skill-type">Database</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-firebase-plain colored"></i></div>
+                  <div class="skill-name">Firebase</div>
+                  <div class="skill-type">Cloud / DB</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="skill-group">
+              <div class="skill-group-header">
+                <h3 class="skill-group-title">DevOps & Tools</h3>
+                <div class="skill-group-line"></div>
+              </div>
+              <div class="skills-grid">
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-git-plain colored"></i></div>
+                  <div class="skill-name">Git</div>
+                  <div class="skill-type">Version Control</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-github-original colored"></i></div>
+                  <div class="skill-name">GitHub</div>
+                  <div class="skill-type">Repository</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-androidstudio-plain colored"></i></div>
+                  <div class="skill-name">Android Studio</div>
+                  <div class="skill-type">Mobile IDE</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-vscode-plain colored"></i></div>
+                  <div class="skill-name">VS Code</div>
+                  <div class="skill-type">Editor</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-figma-plain colored"></i></div>
+                  <div class="skill-name">Figma</div>
+                  <div class="skill-type">UI Design</div>
+                </div>
+                <div class="skill-card">
+                  <div class="skill-icon"><i class="devicon-visualstudio-plain colored"></i></div>
+                  <div class="skill-name">Visual Basic</div>
+                  <div class="skill-type">Desktop</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ═══════════════════════════════════════
+    <!-- ═══════════════════════════════════════
        SERVICES SECTION
   ════════════════════════════════════════════ -->
-  <section id="services" class="py-5">
-    <div class="container py-5">
-      <div class="mb-5">
-        <div class="section-tag">03 — Services</div>
-        <h2 class="section-title">How I Can Help You</h2>
-        <div class="section-line"></div>
+    <section id="services" class="py-5">
+      <div class="container py-5">
+        <div class="mb-5">
+          <div class="section-tag">03 — Services</div>
+          <h2 class="section-title">How I Can Help You</h2>
+          <div class="section-line"></div>
+        </div>
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3">
+            <div class="service-card">
+              <div class="service-icon mb-3">💼</div>
+              <h3 class="service-title mb-2">Virtual Assistance</h3>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Reliable remote support for
+                day-to-day business operations.</p>
+              <ul class="service-list">
+                <li>Email drafting & inbox management</li>
+                <li>Calendar scheduling & coordination</li>
+                <li>Data entry & spreadsheet management</li>
+                <li>Document formatting & filing</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="service-card">
+              <div class="service-icon mb-3">🌐</div>
+              <h3 class="service-title mb-2">Web Development</h3>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Building functional,
+                user-friendly web systems end-to-end.</p>
+              <ul class="service-list">
+                <li>HTML/CSS/JS frontend development</li>
+                <li>Backend with Python or PHP</li>
+                <li>MySQL & SQLite database design</li>
+                <li>UI design & prototyping in Figma</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="service-card">
+              <div class="service-icon mb-3">📊</div>
+              <h3 class="service-title mb-2">Project Support</h3>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Coordination to keep teams
+                aligned and deliverables on track.</p>
+              <ul class="service-list">
+                <li>Requirements gathering & docs</li>
+                <li>Sprint planning & task tracking</li>
+                <li>Progress reporting & updates</li>
+                <li>Risk identification & issue logging</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="service-card">
+              <div class="service-icon mb-3">📱</div>
+              <h3 class="service-title mb-2">Mobile & Backend</h3>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Android development and
+                backend integration for mobile-first solutions.</p>
+              <ul class="service-list">
+                <li>Android app development</li>
+                <li>Firebase integration & sync</li>
+                <li>PHP REST API development</li>
+                <li>Backend-to-frontend integration</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="row g-4">
-        <div class="col-md-6 col-lg-3">
-          <div class="service-card">
-            <div class="service-icon mb-3">💼</div>
-            <div class="service-title mb-2">Virtual Assistance</div>
-            <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Reliable remote support for
-              day-to-day business operations.</p>
-            <ul class="service-list">
-              <li>Email drafting & inbox management</li>
-              <li>Calendar scheduling & coordination</li>
-              <li>Data entry & spreadsheet management</li>
-              <li>Document formatting & filing</li>
-            </ul>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="service-card">
-            <div class="service-icon mb-3">🌐</div>
-            <div class="service-title mb-2">Web Development</div>
-            <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Building functional,
-              user-friendly web systems end-to-end.</p>
-            <ul class="service-list">
-              <li>HTML/CSS/JS frontend development</li>
-              <li>Backend with Python or PHP</li>
-              <li>MySQL & SQLite database design</li>
-              <li>UI design & prototyping in Figma</li>
-            </ul>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="service-card">
-            <div class="service-icon mb-3">📊</div>
-            <div class="service-title mb-2">Project Support</div>
-            <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Coordination to keep teams
-              aligned and deliverables on track.</p>
-            <ul class="service-list">
-              <li>Requirements gathering & docs</li>
-              <li>Sprint planning & task tracking</li>
-              <li>Progress reporting & updates</li>
-              <li>Risk identification & issue logging</li>
-            </ul>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="service-card">
-            <div class="service-icon mb-3">📱</div>
-            <div class="service-title mb-2">Mobile & Backend</div>
-            <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Android development and
-              backend integration for mobile-first solutions.</p>
-            <ul class="service-list">
-              <li>Android app development</li>
-              <li>Firebase integration & sync</li>
-              <li>PHP REST API development</li>
-              <li>Backend-to-frontend integration</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ═══════════════════════════════════════
+    <!-- ═══════════════════════════════════════
        PROJECTS SECTION
        Responsive Grid: 1 col mobile, 2 tablet, 3 desktop
        Bootstrap cards with .btn-outline-primary ghost buttons
   ════════════════════════════════════════════ -->
-  <section id="projects" class="py-5">
-    <div class="container py-5">
-      <div class="mb-5">
-        <div class="section-tag">04 — Projects</div>
-        <h2 class="section-title">What I've Built</h2>
-        <div class="section-line"></div>
+    <section id="projects" class="py-5">
+      <div class="container py-5">
+        <div class="mb-5">
+          <div class="section-tag">04 — Projects</div>
+          <h2 class="section-title">What I've Built</h2>
+          <div class="section-line"></div>
+        </div>
+
+        <!-- col-12 (mobile 1 col), col-md-6 (tablet 2 col), col-lg-4 (desktop 3 col) -->
+        <div class="row g-4">
+
+          <!-- PrintPro -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="proj-card">
+              <div class="proj-img-wrap">
+                <picture>
+                  <source srcset="PrintProSS.webp" type="image/webp">
+                  <img src="PrintProSS.png" alt="PrintPro Screenshot" width="600" height="400"
+                    onerror="this.parentElement.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#6366F1,#818CF8);\'>🖨️</div>'" />
+                </picture>
+              </div>
+              <div class="proj-body">
+                <span class="proj-badge">Web Application</span>
+                <h3 class="proj-name">PrintPro</h3>
+                <div class="proj-subtitle">Printing Business Management System</div>
+                <p class="proj-desc">An automated system that streamlines printing operations — order tracking,
+                  real-time
+                  inventory, and sales analytics in one dashboard.</p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <span class="tool-tag">PHP</span>
+                  <span class="tool-tag">JavaScript</span>
+                  <span class="tool-tag">MySQL</span>
+                  <span class="tool-tag">Bootstrap</span>
+                </div>
+                <a href="https://github.com/Haru0117/printpro" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3" aria-label="View PrintPro on GitHub">
+                  <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
+                  </svg> View on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ISKOnek SIS -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="proj-card">
+              <div class="proj-img-wrap">
+                <div class="proj-img-placeholder" style="background:linear-gradient(145deg,#1e3a5f,#0f2744);">🎓</div>
+              </div>
+              <div class="proj-body">
+                <span class="proj-badge">Desktop App</span>
+                <h3 class="proj-name">ISKOnek SIS</h3>
+                <div class="proj-subtitle">Student Information System</div>
+                <p class="proj-desc">A desktop app built in a 2-week sprint. Centralizes student profiles, payment
+                  history, class schedules, and ID uploads with a clean admin interface.</p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <span class="tool-tag">Java</span>
+                  <span class="tool-tag">JavaFX</span>
+                  <span class="tool-tag">MySQL</span>
+                </div>
+                <a href="https://github.com/riyakko/Iskonek" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3" aria-label="View ISKOnek SIS on GitHub">
+                  <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
+                  </svg> View on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- FitFuel -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="proj-card">
+              <div class="proj-img-wrap">
+                <picture>
+                  <source srcset="FitFuelSS.webp" type="image/webp">
+                  <img src="FitFuelSS.png" alt="FitFuel Screenshot" width="600" height="400"
+                    onerror="this.parentElement.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#16a34a,#4ade80);\'>🥗</div>'" />
+                </picture>
+              </div>
+              <div class="proj-body">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="proj-badge" style="margin-bottom:0;">Web App</span>
+                  <span
+                    style="background:#FEF9C3;color:#854D0E;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px;">In
+                    Development</span>
+                </div>
+                <h3 class="proj-name">FitFuel</h3>
+                <div class="proj-subtitle">Nutrition & Meal Tracking Web App</div>
+                <p class="proj-desc">A nutrition-focused web application designed to help users track their meals and
+                  make
+                  healthier choices. Fully functional and currently being actively developed with new features.</p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <span class="tool-tag">HTML5</span>
+                  <span class="tool-tag">CSS3</span>
+                  <span class="tool-tag">JavaScript</span>
+                  <span class="tool-tag">Figma</span>
+                  <span class="tool-tag">Flask</span>
+                  <span class="tool-tag">Python</span>
+                  <span class="tool-tag">SQLite</span>
+                </div>
+                <a href="https://github.com/ymii1/FitFuel" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3" aria-label="View FitFuel on GitHub">
+                  <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
+                  </svg> View on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- GrowBit -->
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="proj-card">
+              <div class="proj-img-wrap">
+                <picture>
+                  <source srcset="GrowbitSS.webp" type="image/webp">
+                  <img src="GrowbitSS.png" alt="GrowBit Screenshot" width="600" height="400"
+                    onerror="this.parentElement.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#2d4a1e,#4ade80);\'>🌱</div>'" />
+                </picture>
+              </div>
+              <div class="proj-body">
+                <span class="proj-badge">Android App</span>
+                <h3 class="proj-name">GrowBit</h3>
+                <div class="proj-subtitle">Habit Tracking Android App</div>
+                <p class="proj-desc">A mobile habit tracker with day-streak engagement. PHP REST API connects the
+                  Android
+                  frontend to an online MySQL database with Firebase real-time sync.</p>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                  <span class="tool-tag">Android Studio (Java/Kotlin)</span>
+                  <span class="tool-tag">Firebase</span>
+                  <span class="tool-tag">PHP</span>
+                  <span class="tool-tag">MySQL</span>
+                </div>
+                <a href="https://github.com/shawnlauren/GrowBit" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3" aria-label="View GrowBit on GitHub">
+                  <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
+                  </svg> View on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
+    </section>
 
-      <!-- col-12 (mobile 1 col), col-md-6 (tablet 2 col), col-lg-4 (desktop 3 col) -->
-      <div class="row g-4">
-
-        <!-- PrintPro -->
-        <div class="col-12 col-md-6 col-lg-4">
-          <div class="proj-card">
-            <div class="proj-img-wrap">
-              <img src="PrintProSS.png" alt="PrintPro Screenshot"
-                onerror="this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#6366F1,#818CF8);\'>🖨️</div>'" />
-            </div>
-            <div class="proj-body">
-              <span class="proj-badge">Web Application</span>
-              <div class="proj-name">PrintPro</div>
-              <div class="proj-subtitle">Printing Business Management System</div>
-              <p class="proj-desc">An automated system that streamlines printing operations — order tracking, real-time
-                inventory, and sales analytics in one dashboard.</p>
-              <div class="d-flex flex-wrap gap-1 mb-3">
-                <span class="tool-tag">PHP</span>
-                <span class="tool-tag">JavaScript</span>
-                <span class="tool-tag">MySQL</span>
-                <span class="tool-tag">Bootstrap</span>
-              </div>
-              <a href="https://github.com/Haru0117/printpro" target="_blank" rel="noopener noreferrer"
-                class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                <i class="fa-brands fa-github me-1"></i> View on GitHub
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- ISKOnek SIS -->
-        <div class="col-12 col-md-6 col-lg-4">
-          <div class="proj-card">
-            <div class="proj-img-wrap">
-              <div class="proj-img-placeholder" style="background:linear-gradient(145deg,#1e3a5f,#0f2744);">🎓</div>
-            </div>
-            <div class="proj-body">
-              <span class="proj-badge">Desktop App</span>
-              <div class="proj-name">ISKOnek SIS</div>
-              <div class="proj-subtitle">Student Information System</div>
-              <p class="proj-desc">A desktop app built in a 2-week sprint. Centralizes student profiles, payment
-                history, class schedules, and ID uploads with a clean admin interface.</p>
-              <div class="d-flex flex-wrap gap-1 mb-3">
-                <span class="tool-tag">Java</span>
-                <span class="tool-tag">JavaFX</span>
-                <span class="tool-tag">MySQL</span>
-              </div>
-              <a href="https://github.com/riyakko/Iskonek" target="_blank" rel="noopener noreferrer"
-                class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                <i class="fa-brands fa-github me-1"></i> View on GitHub
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- FitFuel -->
-        <div class="col-12 col-md-6 col-lg-4">
-          <div class="proj-card">
-            <div class="proj-img-wrap">
-              <img src="FitFuelSS.png" alt="FitFuel Screenshot"
-                onerror="this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#16a34a,#4ade80);\'>🥗</div>'" />
-            </div>
-            <div class="proj-body">
-              <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="proj-badge" style="margin-bottom:0;">Web App</span>
-                <span
-                  style="background:#FEF9C3;color:#854D0E;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px;">In
-                  Development</span>
-              </div>
-              <div class="proj-name">FitFuel</div>
-              <div class="proj-subtitle">Nutrition & Meal Tracking Web App</div>
-              <p class="proj-desc">A nutrition-focused web application designed to help users track their meals and make
-                healthier choices. Fully functional and currently being actively developed with new features.</p>
-              <div class="d-flex flex-wrap gap-1 mb-3">
-                <span class="tool-tag">HTML5</span>
-                <span class="tool-tag">CSS3</span>
-                <span class="tool-tag">JavaScript</span>
-                <span class="tool-tag">Figma</span>
-                <span class="tool-tag">Flask</span>
-                <span class="tool-tag">Python</span>
-                <span class="tool-tag">SQLite</span>
-              </div>
-              <a href="https://github.com/ymii1/FitFuel" target="_blank" rel="noopener noreferrer"
-                class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                <i class="fa-brands fa-github me-1"></i> View on GitHub
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- GrowBit -->
-        <div class="col-12 col-md-6 col-lg-4">
-          <div class="proj-card">
-            <div class="proj-img-wrap">
-              <img src="GrowbitSS.png" alt="GrowBit Screenshot"
-                onerror="this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#2d4a1e,#4ade80);\'>🌱</div>'" />
-            </div>
-            <div class="proj-body">
-              <span class="proj-badge">Android App</span>
-              <div class="proj-name">GrowBit</div>
-              <div class="proj-subtitle">Habit Tracking Android App</div>
-              <p class="proj-desc">A mobile habit tracker with day-streak engagement. PHP REST API connects the Android
-                frontend to an online MySQL database with Firebase real-time sync.</p>
-              <div class="d-flex flex-wrap gap-1 mb-3">
-                <span class="tool-tag">Android Studio (Java/Kotlin)</span>
-                <span class="tool-tag">Firebase</span>
-                <span class="tool-tag">PHP</span>
-                <span class="tool-tag">MySQL</span>
-              </div>
-              <a href="https://github.com/shawnlauren/GrowBit" target="_blank" rel="noopener noreferrer"
-                class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                <i class="fa-brands fa-github me-1"></i> View on GitHub
-              </a>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════════════════
+    <!-- ═══════════════════════════════════════
        EXPERIENCE SECTION — Bootstrap Accordion
        Educational Background + Work Experience
   ════════════════════════════════════════════ -->
-  <section id="experience" class="py-5">
-    <div class="container py-5">
-      <div class="mb-5">
-        <div class="section-tag">05 — Experience</div>
-        <h2 class="section-title">Background</h2>
-        <div class="section-line"></div>
-      </div>
+    <section id="experience" class="py-5">
+      <div class="container py-5">
+        <div class="mb-5">
+          <div class="section-tag">05 — Experience</div>
+          <h2 class="section-title">Background</h2>
+          <div class="section-line"></div>
+        </div>
 
-      <!-- Offset column to center content (col-md-8 offset-md-2) -->
-      <div class="row">
-        <div class="col-md-10 offset-md-1">
-          <div class="accordion" id="experienceAccordion">
+        <!-- Offset column to center content (col-md-8 offset-md-2) -->
+        <div class="row">
+          <div class="col-md-10 offset-md-1">
+            <div class="accordion" id="experienceAccordion">
 
-            <!-- Education 1 -->
-            <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
-              <h2 class="accordion-header">
-                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#edu1"
-                  aria-expanded="true">
-                  🎓 &nbsp; BS Information Technology — National University Dasmariñas
-                </button>
-              </h2>
-              <div id="edu1" class="accordion-collapse collapse show" data-bs-parent="#experienceAccordion">
-                <div class="accordion-body">
-                  <strong>Specialization:</strong> Mobile & Web Applications<br>
-                  <strong>Year:</strong> 2nd Year (2024 – Expected 2028)<br>
-                  <strong>Location:</strong> Dasmariñas, Cavite, Philippines<br><br>
-                  Currently pursuing a Bachelor of Science in Information Technology with a focus on full-stack
-                  development, mobile applications, and software engineering principles. Consistently involved in
-                  team-based software projects across multiple subjects.
+              <!-- Education 1 -->
+              <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                <h3 class="accordion-header">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#edu1"
+                    aria-expanded="true">
+                    🎓 &nbsp; BS Information Technology — National University Dasmariñas
+                  </button>
+                </h3>
+                <div id="edu1" class="accordion-collapse collapse show" data-bs-parent="#experienceAccordion">
+                  <div class="accordion-body">
+                    <strong>Specialization:</strong> Mobile & Web Applications<br>
+                    <strong>Year:</strong> 2nd Year (2024 – Expected 2028)<br>
+                    <strong>Location:</strong> Dasmariñas, Cavite, Philippines<br><br>
+                    Currently pursuing a Bachelor of Science in Information Technology with a focus on full-stack
+                    development, mobile applications, and software engineering principles. Consistently involved in
+                    team-based software projects across multiple subjects.
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Education 2 -->
-            <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#edu2" aria-expanded="false">
-                  🏫 &nbsp; Philippine Christian University – Dasmariñas — TVL ICT Strand
-                </button>
-              </h2>
-              <div id="edu2" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
-                <div class="accordion-body">
-                  Completed the TVL ICT (Information and Communications Technology) strand in Senior High School, which
-                  provided a foundational understanding of programming, computer systems, and network basics — the
-                  starting point of my tech journey. Graduated with Honors.
+              <!-- Education 2 -->
+              <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#edu2" aria-expanded="false">
+                    🏫 &nbsp; Philippine Christian University – Dasmariñas — TVL ICT Strand
+                  </button>
+                </h3>
+                <div id="edu2" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
+                  <div class="accordion-body">
+                    Completed the TVL ICT (Information and Communications Technology) strand in Senior High School,
+                    which
+                    provided a foundational understanding of programming, computer systems, and network basics — the
+                    starting point of my tech journey. Graduated with Honors.
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Internship -->
-            <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#work1" aria-expanded="false">
-                  🏛️ &nbsp; On-the-Job Training — Municipality of Silang
-                </button>
-              </h2>
-              <div id="work1" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
-                <div class="accordion-body">
-                  <strong>Role:</strong> IT Intern<br>
-                  <strong>Duration:</strong> February 2024 – March 2024<br><br>
-                  Completed an OJT at the Municipality of Silang, Cavite. Gained hands-on experience in a professional
-                  government administrative environment — handling document processing, data entry, records management,
-                  and supporting day-to-day office operations.
+              <!-- Internship -->
+              <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#work1" aria-expanded="false">
+                    🏛️ &nbsp; On-the-Job Training — Municipality of Silang
+                  </button>
+                </h3>
+                <div id="work1" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
+                  <div class="accordion-body">
+                    <strong>Role:</strong> IT Intern<br>
+                    <strong>Duration:</strong> February 2024 – March 2024<br><br>
+                    Completed an OJT at the Municipality of Silang, Cavite. Gained hands-on experience in a professional
+                    government administrative environment — handling document processing, data entry, records
+                    management,
+                    and supporting day-to-day office operations.
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Project: PrintPro -->
-            <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#proj1" aria-expanded="false">
-                  💻 &nbsp; Project Lead — PrintPro (Printing Business Management System)
-                </button>
-              </h2>
-              <div id="proj1" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
-                <div class="accordion-body">
-                  <strong>Role:</strong> Full-Stack Developer & Project Manager<br>
-                  <strong>Stack:</strong> PHP, JavaScript, MySQL, Bootstrap<br><br>
-                  Led the full project lifecycle from requirements gathering to deployment. Designed the database
-                  schema, implemented backend APIs, and coordinated a team of developers to deliver on schedule.
+              <!-- Project: PrintPro -->
+              <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#proj1" aria-expanded="false">
+                    💻 &nbsp; Project Lead — PrintPro (Printing Business Management System)
+                  </button>
+                </h3>
+                <div id="proj1" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
+                  <div class="accordion-body">
+                    <strong>Role:</strong> Full-Stack Developer & Project Manager<br>
+                    <strong>Stack:</strong> PHP, JavaScript, MySQL, Bootstrap<br><br>
+                    Led the full project lifecycle from requirements gathering to deployment. Designed the database
+                    schema, implemented backend APIs, and coordinated a team of developers to deliver on schedule.
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Project: ISKOnek SIS -->
-            <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#proj2" aria-expanded="false">
-                  💻 &nbsp; ISKOnek SIS
-                </button>
-              </h2>
-              <div id="proj2" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
-                <div class="accordion-body">
-                  <strong>Role:</strong> Backend Developer & Integration Lead<br>
-                  <strong>Stack:</strong> Java, JavaFX, MySQL<br><br>
-                  Built in a 2-week Agile sprint; handled student records, payments, schedules, and ID uploads.
+              <!-- Project: ISKOnek SIS -->
+              <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#proj2" aria-expanded="false">
+                    💻 &nbsp; ISKOnek SIS
+                  </button>
+                </h3>
+                <div id="proj2" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
+                  <div class="accordion-body">
+                    <strong>Role:</strong> Backend Developer & Integration Lead<br>
+                    <strong>Stack:</strong> Java, JavaFX, MySQL<br><br>
+                    Built in a 2-week Agile sprint; handled student records, payments, schedules, and ID uploads.
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Project: GrowBit -->
-            <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                  data-bs-target="#proj3" aria-expanded="false">
-                  💻 &nbsp; GrowBit
-                </button>
-              </h2>
-              <div id="proj3" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
-                <div class="accordion-body">
-                  <strong>Role:</strong> Backend Developer & Integration<br>
-                  <strong>Stack:</strong> Android Studio, Firebase, PHP, MySQL<br><br>
-                  Developed PHP API and Firebase real-time sync for an Android habit tracker.
+              <!-- Project: GrowBit -->
+              <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#proj3" aria-expanded="false">
+                    💻 &nbsp; GrowBit
+                  </button>
+                </h3>
+                <div id="proj3" class="accordion-collapse collapse" data-bs-parent="#experienceAccordion">
+                  <div class="accordion-body">
+                    <strong>Role:</strong> Backend Developer & Integration<br>
+                    <strong>Stack:</strong> Android Studio, Firebase, PHP, MySQL<br><br>
+                    Developed PHP API and Firebase real-time sync for an Android habit tracker.
+                  </div>
                 </div>
               </div>
-            </div>
 
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ═══════════════════════════════════════
+    <!-- ═══════════════════════════════════════
        CONTACT SECTION
        Icon links + Contact Me button → triggers Modal
   ════════════════════════════════════════════ -->
-  <section id="contact" class="py-5">
-    <div class="container py-5 position-relative" style="z-index:2;">
-      <div class="text-center mb-5">
-        <div class="section-tag" style="color:var(--accent-light);opacity:1;">06 — Contact</div>
-        <h2 class="section-title" style="color:#fff;">Let's Work Together</h2>
-        <div class="section-line mx-auto"></div>
-        <p class="mt-4" style="font-size:17px;color:var(--light);max-width:560px;margin:24px auto 0;">
-          I'm open to Virtual Assistant roles, junior web development positions, Android projects, and project support
-          opportunities.
-        </p>
-      </div>
+    <section id="contact" class="py-5">
+      <div class="container py-5 position-relative" style="z-index:2;">
+        <div class="text-center mb-5">
+          <div class="section-tag" style="color:var(--accent-light);opacity:1;">06 — Contact</div>
+          <h2 class="section-title" style="color:#fff;">Let's Work Together</h2>
+          <div class="section-line mx-auto"></div>
+          <p class="mt-4" style="font-size:17px;color:var(--light);max-width:560px;margin:24px auto 0;">
+            I'm open to Virtual Assistant roles, junior web development positions, Android projects, and project support
+            opportunities.
+          </p>
+        </div>
 
-      <!-- Icon links row -->
-      <div class="d-flex justify-content-center flex-wrap gap-4 mb-5">
-        <a href="tel:09451459177" class="contact-icon-item">
-          <div class="contact-icon-wrap"><i class="fa-solid fa-phone"></i></div>
-          <span class="contact-icon-label">Phone</span>
-        </a>
-        <a href="mailto:alcaeusposa@gmail.com" class="contact-icon-item">
-          <div class="contact-icon-wrap"><i class="fa-solid fa-envelope"></i></div>
-          <span class="contact-icon-label">Email</span>
-        </a>
-        <a href="https://www.linkedin.com/in/alcaeus-lucero/" target="_blank" rel="noopener noreferrer"
-          class="contact-icon-item">
-          <div class="contact-icon-wrap"><i class="fa-brands fa-linkedin-in"></i></div>
-          <span class="contact-icon-label">LinkedIn</span>
-        </a>
-        <a href="https://github.com/ymii1" target="_blank" rel="noopener noreferrer" class="contact-icon-item">
-          <div class="contact-icon-wrap"><i class="fa-brands fa-github"></i></div>
-          <span class="contact-icon-label">GitHub</span>
-        </a>
-        <div class="contact-icon-item">
-          <div class="contact-icon-wrap"><i class="fa-solid fa-location-dot"></i></div>
-          <span class="contact-icon-label">Philippines</span>
+        <!-- Icon links row -->
+        <div class="d-flex justify-content-center flex-wrap gap-4 mb-5">
+          <a href="tel:09451459177" class="contact-icon-item">
+            <div class="contact-icon-wrap"><svg class="svg-icon" viewBox="0 0 24 24">
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1-2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                </path>
+              </svg></div>
+            <span class="contact-icon-label">Phone</span>
+          </a>
+          <a href="mailto:alcaeusposa@gmail.com" class="contact-icon-item">
+            <div class="contact-icon-wrap"><svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg></div>
+            <span class="contact-icon-label">Email</span>
+          </a>
+          <a href="https://www.linkedin.com/in/alcaeus-lucero/" target="_blank" rel="noopener noreferrer"
+            class="contact-icon-item">
+            <div class="contact-icon-wrap"><svg class="svg-icon" viewBox="0 0 24 24"
+                style="stroke:none;fill:currentColor;">
+                <path
+                  d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z">
+                </path>
+              </svg></div>
+            <span class="contact-icon-label">LinkedIn</span>
+          </a>
+          <a href="https://github.com/ymii1" target="_blank" rel="noopener noreferrer" class="contact-icon-item">
+            <div class="contact-icon-wrap"><svg class="svg-icon" viewBox="0 0 24 24"
+                style="stroke:none;fill:currentColor;">
+                <path
+                  d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                </path>
+              </svg></div>
+            <span class="contact-icon-label">GitHub</span>
+          </a>
+          <div class="contact-icon-item">
+            <div class="contact-icon-wrap"><svg class="svg-icon" viewBox="0 0 24 24">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg></div>
+            <span class="contact-icon-label">Philippines</span>
+          </div>
+        </div>
+
+        <!-- Contact Me button → triggers Bootstrap Modal -->
+        <div class="text-center mb-5">
+          <button class="cover-cta" data-bs-toggle="modal" data-bs-target="#contactModal"
+            style="border:none;cursor:pointer;">
+            <svg class="svg-icon" viewBox="0 0 24 24">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
+            </svg> Contact Me
+          </button>
+        </div>
+
+        <div class="contact-footer text-center py-4 mt-4">
+          © 2025 Alcaeus Lucero &nbsp;·&nbsp; BSIT – Mobile & Web Applications &nbsp;·&nbsp; National University –
+          Dasmariñas
         </div>
       </div>
-
-      <!-- Contact Me button → triggers Bootstrap Modal -->
-      <div class="text-center mb-5">
-        <button class="cover-cta" data-bs-toggle="modal" data-bs-target="#contactModal"
-          style="border:none;cursor:pointer;">
-          <i class="fa-solid fa-paper-plane"></i> Contact Me
-        </button>
-      </div>
-
-      <div class="contact-footer text-center py-4 mt-4">
-        © 2025 Alcaeus Lucero &nbsp;·&nbsp; BSIT – Mobile & Web Applications &nbsp;·&nbsp; National University –
-        Dasmariñas
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <!-- ═══════════════════════════════════════
        BOOTSTRAP MODAL — Contact Form
@@ -1713,8 +1842,8 @@
       <div class="modal-content">
         <div class="modal-header">
           <div>
-            <h5 class="modal-title fw-bold" id="contactModalLabel"
-              style="font-family:'Montserrat',sans-serif;color:var(--dark);">Get In Touch</h5>
+            <h3 class="modal-title fw-bold" id="contactModalLabel"
+              style="font-family:'Montserrat',sans-serif;color:var(--dark);">Get In Touch</h3>
             <p class="mb-0 mt-1" style="font-size:13px;color:var(--mid);">I'll get back to you as soon as possible.</p>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -1757,7 +1886,10 @@
           <div class="d-flex gap-2">
             <button type="button" class="btn btn-light btn-sm rounded-3 px-3" data-bs-dismiss="modal">Cancel</button>
             <button type="button" class="btn btn-accent btn-sm rounded-3 px-4" onclick="submitForm()">
-              <i class="fa-solid fa-paper-plane me-1"></i> Send Message
+              <svg class="svg-icon fa-spin" viewBox="0 0 24 24"
+                style="display:none;width:1em;height:1em;margin-right:4px;">
+                <path d="M21 12a9 9 0 11-6.219-8.56"></path>
+              </svg> Send Message
             </button>
           </div>
         </div>
@@ -1767,7 +1899,9 @@
 
   <!-- Back to Top -->
   <button id="backToTop" class="rounded-circle" aria-label="Back to Top">
-    <i class="fa-solid fa-arrow-up"></i>
+    <svg class="svg-icon" viewBox="0 0 24 24">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
   </button>
 
   <!-- Bootstrap 5 JS Bundle -->
@@ -1797,14 +1931,16 @@
       const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
       const originalBtn = document.querySelector('#contactModal .btn-accent');
       const originalText = originalBtn.innerHTML;
-      
+      const spinner = originalBtn.querySelector('.svg-icon');
+
       originalBtn.disabled = true;
-      originalBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Sending...';
+      if (spinner) spinner.style.display = 'inline-block';
+      originalBtn.childNodes[originalBtn.childNodes.length - 1].textContent = ' Sending...';
 
       try {
         const response = await fetch("https://formsubmit.co/ajax/alcaeusposa@gmail.com", {
           method: "POST",
-          headers: { 
+          headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
@@ -1867,7 +2003,7 @@
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const bar = entry.target;
-          bar.style.width = bar.dataset.width;
+          bar.style.transform = `scaleX(${parseInt(bar.dataset.width) / 100})`;
           barObserver.unobserve(bar);
         }
       });
@@ -1877,7 +2013,7 @@
     // Scroll Spy for Navbar
     const sections = document.querySelectorAll('section[id], #cover');
     const navLinks = document.querySelectorAll('.nav-link');
-    
+
     const spyObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -1917,7 +2053,7 @@
 
     function type() {
       const currentRole = roles[roleIdx];
-      
+
       if (isDeleting) {
         typewriterEl.textContent = currentRole.substring(0, charIdx - 1);
         charIdx--;
@@ -1943,4 +2079,5 @@
     if (typewriterEl) type();
   </script>
 </body>
+
 </html>
