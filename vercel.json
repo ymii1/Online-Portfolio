@@ -3,7 +3,7 @@
     "source": "/(.*)",
     "headers": [{
       "key": "Content-Security-Policy",
-      "value": "default-src 'self'; script-src 'self' cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com fonts.googleapis.com; font-src cdnjs.cloudflare.com cdn.jsdelivr.net fonts.gstatic.com; img-src 'self' data: ui-avatars.com; connect-src 'self'"
+      "value": "default-src 'self'; script-src 'self' cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' cdn.jsdelivr.net cdnjs.cloudflare.com fonts.googleapis.com; font-src cdnjs.cloudflare.com cdn.jsdelivr.net fonts.gstatic.com; img-src 'self' data: https://ui-avatars.com; connect-src 'self' https://formsubmit.co"
     }]
   }]
 }

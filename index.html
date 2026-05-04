@@ -122,8 +122,8 @@
     }
 
     .svg-icon {
-      width: 1.2em;
-      height: 1.2em;
+      width: 1.4em;
+      height: 1.4em;
       fill: none;
       stroke: currentColor;
       stroke-width: 2;
@@ -560,9 +560,8 @@
     .progress-bar {
       background: linear-gradient(90deg, var(--accent), var(--accent-light));
       border-radius: 100px;
-      transition: transform 1.2s ease;
-      transform: scaleX(0);
-      transform-origin: left;
+      width: 0 !important;
+      transition: width 1.2s ease-out;
     }
 
     /* Category icon grid */
@@ -1467,11 +1466,7 @@
           <div class="col-12 col-md-6 col-lg-4">
             <div class="proj-card">
               <div class="proj-img-wrap">
-                <picture>
-                  <source srcset="PrintProSS.webp" type="image/webp">
-                  <img src="PrintProSS.png" alt="PrintPro Screenshot" width="600" height="400"
-                    onerror="this.parentElement.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#6366F1,#818CF8);\'>🖨️</div>'" />
-                </picture>
+                <div class="proj-img-placeholder" style="background:linear-gradient(135deg,#6366F1,#818CF8);">🖨️</div>
               </div>
               <div class="proj-body">
                 <span class="proj-badge">Web Application</span>
@@ -1531,11 +1526,7 @@
           <div class="col-12 col-md-6 col-lg-4">
             <div class="proj-card">
               <div class="proj-img-wrap">
-                <picture>
-                  <source srcset="FitFuelSS.webp" type="image/webp">
-                  <img src="FitFuelSS.png" alt="FitFuel Screenshot" width="600" height="400"
-                    onerror="this.parentElement.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#16a34a,#4ade80);\'>🥗</div>'" />
-                </picture>
+                <div class="proj-img-placeholder" style="background:linear-gradient(135deg,#16a34a,#4ade80);">🥗</div>
               </div>
               <div class="proj-body">
                 <div class="d-flex align-items-center gap-2 mb-2">
@@ -1574,11 +1565,7 @@
           <div class="col-12 col-md-6 col-lg-4">
             <div class="proj-card">
               <div class="proj-img-wrap">
-                <picture>
-                  <source srcset="GrowbitSS.webp" type="image/webp">
-                  <img src="GrowbitSS.png" alt="GrowBit Screenshot" width="600" height="400"
-                    onerror="this.parentElement.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#2d4a1e,#4ade80);\'>🌱</div>'" />
-                </picture>
+                <div class="proj-img-placeholder" style="background:linear-gradient(135deg,#2d4a1e,#4ade80);">🌱</div>
               </div>
               <div class="proj-body">
                 <span class="proj-badge">Android App</span>
@@ -1991,11 +1978,11 @@
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const bar = entry.target;
-          bar.style.transform = `scaleX(${parseInt(bar.dataset.width) / 100})`;
+          bar.style.width = bar.dataset.width;
           barObserver.unobserve(bar);
         }
       });
-    }, { threshold: 0.3 });
+    }, { threshold: 0.1 });
     bars.forEach(bar => barObserver.observe(bar));
 
     // Scroll Spy for Navbar
