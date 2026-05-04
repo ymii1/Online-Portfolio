@@ -90,8 +90,14 @@
       --visual-bg: #111827;
     }
 
+    body.dark-mode .modal-content {
+      background: var(--white);
+      color: var(--dark);
+    }
+
     body.dark-mode .modal-header,
     body.dark-mode .modal-footer {
+      background: var(--white);
       border-color: var(--card-border);
     }
 
@@ -100,6 +106,10 @@
       background: var(--gray);
       color: var(--dark);
       border-color: var(--card-border);
+    }
+
+    body.dark-mode .form-label {
+      color: var(--dark);
     }
 
     body.dark-mode .accordion-item {
