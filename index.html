@@ -12,6 +12,13 @@
   <meta name="keywords" content="Alcaeus Lucero, Full-Stack Developer, Portfolio">
   <meta name="author" content="Alcaeus Lucero">
 
+  <meta property="og:title" content="Alcaeus Lucero | Portfolio">
+  <meta property="og:description" content="Full-stack developer specializing in Mobile & Web Applications.">
+  <meta property="og:image" content="https://online-portfolio-ymii1s-projects.vercel.app/preview_image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+
   <!-- Preconnect for performance -->
   <link rel="preconnect" href="https://ui-avatars.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,8 +154,13 @@
     }
 
     @keyframes fa-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* ─── BOOTSTRAP NAVBAR OVERRIDE ─── */
@@ -237,7 +249,9 @@
     }
 
     @keyframes blink {
-      50% { opacity: 0; }
+      50% {
+        opacity: 0;
+      }
     }
 
     /* ─── BACK TO TOP ─── */
@@ -450,14 +464,32 @@
     }
 
     @keyframes scrollPulse {
-      0% { transform: scaleY(0.2); opacity: 0; }
-      50% { transform: scaleY(1); opacity: 1; }
-      100% { transform: scaleY(0.2); opacity: 0; }
+      0% {
+        transform: scaleY(0.2);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scaleY(0.2);
+        opacity: 0;
+      }
     }
 
     @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(28px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* ─── SECTION HEADERS ─── */
@@ -489,7 +521,9 @@
     }
 
     /* ─── ABOUT ─── */
-    #about { background: var(--gray); }
+    #about {
+      background: var(--gray);
+    }
 
     .stat-card {
       background: var(--white);
@@ -524,12 +558,27 @@
     }
 
     /* ─── SKILLS ─── */
-    #skills { background: var(--white); }
+    #skills {
+      background: var(--white);
+    }
 
-    .skill-bar-label { font-size: 13px; font-weight: 600; color: var(--dark); }
-    .skill-bar-pct { font-size: 12px; color: var(--accent); font-weight: 700; }
+    .skill-bar-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+    }
 
-    .progress { height: 8px; border-radius: 100px; background: var(--visual-bg); }
+    .skill-bar-pct {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 8px;
+      border-radius: 100px;
+      background: var(--visual-bg);
+    }
 
     .progress-bar {
       background: linear-gradient(90deg, var(--accent), var(--accent-light));
@@ -538,8 +587,13 @@
       transition: width 1.2s ease-out !important;
     }
 
-    .skill-group { margin-bottom: 44px; }
-    .skill-group:last-child { margin-bottom: 0; }
+    .skill-group {
+      margin-bottom: 44px;
+    }
+
+    .skill-group:last-child {
+      margin-bottom: 0;
+    }
 
     .skill-group-header {
       display: flex;
@@ -559,7 +613,11 @@
       margin: 0;
     }
 
-    .skill-group-line { flex: 1; height: 1px; background: var(--divider); }
+    .skill-group-line {
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
 
     .skills-grid {
       display: grid;
@@ -591,14 +649,35 @@
       margin-bottom: 9px;
     }
 
-    .skill-icon i { font-size: 34px; line-height: 1; }
-    .skill-name { font-size: 12px; font-weight: 700; color: var(--dark); }
-    .skill-type { font-size: 11px; color: var(--light); margin-top: 2px; font-weight: 500; }
+    .skill-icon i {
+      font-size: 34px;
+      line-height: 1;
+    }
 
-    .soft-badge { font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 100px; }
+    .skill-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .skill-type {
+      font-size: 11px;
+      color: var(--light);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .soft-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 100px;
+    }
 
     /* ─── SERVICES ─── */
-    #services { background: var(--gray); }
+    #services {
+      background: var(--gray);
+    }
 
     .service-card {
       background: var(--white);
@@ -628,7 +707,9 @@
       transition: opacity 0.3s;
     }
 
-    .service-card:hover::before { opacity: 1; }
+    .service-card:hover::before {
+      opacity: 1;
+    }
 
     .service-icon {
       width: 56px;
@@ -651,7 +732,11 @@
       margin: 0;
     }
 
-    .service-list { list-style: none; padding: 0; }
+    .service-list {
+      list-style: none;
+      padding: 0;
+    }
+
     .service-list li {
       font-size: 13px;
       color: var(--mid);
@@ -661,10 +746,16 @@
       gap: 10px;
     }
 
-    .service-list li::before { content: "✓"; color: var(--accent); font-weight: 900; }
+    .service-list li::before {
+      content: "✓";
+      color: var(--accent);
+      font-weight: 900;
+    }
 
     /* ─── PROJECTS ─── */
-    #projects { background: var(--white); }
+    #projects {
+      background: var(--white);
+    }
 
     .proj-card {
       background: var(--white);
@@ -691,9 +782,17 @@
       position: relative;
     }
 
-    .proj-card:nth-child(1) .proj-img-wrap { background: linear-gradient(135deg, #6366F1, #818CF8); }
-    .proj-card:nth-child(2) .proj-img-wrap { background: linear-gradient(135deg, #1e3a5f, #0f2744); }
-    .proj-card:nth-child(3) .proj-img-wrap { background: linear-gradient(135deg, #16a34a, #4ade80); }
+    .proj-card:nth-child(1) .proj-img-wrap {
+      background: linear-gradient(135deg, #6366F1, #818CF8);
+    }
+
+    .proj-card:nth-child(2) .proj-img-wrap {
+      background: linear-gradient(135deg, #1e3a5f, #0f2744);
+    }
+
+    .proj-card:nth-child(3) .proj-img-wrap {
+      background: linear-gradient(135deg, #16a34a, #4ade80);
+    }
 
     .proj-img-wrap::after {
       content: '';
@@ -714,7 +813,9 @@
       transition: transform 0.5s ease;
     }
 
-    .proj-card:hover .proj-img-wrap img { transform: scale(1.05); }
+    .proj-card:hover .proj-img-wrap img {
+      transform: scale(1.05);
+    }
 
     .proj-img-placeholder {
       width: 100%;
@@ -725,7 +826,12 @@
       font-size: 48px;
     }
 
-    .proj-body { padding: 28px; flex: 1; display: flex; flex-direction: column; }
+    .proj-body {
+      padding: 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
 
     .proj-badge {
       background: var(--accent-glow);
@@ -750,9 +856,20 @@
       margin-top: 0;
     }
 
-    .proj-subtitle { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
+    .proj-subtitle {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
 
-    .proj-desc { font-size: 13px; color: var(--mid); line-height: 1.7; flex: 1; margin-bottom: 20px; }
+    .proj-desc {
+      font-size: 13px;
+      color: var(--mid);
+      line-height: 1.7;
+      flex: 1;
+      margin-bottom: 20px;
+    }
 
     .tool-tag {
       background: var(--gray);
@@ -765,17 +882,39 @@
     }
 
     /* ─── EXPERIENCE / ACCORDION ─── */
-    #experience { background: var(--gray); }
+    #experience {
+      background: var(--gray);
+    }
 
-    .accordion-button { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 15px; color: var(--dark); }
+    .accordion-button {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--dark);
+    }
 
-    .accordion-button:not(.collapsed) { background: var(--visual-bg); color: var(--accent); box-shadow: none; }
-    .accordion-button:focus { box-shadow: none; }
+    .accordion-button:not(.collapsed) {
+      background: var(--visual-bg);
+      color: var(--accent);
+      box-shadow: none;
+    }
 
-    .accordion-body { font-size: 14px; color: var(--mid); line-height: 1.8; }
+    .accordion-button:focus {
+      box-shadow: none;
+    }
+
+    .accordion-body {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.8;
+    }
 
     /* ─── CONTACT ─── */
-    #contact { background: var(--cover-bg); position: relative; overflow: hidden; }
+    #contact {
+      background: var(--cover-bg);
+      position: relative;
+      overflow: hidden;
+    }
 
     #contact::before {
       content: '';
@@ -785,7 +924,13 @@
       pointer-events: none;
     }
 
-    .contact-icon-item { display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; }
+    .contact-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
 
     .contact-icon-wrap {
       width: 60px;
@@ -819,19 +964,56 @@
       transition: color 0.3s;
     }
 
-    a.contact-icon-item:hover .contact-icon-label { color: rgba(255, 255, 255, 0.85); }
+    a.contact-icon-item:hover .contact-icon-label {
+      color: rgba(255, 255, 255, 0.85);
+    }
 
-    .contact-footer { font-size: 12px; color: rgba(255, 255, 255, 0.25); border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .contact-footer {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.25);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
 
     /* ─── MODAL FORM ─── */
-    .modal-content { border-radius: 20px; border: none; box-shadow: 0 32px 64px rgba(0, 0, 0, 0.15); }
-    .modal-header { border-bottom: 1px solid #F1F5F9; padding: 24px 28px 16px; }
-    .modal-body { padding: 24px 28px; }
-    .modal-footer { border-top: 1px solid #F1F5F9; padding: 16px 28px 24px; }
+    .modal-content {
+      border-radius: 20px;
+      border: none;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.15);
+    }
 
-    .form-label { font-size: 13px; font-weight: 600; color: var(--dark); }
-    .form-control, .form-select { border-radius: 10px; border: 1px solid #E2E8F0; font-size: 14px; padding: 10px 14px; }
-    .form-control:focus, .form-select:focus { border-color: var(--accent-light); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12); }
+    .modal-header {
+      border-bottom: 1px solid #F1F5F9;
+      padding: 24px 28px 16px;
+    }
+
+    .modal-body {
+      padding: 24px 28px;
+    }
+
+    .modal-footer {
+      border-top: 1px solid #F1F5F9;
+      padding: 16px 28px 24px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .form-control,
+    .form-select {
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      font-size: 14px;
+      padding: 10px 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
 
     .btn-accent {
       background: var(--accent);
@@ -844,12 +1026,24 @@
       transition: all 0.3s ease;
     }
 
-    .btn-accent:hover { background: #4F46E5; transform: translateY(-1px); color: #fff; }
+    .btn-accent:hover {
+      background: #4F46E5;
+      transform: translateY(-1px);
+      color: #fff;
+    }
 
     /* ─── RESPONSIVE ─── */
     @media (max-width: 768px) {
-      .cover-name { letter-spacing: -2px; }
-      .profile-placeholder { width: 200px; height: 200px; font-size: 70px; margin-top: 40px; }
+      .cover-name {
+        letter-spacing: -2px;
+      }
+
+      .profile-placeholder {
+        width: 200px;
+        height: 200px;
+        font-size: 70px;
+        margin-top: 40px;
+      }
     }
   </style>
 </head>
@@ -954,7 +1148,8 @@
               build with it.
             </p>
             <p style="font-size:15px;color:var(--mid);line-height:1.85;margin-bottom:20px;">
-              From leading a full team as a <strong style="color:var(--dark);font-weight:600;">Project Manager</strong> on
+              From leading a full team as a <strong style="color:var(--dark);font-weight:600;">Project Manager</strong>
+              on
               PrintPro, to going solo on FitFuel, I bring initiative and accountability to every project I touch. My
               internship at the Municipality of Silang, contributing to a <strong>20% improvement</strong> in document
               turnaround efficiency, gave me real-world experience in professional administrative environments.
@@ -1006,7 +1201,8 @@
         </div>
         <div class="row g-5">
           <div class="col-md-6">
-            <h3 class="fw-bold mb-4" style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Proficiency</h3>
+            <h3 class="fw-bold mb-4"
+              style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Proficiency</h3>
 
             <div class="mb-3">
               <div class="d-flex justify-content-between mb-1">
@@ -1069,15 +1265,22 @@
             </div>
 
             <div class="mt-5">
-              <h3 class="fw-bold mb-3" style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Soft Skills</h3>
+              <h3 class="fw-bold mb-3"
+                style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--light);">Soft Skills</h3>
               <div class="d-flex flex-wrap gap-2">
-                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Problem Solving</span>
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Problem
+                  Solving</span>
                 <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Teamwork</span>
-                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Leadership</span>
-                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Communication</span>
-                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Time Management</span>
-                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Adaptability</span>
-                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Critical Thinking</span>
+                <span class="badge soft-badge"
+                  style="background:var(--visual-bg);color:var(--accent);">Leadership</span>
+                <span class="badge soft-badge"
+                  style="background:var(--visual-bg);color:var(--accent);">Communication</span>
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Time
+                  Management</span>
+                <span class="badge soft-badge"
+                  style="background:var(--visual-bg);color:var(--accent);">Adaptability</span>
+                <span class="badge soft-badge" style="background:var(--visual-bg);color:var(--accent);">Critical
+                  Thinking</span>
               </div>
             </div>
           </div>
@@ -1198,7 +1401,8 @@
             <div class="service-card">
               <div class="service-icon mb-3">💼</div>
               <h3 class="service-title mb-2">Virtual Assistance</h3>
-              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Reliable remote support for day-to-day business operations.</p>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Reliable remote support for
+                day-to-day business operations.</p>
               <ul class="service-list">
                 <li>Email drafting & inbox management</li>
                 <li>Calendar scheduling & coordination</li>
@@ -1211,7 +1415,8 @@
             <div class="service-card">
               <div class="service-icon mb-3">🌐</div>
               <h3 class="service-title mb-2">Web Development</h3>
-              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Building functional, user-friendly web systems end-to-end.</p>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Building functional,
+                user-friendly web systems end-to-end.</p>
               <ul class="service-list">
                 <li>HTML/CSS/JS frontend development</li>
                 <li>Backend with Python or PHP</li>
@@ -1224,7 +1429,8 @@
             <div class="service-card">
               <div class="service-icon mb-3">📊</div>
               <h3 class="service-title mb-2">Project Support</h3>
-              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Coordination to keep teams aligned and deliverables on track.</p>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Coordination to keep teams
+                aligned and deliverables on track.</p>
               <ul class="service-list">
                 <li>Requirements gathering & docs</li>
                 <li>Sprint planning & task tracking</li>
@@ -1237,7 +1443,8 @@
             <div class="service-card">
               <div class="service-icon mb-3">📱</div>
               <h3 class="service-title mb-2">Mobile & Backend</h3>
-              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Android development and backend integration for mobile-first solutions.</p>
+              <p style="font-size:13px;color:var(--mid);margin-bottom:20px;line-height:1.7;">Android development and
+                backend integration for mobile-first solutions.</p>
               <ul class="service-list">
                 <li>Android app development</li>
                 <li>Firebase integration & sync</li>
@@ -1261,15 +1468,17 @@
           <!-- PrintPro -->
           <div class="col-12 col-md-6 col-lg-4">
             <div class="proj-card">
-                <div class="proj-img-wrap">
-                  <img src="PrintProSS.png" alt="PrintPro" width="600" height="400" loading="lazy"
-                    onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#6366F1,#818CF8);\'>🖨️</div>'" />
-                </div>
+              <div class="proj-img-wrap">
+                <img src="PrintProSS.png" alt="PrintPro" width="600" height="400" loading="lazy"
+                  onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#6366F1,#818CF8);\'>🖨️</div>'" />
+              </div>
               <div class="proj-body">
                 <span class="proj-badge">Web Application</span>
                 <h3 class="proj-name">PrintPro</h3>
                 <div class="proj-subtitle">Project Manager & Lead Analyst</div>
-                <p class="proj-desc">Web-Based Print Order Management System. Led a team in designing and delivering a full-stack platform with customer-facing order placement and admin dashboards. Defined system requirements, managed sprint timelines, and implemented real-time order tracking.</p>
+                <p class="proj-desc">Web-Based Print Order Management System. Led a team in designing and delivering a
+                  full-stack platform with customer-facing order placement and admin dashboards. Defined system
+                  requirements, managed sprint timelines, and implemented real-time order tracking.</p>
                 <div class="d-flex flex-wrap gap-1 mb-3">
                   <span class="tool-tag">PHP</span>
                   <span class="tool-tag">JavaScript</span>
@@ -1279,7 +1488,9 @@
                 <a href="https://github.com/Haru0117/printpro" target="_blank" rel="noopener noreferrer"
                   class="btn btn-outline-primary btn-sm rounded-pill px-3">
                   <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
-                    <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"></path>
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
                   </svg> View on GitHub
                 </a>
               </div>
@@ -1295,7 +1506,9 @@
                 <span class="proj-badge">Desktop App</span>
                 <h3 class="proj-name">ISKOnek SIS</h3>
                 <div class="proj-subtitle">Backend Developer & Integration Lead</div>
-                <p class="proj-desc">Student Information System. Built and integrated backend modules for student records, payment transactions, and ID uploads within a 2-week sprint. Designed the data layer for seamless communication between components.</p>
+                <p class="proj-desc">Student Information System. Built and integrated backend modules for student
+                  records, payment transactions, and ID uploads within a 2-week sprint. Designed the data layer for
+                  seamless communication between components.</p>
                 <div class="d-flex flex-wrap gap-1 mb-3">
                   <span class="tool-tag">Java</span>
                   <span class="tool-tag">JavaFX</span>
@@ -1304,7 +1517,9 @@
                 <a href="https://github.com/riyakko/Iskonek" target="_blank" rel="noopener noreferrer"
                   class="btn btn-outline-primary btn-sm rounded-pill px-3">
                   <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
-                    <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"></path>
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
                   </svg> View on GitHub
                 </a>
               </div>
@@ -1313,18 +1528,22 @@
           <!-- FitFuel -->
           <div class="col-12 col-md-6 col-lg-4">
             <div class="proj-card">
-                <div class="proj-img-wrap">
-                  <img src="FitFuelSS.png" alt="FitFuel" width="600" height="400" loading="lazy"
-                    onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#16a34a,#4ade80);\'>🥗</div>'" />
-                </div>
+              <div class="proj-img-wrap">
+                <img src="FitFuelSS.png" alt="FitFuel" width="600" height="400" loading="lazy"
+                  onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'proj-img-placeholder\' style=\'background:linear-gradient(135deg,#16a34a,#4ade80);\'>🥗</div>'" />
+              </div>
               <div class="proj-body">
                 <div class="d-flex align-items-center gap-2 mb-2">
                   <span class="proj-badge" style="margin-bottom:0;">Web App</span>
-                  <span style="background:#FEF9C3;color:#854D0E;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px;">In Development</span>
+                  <span
+                    style="background:#FEF9C3;color:#854D0E;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px;">In
+                    Development</span>
                 </div>
                 <h3 class="proj-name">FitFuel</h3>
                 <div class="proj-subtitle">Solo Developer</div>
-                <p class="proj-desc">Nutrition & Meal Tracking Web App. Designed and developed a personal nutrition app that allows users to log meals, monitor calorie intake, and receive healthier food suggestions. Built the full frontend and backend independently.</p>
+                <p class="proj-desc">Nutrition & Meal Tracking Web App. Designed and developed a personal nutrition app
+                  that allows users to log meals, monitor calorie intake, and receive healthier food suggestions. Built
+                  the full frontend and backend independently.</p>
                 <div class="d-flex flex-wrap gap-1 mb-3">
                   <span class="tool-tag">HTML5</span>
                   <span class="tool-tag">CSS3</span>
@@ -1335,7 +1554,9 @@
                 <a href="https://github.com/ymii1/FitFuel" target="_blank" rel="noopener noreferrer"
                   class="btn btn-outline-primary btn-sm rounded-pill px-3">
                   <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
-                    <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"></path>
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
                   </svg> View on GitHub
                 </a>
               </div>
@@ -1352,15 +1573,20 @@
                 <span class="proj-badge">Android App</span>
                 <h3 class="proj-name">GrowBit</h3>
                 <div class="proj-subtitle">Backend Developer & Integration</div>
-                <p class="proj-desc">Habit Tracking Application for Android. Developed the backend logic and PHP API layer. Integrated Firebase for real-time data sync and connected the frontend to an online MySQL database.</p>
+                <p class="proj-desc">Habit Tracking Application for Android. Developed the backend logic and PHP API
+                  layer. Integrated Firebase for real-time data sync and connected the frontend to an online MySQL
+                  database.</p>
                 <div class="d-flex flex-wrap gap-1 mb-3">
                   <span class="tool-tag">Java</span>
                   <span class="tool-tag">Android Studio</span>
                   <span class="tool-tag">Firebase</span>
                 </div>
-                <a href="https://github.com/shawnlauren/GrowBit" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                <a href="https://github.com/shawnlauren/GrowBit" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm rounded-pill px-3">
                   <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
-                    <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"></path>
+                    <path
+                      d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                    </path>
                   </svg> View on GitHub
                 </a>
               </div>
@@ -1375,11 +1601,15 @@
               <div class="proj-body">
                 <div class="d-flex align-items-center gap-2 mb-2">
                   <span class="proj-badge" style="margin-bottom:0;">Web Application</span>
-                  <span style="background:#DBEAFE;color:#1E40AF;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px;">Future Concept</span>
+                  <span
+                    style="background:#DBEAFE;color:#1E40AF;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:100px;">Future
+                    Concept</span>
                 </div>
                 <h3 class="proj-name">TaskFlow</h3>
                 <div class="proj-subtitle">Agile Project Management Tool</div>
-                <p class="proj-desc">A planned collaborative platform for teams to manage tasks, sprints, and resources in real-time. Designed to show high-level system architecture and real-time synchronization skills.</p>
+                <p class="proj-desc">A planned collaborative platform for teams to manage tasks, sprints, and resources
+                  in real-time. Designed to show high-level system architecture and real-time synchronization skills.
+                </p>
                 <div class="d-flex flex-wrap gap-1 mb-3">
                   <span class="tool-tag">React</span>
                   <span class="tool-tag">Node.js</span>
@@ -1423,7 +1653,8 @@
 
               <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
                 <h3 class="accordion-header">
-                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#edu2">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#edu2">
                     🎓 &nbsp; Senior High School — Philippine Christian University
                   </button>
                 </h3>
@@ -1439,7 +1670,8 @@
 
               <div class="accordion-item border-0 mb-3 rounded-3 overflow-hidden shadow-sm">
                 <h3 class="accordion-header">
-                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#exp1">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#exp1">
                     💼 &nbsp; IT Intern — Municipality of Silang
                   </button>
                 </h3>
@@ -1448,8 +1680,10 @@
                     <strong>Office:</strong> Office of the Municipal Accountant<br>
                     <strong>Period:</strong> Feb 2024 – Mar 2024<br>
                     <ul>
-                      <li>Assisted in preparing and processing financial reports, contributing to a 20% improvement in document turnaround efficiency.</li>
-                      <li>Collaborated with office personnel to streamline administrative workflows and daily operations.</li>
+                      <li>Assisted in preparing and processing financial reports, contributing to a 20% improvement in
+                        document turnaround efficiency.</li>
+                      <li>Collaborated with office personnel to streamline administrative workflows and daily
+                        operations.</li>
                     </ul>
                   </div>
                 </div>
@@ -1470,7 +1704,9 @@
         <div class="d-flex justify-content-center flex-wrap gap-4 mb-5">
           <a href="tel:09451459177" class="contact-icon-item">
             <div class="contact-icon-wrap"><svg class="svg-icon" viewBox="0 0 24 24">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1-2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1-2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                </path>
               </svg></div>
             <span class="contact-icon-label">Phone</span>
           </a>
@@ -1484,15 +1720,20 @@
           <a href="https://github.com/ymii1" target="_blank" rel="noopener noreferrer" class="contact-icon-item">
             <div class="contact-icon-wrap">
               <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
-                <path d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z"></path>
+                <path
+                  d="M12 2A10 10 0 002 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0012 2z">
+                </path>
               </svg>
             </div>
             <span class="contact-icon-label">GitHub</span>
           </a>
-          <a href="https://linkedin.com/in/alcaeus-lucero" target="_blank" rel="noopener noreferrer" class="contact-icon-item">
+          <a href="https://linkedin.com/in/alcaeus-lucero" target="_blank" rel="noopener noreferrer"
+            class="contact-icon-item">
             <div class="contact-icon-wrap">
               <svg class="svg-icon" viewBox="0 0 24 24" style="stroke:none;fill:currentColor;">
-                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
+                <path
+                  d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z">
+                </path>
               </svg>
             </div>
             <span class="contact-icon-label">LinkedIn</span>
@@ -1516,7 +1757,8 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h3 class="modal-title fw-bold" style="font-family:'Montserrat',sans-serif;color:var(--dark);">Get In Touch</h3>
+          <h3 class="modal-title fw-bold" style="font-family:'Montserrat',sans-serif;color:var(--dark);">Get In Touch
+          </h3>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -1679,4 +1921,5 @@
     }
   </script>
 </body>
+
 </html>
