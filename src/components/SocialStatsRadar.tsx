@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { SocialStat } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
-import { sfx } from '../utils/sfx';
 
 interface SocialStatsRadarProps {
   stats: SocialStat[];
@@ -10,7 +8,7 @@ interface SocialStatsRadarProps {
 
 const CX = 175;
 const CY = 165;
-const MAX_R = 104;
+const MAX_R = 102;
 const RINGS = [0.25, 0.5, 0.75, 1];
 
 function polarToCartesian(index: number, total: number, radius: number) {
@@ -22,7 +20,7 @@ function polarToCartesian(index: number, total: number, radius: number) {
 }
 
 export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => {
-  const { theme, reducedMotion } = usePersonaTheme();
+  const { reducedMotion, audio } = usePersonaTheme();
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
   const total = stats.length;
@@ -34,14 +32,14 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
   const polygonPath = dataPoints.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
 
   return (
-    <div className="persona-card p-5 sm:p-6">
+    <div className="persona-panel p-5 sm:p-6">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <span className="persona-badge px-2.5 py-0.5 text-[11px]">
             <span>SOCIAL STATS</span>
           </span>
           <h3
-            className="font-display mt-1.5 text-2xl tracking-wider uppercase"
+            className="persona-heading mt-1.5 text-2xl"
             style={{ color: 'var(--text-primary)' }}
           >
             CORE PARAMETERS
@@ -74,7 +72,7 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
               <polygon
                 key={factor}
                 points={ringPts}
-                fill={factor === 1 ? 'var(--accent-soft)' : 'none'}
+                fill="none"
                 stroke="var(--radar-grid)"
                 strokeWidth={factor === 1 ? 1.5 : 1}
               />
@@ -97,23 +95,16 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
             );
           })}
 
-          {/* Animated Stat Polygon */}
-          <motion.polygon
+          {/* Stat Polygon driven purely by CSS custom properties */}
+          <polygon
             points={polygonPath}
-            initial={false}
-            animate={{
-              fill:
-                theme === 'p3'
-                  ? 'rgba(0, 216, 255, 0.30)'
-                  : theme === 'p4'
-                    ? 'rgba(17, 17, 17, 0.22)'
-                    : 'rgba(230, 0, 18, 0.38)',
-              stroke:
-                theme === 'p3' ? '#00D8FF' : theme === 'p4' ? '#111111' : '#E60012',
-            }}
-            transition={{ duration: reducedMotion ? 0 : 0.35 }}
             strokeWidth="3"
             strokeLinejoin="miter"
+            style={{
+              fill: 'var(--radar-fill)',
+              stroke: 'var(--radar-stroke)',
+              transition: reducedMotion ? 'none' : 'fill 300ms ease, stroke 300ms ease',
+            }}
           />
 
           {/* Interactive Vertex Nodes & Axis Labels */}
@@ -131,23 +122,24 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
                 aria-label={`${stat.label}: ${stat.value} out of 100, ${stat.rankLabel}`}
                 onMouseEnter={() => {
                   setActiveIndex(i);
-                  sfx.play('tick');
+                  audio.playTick();
                 }}
                 onFocus={() => setActiveIndex(i)}
                 onClick={() => {
                   setActiveIndex(i);
-                  sfx.play('confirm');
+                  audio.playConfirm();
                 }}
               >
                 <circle
                   cx={pt.x}
                   cy={pt.y}
                   r={isSelected ? 7.5 : 5}
-                  fill={isSelected ? 'var(--accent)' : 'var(--bg-surface)'}
-                  stroke="var(--border-strong)"
-                  strokeWidth="2.5"
+                  style={{
+                    fill: isSelected ? 'var(--accent-primary)' : 'var(--bg-surface)',
+                    stroke: 'var(--text-primary)',
+                    strokeWidth: 2.5,
+                  }}
                 />
-                {/* Larger invisible hit target for easy hover */}
                 <circle cx={pt.x} cy={pt.y} r="18" fill="transparent" />
 
                 <text
@@ -157,7 +149,7 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
                   dominantBaseline="middle"
                   className="font-mono-hud text-[11px] font-bold uppercase"
                   style={{
-                    fill: isSelected ? 'var(--accent)' : 'var(--text-primary)',
+                    fill: isSelected ? 'var(--text-highlight)' : 'var(--text-muted)',
                   }}
                 >
                   {stat.label}
@@ -168,12 +160,12 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
         </svg>
       </div>
 
-      {/* Live Tooltip / Parameter Readout */}
+      {/* Live Parameter Tooltip */}
       <div
         className="mt-2 p-3.5"
         style={{
           background: 'var(--bg-elevated)',
-          borderLeft: '4px solid var(--accent)',
+          borderLeft: '4px solid var(--border-sharp)',
           borderTop: '1px solid var(--border-subtle)',
           borderRight: '1px solid var(--border-subtle)',
           borderBottom: '1px solid var(--border-subtle)',
@@ -187,13 +179,11 @@ export const SocialStatsRadar: React.FC<SocialStatsRadarProps> = ({ stats }) => 
           >
             {activeStat.label} — {activeStat.rankLabel}
           </span>
-          <span
-            className="persona-badge px-2 py-0.5 text-xs"
-          >
+          <span className="persona-badge px-2 py-0.5 text-xs">
             <span>{activeStat.value}/100</span>
           </span>
         </div>
-        <p className="mt-1 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+        <p className="mt-1 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           {activeStat.summary}
         </p>
       </div>

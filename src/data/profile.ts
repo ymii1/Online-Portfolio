@@ -1,9 +1,32 @@
 export interface SocialStat {
   id: string;
   label: string;
-  value: number; // 0 to 100
+  value: number;
   rankLabel: string;
   summary: string;
+}
+
+export type SkillCategory = 'All' | 'Core' | 'Backend' | 'Frontend' | 'Tools';
+
+export type SkillIconKey =
+  | 'coffee'
+  | 'braces'
+  | 'server'
+  | 'layout'
+  | 'database'
+  | 'atom'
+  | 'wind'
+  | 'git';
+
+export interface SkillItem {
+  id: string;
+  name: string;
+  category: Exclude<SkillCategory, 'All'>;
+  level: number;
+  costTag: string;
+  description: string;
+  icon: SkillIconKey;
+  modular?: boolean;
 }
 
 export interface SocialLinkItem {
@@ -24,6 +47,8 @@ export interface TimelineEntry {
   highlight: string;
 }
 
+export const SKILL_CATEGORIES: SkillCategory[] = ['All', 'Core', 'Backend', 'Frontend', 'Tools'];
+
 export const PROFILE = {
   name: 'Alcaeus Lucero',
   codename: 'YMII1',
@@ -34,11 +59,11 @@ export const PROFILE = {
   resumeUrl: './Alcaeus_Lucero_ATS_Resume.pdf',
   contactEndpoint: 'https://formsubmit.co/ajax/alcaeusposa@gmail.com',
   email: 'alcaeusposa@gmail.com',
-  bio: 'Second-year BSIT student specializing in Mobile & Web Applications. I architect database-backed web systems, desktop information platforms, and Android APIs—combining pragmatic backend engineering with clean team coordination.',
+  bio: 'Second-year BSIT student specializing in Mobile & Web Applications. I architect database-backed web systems, desktop information platforms, and responsive storefronts—combining pragmatic backend engineering with structured team delivery.',
   portrait: {
     initials: 'AL',
-    caption: 'PORTRAIT SLOT · REPLACE IN src/data/profile.ts',
-    imageUrl: '', // Drop a path like './avatar.jpg' to swap the angled portrait placeholder
+    badge: 'LV. 02 BSIT',
+    imageUrl: '', // Set e.g. './avatar.jpg' to replace the angled portrait placeholder
   },
   socialStats: [
     {
@@ -46,37 +71,115 @@ export const PROFILE = {
       label: 'Backend',
       value: 88,
       rankLabel: 'Rank 5 · Dauntless',
-      summary: 'PHP REST APIs, Python (Flask), Java data layers, and business logic integration.',
+      summary: 'PHP APIs, Java backend architecture, role-based access control, and order workflows.',
     },
     {
       id: 'frontend',
       label: 'Frontend',
-      value: 82,
+      value: 84,
       rankLabel: 'Rank 4 · Expressive',
-      summary: 'Responsive HTML5, CSS3, JavaScript, Bootstrap, React, and interactive UI craft.',
+      summary: 'Responsive HTML/CSS, JavaScript, React, Tailwind CSS, and kinetic interactive interfaces.',
     },
     {
       id: 'databases',
       label: 'Databases',
       value: 86,
       rankLabel: 'Rank 5 · Scholarly',
-      summary: 'Relational modeling in MySQL & SQLite plus Firebase real-time synchronization.',
+      summary: 'Normalized MySQL relational schemas, query design, and reliable state persistence.',
     },
     {
       id: 'system-design',
       label: 'System Design',
-      value: 80,
+      value: 82,
       rankLabel: 'Rank 4 · Strategist',
-      summary: 'Requirements analysis, sprint orchestration, and multi-module app architecture.',
+      summary: 'End-to-end requirements analysis, validation pipelines, and sprint coordination.',
     },
     {
       id: 'ui-ux',
       label: 'UI / UX',
-      value: 76,
+      value: 78,
       rankLabel: 'Rank 4 · Charismatic',
-      summary: 'Figma wireframing, clear information hierarchy, and accessible user flows.',
+      summary: 'High-contrast accessible layouts, Figma wireframing, and ergonomic mobile flows.',
     },
   ] satisfies SocialStat[],
+  skills: [
+    {
+      id: 'java',
+      name: 'Java',
+      category: 'Backend',
+      level: 86,
+      costTag: 'SP 12',
+      description: 'Object-oriented backend logic, desktop Student Information Systems, and data layers.',
+      icon: 'coffee',
+    },
+    {
+      id: 'javascript',
+      name: 'JavaScript',
+      category: 'Core',
+      level: 85,
+      costTag: 'SP 10',
+      description: 'Interactive client state, reactive cart logic, async APIs, and TypeScript workflows.',
+      icon: 'braces',
+    },
+    {
+      id: 'php',
+      name: 'PHP',
+      category: 'Backend',
+      level: 84,
+      costTag: 'SP 14',
+      description: 'Server-side web workflows, custom storefront backends, and MySQL API endpoints.',
+      icon: 'server',
+    },
+    {
+      id: 'html-css',
+      name: 'HTML/CSS',
+      category: 'Frontend',
+      level: 92,
+      costTag: 'SP 08',
+      description: 'Semantic markup, responsive layouts, custom CSS token engines, and WCAG AA contrast.',
+      icon: 'layout',
+    },
+    {
+      id: 'mysql',
+      name: 'MySQL',
+      category: 'Backend',
+      level: 86,
+      costTag: 'SP 16',
+      description: 'Normalized relational schemas, enrollment records, order persistence, and inventory sync.',
+      icon: 'database',
+      modular: true,
+    },
+    {
+      id: 'react',
+      name: 'React',
+      category: 'Frontend',
+      level: 80,
+      costTag: 'SP 12',
+      description: 'Component architecture, custom hooks, accessible modals, and interactive UI state.',
+      icon: 'atom',
+      modular: true,
+    },
+    {
+      id: 'tailwind',
+      name: 'Tailwind CSS',
+      category: 'Frontend',
+      level: 84,
+      costTag: 'SP 08',
+      description: 'Utility-first styling paired with CSS custom properties for multi-theme design systems.',
+      icon: 'wind',
+      modular: true,
+    },
+    {
+      id: 'git',
+      name: 'Git',
+      category: 'Tools',
+      level: 85,
+      costTag: 'PASSIVE',
+      description: 'Version control, branch workflows, GitHub Actions deployments, and team collaboration.',
+      icon: 'git',
+      modular: true,
+    },
+  ] satisfies SkillItem[],
   timeline: [
     {
       period: 'FEB 2024 – MAR 2024',
@@ -88,7 +191,7 @@ export const PROFILE = {
       period: '2024 – EXPECTED 2028',
       title: 'BSIT — Mobile & Web Applications',
       org: 'National University – Dasmariñas (2nd Year)',
-      highlight: 'Focused on full-stack web engineering, Java desktop systems, and Android backends.',
+      highlight: 'Focused on full-stack web engineering, Java systems, and database architecture.',
     },
     {
       period: '2022 – 2024',
@@ -105,7 +208,7 @@ export const PROFILE = {
       name: 'GitHub',
       handle: 'github.com/ymii1',
       href: 'https://github.com/ymii1',
-      description: 'Inspect source repositories, commit logs, and full-stack experiments.',
+      description: 'Inspect source repositories, full-stack projects, and commit history.',
       icon: 'github',
     },
     {
@@ -115,18 +218,29 @@ export const PROFILE = {
       name: 'LinkedIn',
       handle: 'linkedin.com/in/alcaeus-lucero',
       href: 'https://linkedin.com/in/alcaeus-lucero',
-      description: 'Connect for junior developer roles, internships, and technical collaborations.',
+      description: 'Connect for junior developer roles, internships, and technical teams.',
       icon: 'linkedin',
     },
     {
       id: 'email',
       arcana: 'THE STAR',
       rank: 'RANK MAX',
-      name: 'Direct Mail',
+      name: 'Email',
       handle: 'alcaeusposa@gmail.com',
       href: 'mailto:alcaeusposa@gmail.com',
-      description: 'Send a direct transmission for project inquiries or interview scheduling.',
+      description: 'Send a direct message for project inquiries or interview scheduling.',
       icon: 'mail',
     },
   ] satisfies SocialLinkItem[],
+  dialogue: {
+    speaker: 'ALCAEUS // SYSTEM',
+    prompts: {
+      idle: 'Ready to forge a new Social Link? Focus any field below to transmit your mission briefing.',
+      name: 'Identify yourself—what name or codename should I log on this confidant dossier?',
+      email: 'Drop a valid return frequency (email) so I can send back an immediate response.',
+      message: 'Brief me on the role, internship, or software project. Every detail counts.',
+      error: 'MISSING INTEL — Check the highlighted fields before initiating transmission.',
+      sent: 'SOCIAL LINK RANK UP! Your transmission has been logged—I will get back to you shortly.',
+    },
+  },
 };

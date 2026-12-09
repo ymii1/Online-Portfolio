@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Crosshair, Layers, ShoppingCart } from 'lucide-react';
 import { PROJECTS, ProjectMission } from '../data/projects';
 import { usePersonaTheme } from '../context/ThemeContext';
-import { sfx } from '../utils/sfx';
 import { MissionBriefingModal } from './MissionBriefingModal';
 
 const MissionFallbackVisual: React.FC<{ mission: ProjectMission }> = ({ mission }) => {
@@ -16,37 +15,37 @@ const MissionFallbackVisual: React.FC<{ mission: ProjectMission }> = ({ mission 
         color: 'var(--text-primary)',
       }}
     >
-      <div className="flex items-center justify-between text-[10px] font-bold opacity-80">
-        <span>{mission.code}</span>
-        <span>{mission.type.toUpperCase()}</span>
+      <div className="flex items-center justify-between text-[10px] font-bold">
+        <span>{mission.codename}</span>
+        <span>{mission.rank}</span>
       </div>
       <div className="my-auto flex flex-col items-center justify-center gap-2 py-4">
         <div
           className="flex h-12 w-12 items-center justify-center border-2"
           style={{
-            background: 'var(--accent)',
+            background: 'var(--accent-primary)',
             color: 'var(--text-on-accent)',
-            borderColor: 'var(--border-strong)',
+            borderColor: 'var(--border-sharp)',
           }}
         >
           {isCart ? <ShoppingCart className="h-6 w-6" /> : <Layers className="h-6 w-6" />}
         </div>
         <span className="font-display text-2xl tracking-wider uppercase">{mission.title}</span>
       </div>
-      <div className="flex items-center justify-between text-[10px] opacity-75">
+      <div className="flex items-center justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
         <span>{mission.techStack.slice(0, 3).join(' · ')}</span>
-        <span>BRIEFING READY</span>
+        <span>OPEN BRIEFING</span>
       </div>
     </div>
   );
 };
 
 export const MissionsSection: React.FC = () => {
-  const { theme, reducedMotion } = usePersonaTheme();
+  const { theme, reducedMotion, audio } = usePersonaTheme();
   const [selectedMission, setSelectedMission] = useState<ProjectMission | null>(null);
 
   const openMission = (mission: ProjectMission) => {
-    sfx.play('modal');
+    audio.playConfirm();
     setSelectedMission(mission);
   };
 
@@ -59,7 +58,7 @@ export const MissionsSection: React.FC = () => {
               <span>03 // MISSION BOARD</span>
             </span>
             <h2
-              className="font-display mt-2 text-4xl sm:text-5xl tracking-wide uppercase"
+              className="persona-heading mt-2 block text-4xl sm:text-5xl"
               style={{ color: 'var(--text-primary)' }}
             >
               FEATURED MISSIONS
@@ -67,36 +66,36 @@ export const MissionsSection: React.FC = () => {
           </div>
           <p
             className="font-mono-hud flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
-            style={{ color: 'var(--text-secondary)' }}
+            style={{ color: 'var(--text-primary)' }}
           >
-            <Crosshair className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+            <Crosshair className="h-4 w-4" style={{ color: 'var(--text-highlight)' }} />
             SELECT ANY CARD FOR BRIEFING
           </p>
         </div>
 
-        {/* Interactive Skewed Card Deck */}
+        {/* Skewed Interactive Card Deck */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {PROJECTS.map((mission, idx) => (
             <motion.button
               key={mission.id}
               type="button"
-              initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.26, delay: idx * 0.05 }}
-              onMouseEnter={() => sfx.play('tick')}
+              transition={{ duration: 0.24, delay: idx * 0.04 }}
+              onMouseEnter={() => audio.playTick()}
               onClick={() => openMission(mission)}
-              className="persona-card persona-card-interactive group flex flex-col overflow-hidden text-left cursor-pointer"
+              className="persona-panel persona-cutout persona-panel-interactive group flex flex-col overflow-hidden text-left cursor-pointer"
               style={{
                 transform:
                   !reducedMotion && theme === 'p5'
                     ? idx % 2 === 0
-                      ? 'rotate(-0.8deg)'
-                      : 'rotate(0.7deg)'
+                      ? 'rotate(-1deg)'
+                      : 'rotate(0.8deg)'
                     : 'none',
               }}
             >
-              {/* Visual Frame */}
+              {/* Visual Preview */}
               <div
                 className="relative aspect-[16/10] w-full overflow-hidden border-b-2"
                 style={{ borderColor: 'var(--border-subtle)' }}
@@ -113,14 +112,14 @@ export const MissionsSection: React.FC = () => {
                 )}
 
                 <span className="persona-badge absolute left-3 top-3 px-2 py-0.5 text-[10px]">
-                  <span>{mission.code}</span>
+                  <span>{mission.rank}</span>
                 </span>
                 <span
                   className="font-mono-hud absolute right-3 top-3 px-2 py-0.5 text-[10px] font-bold uppercase"
                   style={{
-                    background: 'var(--bg-primary)',
+                    background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
-                    border: '1.5px solid var(--border-strong)',
+                    border: '2px solid var(--border-sharp)',
                   }}
                 >
                   {mission.status}
@@ -130,7 +129,13 @@ export const MissionsSection: React.FC = () => {
               {/* Card Body */}
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <div className="flex items-start justify-between gap-2">
+                  <span
+                    className="font-mono-hud block text-[10px] font-bold tracking-widest uppercase"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {mission.codename}
+                  </span>
+                  <div className="mt-1 flex items-start justify-between gap-2">
                     <h3
                       className="font-display text-2xl tracking-wide uppercase"
                       style={{ color: 'var(--text-primary)' }}
@@ -139,25 +144,28 @@ export const MissionsSection: React.FC = () => {
                     </h3>
                     <ArrowUpRight
                       className="h-5 w-5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      style={{ color: 'var(--accent)' }}
+                      style={{ color: 'var(--text-highlight)' }}
                     />
                   </div>
                   <p
                     className="font-mono-hud mt-0.5 text-[11px] font-bold uppercase tracking-wider"
-                    style={{ color: 'var(--accent)' }}
+                    style={{ color: 'var(--text-highlight)' }}
                   >
                     {mission.role}
                   </p>
                   <p
                     className="mt-2.5 text-sm leading-relaxed"
-                    style={{ color: 'var(--text-secondary)' }}
+                    style={{ color: 'var(--text-muted)' }}
                   >
-                    {mission.summary}
+                    {mission.briefing}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-1.5 pt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
-                  {mission.techStack.slice(0, 4).map((tech) => (
+                <div
+                  className="mt-4 flex flex-wrap gap-1.5 pt-3"
+                  style={{ borderTop: '1px solid var(--border-subtle)' }}
+                >
+                  {mission.techStack.map((tech) => (
                     <span
                       key={tech}
                       className="font-mono-hud px-2 py-0.5 text-[10px] font-bold"

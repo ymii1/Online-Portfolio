@@ -5,7 +5,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
-    background-color: var(--bg-primary);
+    background-color: var(--bg-base);
     color: var(--text-primary);
     font-family: var(--font-body);
   }
@@ -13,9 +13,9 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg-primary);
+    background-color: var(--bg-base);
     color: var(--text-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -24,7 +24,15 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
+  }
+
+  p,
+  input,
+  textarea,
+  label {
+    font-family: var(--font-body);
+    font-style: normal;
   }
 
   .font-mono-hud {
@@ -33,7 +41,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--border-sharp);
     outline-offset: 3px;
   }
 }

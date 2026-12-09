@@ -1,7 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   PERSONA TRI-ERA DESIGN TOKENS
-   P3 (Dark Hour / Reload) · P4 (Midnight Channel / Golden) · P5 (Metaverse / Royal)
-   All text/surface pairings verified for WCAG AA contrast.
+   PERSONA 3 / 4 / 5 STRICT CSS CUSTOM PROPERTIES
+   Defined in .agents/rules/persona-ui.md — Zero hardcoded theme hex in JSX
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root {
@@ -9,198 +8,130 @@
   --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Defaults (P5 fallback) */
-  --bg-primary: #0d0d0d;
-  --bg-surface: #161616;
-  --bg-elevated: #212121;
-  --bg-badge: #e60012;
-  --accent: #e60012;
-  --accent-alt: #ffffff;
-  --accent-soft: rgba(230, 0, 18, 0.16);
+  /* Default fallback (P5) */
+  --bg-base: #0d0d0d;
+  --bg-surface: #1a1a1a;
+  --accent-primary: #e60012;
+  --accent-secondary: #ffffff;
   --text-primary: #ffffff;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
+  --text-muted: #b8b8b8;
+  --border-sharp: #e60012;
+
+  /* Derived semantic surface & geometry tokens */
+  --surface-panel: #1a1a1a;
+  --bg-elevated: #242424;
+  --header-bg: rgba(13, 13, 13, 0.92);
   --text-on-accent: #ffffff;
-  --border-subtle: rgba(255, 255, 255, 0.22);
-  --border-strong: #ffffff;
-  --shadow-card: 6px 6px 0px #e60012;
-  --shadow-hover: 10px 10px 0px #ffffff;
-  --wipe-color-1: #e60012;
-  --wipe-color-2: #0d0d0d;
-  --radar-fill: rgba(230, 0, 18, 0.34);
-  --radar-stroke: #e60012;
-  --radar-grid: rgba(255, 255, 255, 0.22);
-  --card-skew: -2deg;
-  --badge-skew: -8deg;
-  --clip-card: polygon(0 0, 100% 0, 98.5% 100%, 1.5% 98%);
-  --clip-btn: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  --glass-blur: 0px;
-}
-
-/* ─── PERSONA 3: DARK HOUR / RELOAD ─── */
-[data-theme="p3"] {
-  --bg-primary: #050b18;
-  --bg-surface: rgba(10, 23, 46, 0.84);
-  --bg-elevated: rgba(15, 34, 68, 0.94);
-  --bg-badge: #00d8ff;
-  --accent: #00d8ff;
-  --accent-alt: #ffffff;
-  --accent-soft: rgba(0, 216, 255, 0.14);
-  --text-primary: #f0f8ff;
-  --text-secondary: #b8d4f2;
-  --text-muted: #7fa6d1;
-  --text-on-accent: #041326;
-  --border-subtle: rgba(0, 216, 255, 0.32);
-  --border-strong: #00d8ff;
-  --shadow-card: 0 14px 36px rgba(0, 12, 34, 0.55), 0 0 0 1px rgba(0, 216, 255, 0.22);
-  --shadow-hover: 0 18px 42px rgba(0, 216, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.65);
-  --wipe-color-1: #00d8ff;
-  --wipe-color-2: #050b18;
-  --radar-fill: rgba(0, 216, 255, 0.28);
-  --radar-stroke: #00d8ff;
-  --radar-grid: rgba(184, 212, 242, 0.25);
-  --card-skew: 0deg;
-  --badge-skew: -10deg;
-  --clip-card: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-  --clip-btn: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  --glass-blur: 14px;
-}
-
-/* ─── PERSONA 4: MIDNIGHT CHANNEL / GOLDEN ─── */
-[data-theme="p4"] {
-  --bg-primary: #ffe600;
-  --bg-surface: #ffffff;
-  --bg-elevated: #fff9c4;
-  --bg-badge: #111111;
-  --accent: #111111;
-  --accent-alt: #e11d48;
-  --accent-soft: rgba(17, 17, 17, 0.08);
-  --text-primary: #111111;
-  --text-secondary: #262626;
-  --text-muted: #4a4a4a;
-  --text-on-accent: #ffe600;
-  --border-subtle: #111111;
-  --border-strong: #111111;
-  --shadow-card: 6px 6px 0px #111111;
-  --shadow-hover: 10px 10px 0px #111111;
-  --wipe-color-1: #ffe600;
-  --wipe-color-2: #111111;
-  --radar-fill: rgba(17, 17, 17, 0.2);
-  --radar-stroke: #111111;
-  --radar-grid: rgba(17, 17, 17, 0.28);
-  --card-skew: 0deg;
-  --badge-skew: -6deg;
-  --clip-card: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  --clip-btn: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  --glass-blur: 0px;
-}
-
-/* ─── PERSONA 5: METAVERSE / ROYAL ─── */
-[data-theme="p5"] {
-  --bg-primary: #0d0d0d;
-  --bg-surface: #161616;
-  --bg-elevated: #222222;
-  --bg-badge: #e60012;
-  --accent: #e60012;
-  --accent-alt: #ffffff;
-  --accent-soft: rgba(230, 0, 18, 0.16);
-  --text-primary: #ffffff;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
-  --text-on-accent: #ffffff;
-  --border-subtle: rgba(255, 255, 255, 0.25);
-  --border-strong: #ffffff;
-  --shadow-card: 6px 6px 0px #e60012;
-  --shadow-hover: 10px 10px 0px #ffffff;
-  --wipe-color-1: #e60012;
-  --wipe-color-2: #0d0d0d;
+  --text-highlight: #ffffff;
+  --border-subtle: rgba(255, 255, 255, 0.28);
   --radar-fill: rgba(230, 0, 18, 0.36);
   --radar-stroke: #e60012;
-  --radar-grid: rgba(255, 255, 255, 0.24);
-  --card-skew: -1.5deg;
-  --badge-skew: -10deg;
-  --clip-card: polygon(0 0, 100% 2px, 99% 100%, 1% calc(100% - 3px));
-  --clip-btn: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  --radar-grid: rgba(255, 255, 255, 0.25);
+  --card-border-width: 2px;
+  --card-shadow: 6px 6px 0px #e60012;
+  --card-shadow-hover: 9px 9px 0px #ffffff;
+  --card-clip: polygon(2% 0, 100% 4%, 98% 100%, 0 96%);
+  --btn-clip: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  --badge-skew: -12deg;
+  --badge-rotate: -2deg;
   --glass-blur: 0px;
 }
 
-/* ─── ERA BACKDROP DECORATIONS ─── */
-.era-backdrop {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
+/* ─── P3: DARK HOUR / RELOAD ─── */
+[data-theme="p3"] {
+  --bg-base: #050b18;
+  --bg-surface: #0b172e;
+  --accent-primary: #00d8ff;
+  --accent-secondary: #1e6bff;
+  --text-primary: #f4f9ff;
+  --text-muted: #8fa8c8;
+  --border-sharp: #00d8ff;
+
+  --surface-panel: rgba(11, 23, 46, 0.78);
+  --bg-elevated: rgba(17, 36, 70, 0.88);
+  --header-bg: rgba(5, 11, 24, 0.84);
+  --text-on-accent: #050b18;
+  --text-highlight: #00d8ff;
+  --border-subtle: rgba(0, 216, 255, 0.45);
+  --radar-fill: rgba(0, 216, 255, 0.28);
+  --radar-stroke: #00d8ff;
+  --radar-grid: rgba(143, 168, 200, 0.3);
+  --card-border-width: 1px;
+  --card-shadow: 0 14px 36px rgba(0, 12, 34, 0.55), 0 0 0 1px rgba(0, 216, 255, 0.28);
+  --card-shadow-hover: 0 18px 40px rgba(0, 216, 255, 0.22), 0 0 0 1px #00d8ff;
+  --card-clip: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+  --btn-clip: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  --badge-skew: -12deg;
+  --badge-rotate: 0deg;
+  --glass-blur: 12px;
 }
 
-[data-theme="p3"] .era-backdrop {
-  background:
-    linear-gradient(118deg, transparent 58%, rgba(0, 216, 255, 0.08) 58%, rgba(0, 216, 255, 0.08) 65%, transparent 65%),
-    linear-gradient(118deg, transparent 70%, rgba(255, 255, 255, 0.04) 70%, rgba(255, 255, 255, 0.04) 73%, transparent 73%),
-    linear-gradient(180deg, #071329 0%, #050b18 55%, #030711 100%);
+/* ─── P4: MIDNIGHT CHANNEL / GOLDEN ─── */
+[data-theme="p4"] {
+  --bg-base: #ffe600;
+  --bg-surface: #ffffff;
+  --accent-primary: #111111;
+  --accent-secondary: #ff6b00;
+  --text-primary: #111111;
+  --text-muted: #404040;
+  --border-sharp: #111111;
+
+  --surface-panel: #ffffff;
+  --bg-elevated: #fff6a3;
+  --header-bg: rgba(255, 230, 0, 0.94);
+  --text-on-accent: #ffffff;
+  --text-highlight: #111111;
+  --border-subtle: #111111;
+  --radar-fill: rgba(17, 17, 17, 0.22);
+  --radar-stroke: #111111;
+  --radar-grid: rgba(17, 17, 17, 0.3);
+  --card-border-width: 4px;
+  --card-shadow: 6px 6px 0px #111111;
+  --card-shadow-hover: 10px 10px 0px #111111;
+  --card-clip: none;
+  --btn-clip: none;
+  --badge-skew: -6deg;
+  --badge-rotate: 0deg;
+  --glass-blur: 0px;
 }
 
-[data-theme="p4"] .era-backdrop {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(17, 17, 17, 0.05) 0px,
-      rgba(17, 17, 17, 0.05) 14px,
-      transparent 14px,
-      transparent 44px
-    ),
-    #ffe600;
+/* ─── P5: METAVERSE / ROYAL ─── */
+[data-theme="p5"] {
+  --bg-base: #0d0d0d;
+  --bg-surface: #1a1a1a;
+  --accent-primary: #e60012;
+  --accent-secondary: #ffffff;
+  --text-primary: #ffffff;
+  --text-muted: #b8b8b8;
+  --border-sharp: #e60012;
+
+  --surface-panel: #1a1a1a;
+  --bg-elevated: #242424;
+  --header-bg: rgba(13, 13, 13, 0.94);
+  --text-on-accent: #ffffff;
+  --text-highlight: #ffffff;
+  --border-subtle: rgba(255, 255, 255, 0.28);
+  --radar-fill: rgba(230, 0, 18, 0.38);
+  --radar-stroke: #e60012;
+  --radar-grid: rgba(255, 255, 255, 0.26);
+  --card-border-width: 2px;
+  --card-shadow: 6px 6px 0px #e60012;
+  --card-shadow-hover: 9px 9px 0px #ffffff;
+  --card-clip: polygon(2% 0, 100% 4%, 98% 100%, 0 96%);
+  --btn-clip: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  --badge-skew: -12deg;
+  --badge-rotate: -2deg;
+  --glass-blur: 0px;
 }
 
-[data-theme="p5"] .era-backdrop {
-  background:
-    linear-gradient(132deg, transparent 62%, rgba(230, 0, 18, 0.16) 62%, rgba(230, 0, 18, 0.16) 74%, transparent 74%),
-    linear-gradient(132deg, transparent 76%, rgba(255, 255, 255, 0.05) 76%, rgba(255, 255, 255, 0.05) 78%, transparent 78%),
-    #0d0d0d;
-}
-
-/* P4 Midnight Channel Rainbow Accent Strip */
-.p4-stripe-bar {
-  display: none;
-}
-
-[data-theme="p4"] .p4-stripe-bar {
-  display: block;
-  height: 6px;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    #111111 0% 14%,
-    #e11d48 14% 28%,
-    #f97316 28% 42%,
-    #16a34a 42% 56%,
-    #0284c7 56% 70%,
-    #7c3aed 70% 84%,
-    #111111 84% 100%
-  );
-}
-
-/* Optional P4 CRT Scanlines Overlay */
-.crt-scanlines {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 90;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(17, 17, 17, 0.065) 0px,
-    rgba(17, 17, 17, 0.065) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-/* Persona Card & Interactive Surface Helpers */
-.persona-card {
-  background: var(--bg-surface);
-  border: 2px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
-  clip-path: var(--clip-card);
+/* ─── ERA-SPECIFIC SURFACE PRIMITIVES ─── */
+.persona-panel {
+  border-radius: 0;
+  background: var(--surface-panel);
+  border-style: solid;
+  border-width: var(--card-border-width);
+  border-color: var(--border-subtle);
+  box-shadow: var(--card-shadow);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -208,41 +139,73 @@
     border-color 180ms ease;
 }
 
-.persona-card-interactive:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-hover);
+[data-theme="p3"] .persona-panel {
+  clip-path: var(--card-clip);
+  border-color: var(--border-sharp);
 }
 
-[data-theme="p5"] .persona-card-interactive:hover {
-  transform: translate(-2px, -3px) skewX(-1.5deg);
+[data-theme="p4"] .persona-panel {
+  border-color: var(--border-sharp);
 }
 
-[data-theme="p4"] .persona-card-interactive:hover {
-  transform: translate(-3px, -3px);
+.persona-cutout {
+  clip-path: var(--card-clip);
 }
 
-[data-theme="p3"] .persona-card-interactive:hover {
+.persona-panel-interactive:hover {
+  border-color: var(--border-sharp);
+  box-shadow: var(--card-shadow-hover);
+}
+
+[data-theme="p3"] .persona-panel-interactive:hover {
   transform: translateY(-4px);
 }
 
+[data-theme="p4"] .persona-panel-interactive:hover {
+  transform: translate(-3px, -3px);
+}
+
+[data-theme="p5"] .persona-panel-interactive:hover {
+  transform: translate(-2px, -3px) skewX(-2deg);
+}
+
+/* Active state P5 double-border helper */
+.persona-active-frame {
+  border: 2px solid var(--border-sharp);
+}
+
+[data-theme="p5"] .persona-active-frame {
+  border: 2px solid var(--accent-secondary);
+  box-shadow: 0 0 0 3px var(--accent-primary);
+}
+
+[data-theme="p4"] .persona-active-frame {
+  border: 4px solid var(--border-sharp);
+  box-shadow: 4px 4px 0px var(--accent-secondary);
+}
+
+/* Sharp skewed buttons */
 .persona-btn {
-  clip-path: var(--clip-btn);
+  border-radius: 0;
+  clip-path: var(--btn-clip);
   transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 150ms ease,
     color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .persona-btn:active {
   transform: scale(0.96);
 }
 
+/* Skewed / rotated highlight badge with counter-skewed inner text */
 .persona-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  transform: skewX(var(--badge-skew));
-  background: var(--bg-badge);
+  border-radius: 0;
+  transform: skewX(var(--badge-skew)) rotate(var(--badge-rotate));
+  background: var(--accent-primary);
   color: var(--text-on-accent);
   font-family: var(--font-mono);
   font-weight: 700;
@@ -257,17 +220,108 @@
   gap: 0.35rem;
 }
 
+/* P4 top rainbow pop-art stripe bar */
+.p4-stripe-bar {
+  display: none;
+}
+
+[data-theme="p4"] .p4-stripe-bar {
+  display: block;
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #111111 0% 14%,
+    #ff6b00 14% 28%,
+    #e60012 28% 42%,
+    #16a34a 42% 56%,
+    #0284c7 56% 70%,
+    #7c3aed 70% 84%,
+    #111111 84% 100%
+  );
+}
+
+/* P4 subtle toggleable CRT scanlines (opacity: 0.04) */
+.p4-crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+  opacity: 0.04;
+  background: repeating-linear-gradient(
+    0deg,
+    #111111 0px,
+    #111111 2px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+/* P5 subtle halftone corner dots */
+.p5-halftone-tr {
+  background-image: radial-gradient(var(--accent-primary) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(circle at 100% 0%, black 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, black 0%, transparent 72%);
+}
+
+.p5-halftone-bl {
+  background-image: radial-gradient(var(--accent-secondary) 1.5px, transparent 1.5px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(circle at 0% 100%, black 0%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle at 0% 100%, black 0%, transparent 68%);
+}
+
+/* P4 diagonal pop-art stripe corner accent */
+.p4-pop-stripes {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent-primary) 0px,
+    var(--accent-primary) 12px,
+    transparent 12px,
+    transparent 26px
+  );
+}
+
+/* Heading display slant (strictly NOT applied to paragraphs or inputs) */
+.persona-heading {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  display: block;
+  width: fit-content;
+  transform: skewX(-4deg);
+}
+
+@keyframes slow-gear-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.p3-clock-gear {
+  animation: slow-gear-spin 90s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .crt-scanlines {
+  .p4-crt-overlay {
     display: none !important;
   }
 
-  .persona-card,
-  .persona-card-interactive:hover,
+  .p3-clock-gear {
+    animation: none !important;
+  }
+
+  .persona-panel,
+  .persona-panel-interactive:hover,
   .persona-btn,
   .persona-badge,
-  .persona-badge > span {
+  .persona-badge > span,
+  .persona-heading {
     transform: none !important;
-    transition: none !important;
+    transition: opacity 150ms ease !important;
   }
 }

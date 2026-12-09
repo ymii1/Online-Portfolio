@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { usePersonaTheme } from '../context/ThemeContext';
 
 interface MoonInfo {
-  phaseRatio: number; // 0..1
+  phaseRatio: number;
   label: string;
 }
 
@@ -32,19 +33,12 @@ function getTimeOfDay(date: Date): string {
 }
 
 const MoonPhaseIcon: React.FC<{ ratio: number }> = ({ ratio }) => {
-  // Visual terminator offset from lunar phase ratio
   const isWaxing = ratio <= 0.5;
-  const illumination = isWaxing ? ratio * 2 : (1 - ratio) * 2; // 0..1
+  const illumination = isWaxing ? ratio * 2 : (1 - ratio) * 2;
   const shadowOffset = (illumination - 0.5) * 18;
 
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="shrink-0"
-    >
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
       <defs>
         <mask id="persona-moon-mask">
           <rect width="24" height="24" fill="black" />
@@ -64,14 +58,14 @@ const MoonPhaseIcon: React.FC<{ ratio: number }> = ({ ratio }) => {
         cy="12"
         r="9.5"
         fill="none"
-        stroke="var(--border-strong)"
+        stroke="var(--border-sharp)"
         strokeWidth="1.5"
       />
       <circle
         cx="12"
         cy="12"
         r="8.5"
-        fill="var(--accent)"
+        fill="var(--accent-primary)"
         mask="url(#persona-moon-mask)"
       />
     </svg>
@@ -79,7 +73,7 @@ const MoonPhaseIcon: React.FC<{ ratio: number }> = ({ ratio }) => {
 };
 
 export const PersonaHud: React.FC = () => {
-  const { theme, eraMeta } = usePersonaTheme();
+  const { eraMeta, audio } = usePersonaTheme();
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
@@ -91,20 +85,13 @@ export const PersonaHud: React.FC = () => {
   const day = String(now.getDate()).padStart(2, '0');
   const weekday = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
   const timeOfDay = getTimeOfDay(now);
+  const eraSubtitle =
+    timeOfDay === eraMeta.eraName ? eraMeta.subtitle.toUpperCase() : eraMeta.eraName;
   const moon = getMoonPhase(now);
 
   return (
-    <aside
-      aria-label="Live Date and Moon Phase HUD"
-      className="flex items-center gap-3 select-none"
-    >
-      <div
-        className="persona-card flex items-center gap-3 px-3.5 py-2"
-        style={{
-          borderColor: 'var(--border-strong)',
-          boxShadow: theme === 'p4' ? '4px 4px 0px #111111' : theme === 'p5' ? '4px 4px 0px var(--accent)' : 'var(--shadow-card)',
-        }}
-      >
+    <aside aria-label="Live Date, Moon Phase, and Audio HUD" className="flex items-center gap-2 select-none">
+      <div className="persona-panel flex items-center gap-3 px-3 py-2">
         <div className="flex flex-col leading-none">
           <div className="flex items-baseline gap-1.5">
             <span
@@ -113,23 +100,17 @@ export const PersonaHud: React.FC = () => {
             >
               {month}/{day}
             </span>
-            <span
-              className="persona-badge px-1.5 py-0.5 text-[10px]"
-            >
+            <span className="persona-badge px-1.5 py-0.5 text-[10px]">
               <span>{weekday}</span>
             </span>
           </div>
           <div
             className="font-mono-hud mt-1 flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase"
-            style={{ color: 'var(--text-secondary)' }}
+            style={{ color: 'var(--text-muted)' }}
           >
             <span>{timeOfDay}</span>
             <span aria-hidden="true">·</span>
-            <span>
-              {timeOfDay === eraMeta.eraName
-                ? eraMeta.subtitle.toUpperCase()
-                : eraMeta.eraName}
-            </span>
+            <span>{eraSubtitle}</span>
           </div>
         </div>
 
@@ -156,6 +137,30 @@ export const PersonaHud: React.FC = () => {
             </span>
           </div>
         </div>
+
+        <div
+          className="h-9 w-[1.5px] shrink-0"
+          style={{ background: 'var(--border-subtle)' }}
+          aria-hidden="true"
+        />
+
+        {/* Web Audio SFX Toggle directly inside HUD */}
+        <button
+          type="button"
+          onClick={audio.toggleMute}
+          aria-pressed={!audio.muted}
+          aria-label={audio.muted ? 'Enable UI sound effects' : 'Mute UI sound effects'}
+          title={audio.muted ? 'Unmute RPG SFX (Web Audio)' : 'Mute RPG SFX'}
+          className="persona-btn flex h-9 min-w-[36px] items-center justify-center gap-1.5 px-2 font-mono-hud text-[10px] font-bold uppercase cursor-pointer"
+          style={{
+            background: !audio.muted ? 'var(--accent-primary)' : 'var(--bg-elevated)',
+            color: !audio.muted ? 'var(--text-on-accent)' : 'var(--text-primary)',
+            border: '2px solid var(--border-sharp)',
+          }}
+        >
+          {audio.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          <span className="hidden md:inline">{audio.muted ? 'SFX OFF' : 'SFX ON'}</span>
+        </button>
       </div>
     </aside>
   );

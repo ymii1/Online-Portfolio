@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { sfx } from '../utils/sfx';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { PersonaAudioApi, usePersonaAudio } from '../hooks/usePersonaAudio';
 
 export type PersonaTheme = 'p3' | 'p4' | 'p5';
 
@@ -8,8 +8,7 @@ export interface EraMeta {
   shortLabel: string;
   eraName: string;
   subtitle: string;
-  wipePrimary: string;
-  wipeSecondary: string;
+  splashText: string;
 }
 
 export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
@@ -18,24 +17,21 @@ export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
     shortLabel: 'P3',
     eraName: 'DARK HOUR',
     subtitle: 'Reload',
-    wipePrimary: '#00D8FF',
-    wipeSecondary: '#050B18',
+    splashText: 'DARK HOUR // 00:00',
   },
   p4: {
     id: 'p4',
     shortLabel: 'P4',
     eraName: 'MIDNIGHT CHANNEL',
     subtitle: 'Golden',
-    wipePrimary: '#FFE600',
-    wipeSecondary: '#111111',
+    splashText: 'MIDNIGHT CHANNEL // ON AIR',
   },
   p5: {
     id: 'p5',
     shortLabel: 'P5',
     eraName: 'METAVERSE',
     subtitle: 'Royal',
-    wipePrimary: '#E60012',
-    wipeSecondary: '#0D0D0D',
+    splashText: 'TAKE YOUR HEART',
   },
 };
 
@@ -46,9 +42,8 @@ interface ThemeContextValue {
   transitionTarget: PersonaTheme | null;
   crtEnabled: boolean;
   toggleCrt: () => void;
-  sfxEnabled: boolean;
-  toggleSfx: () => void;
   reducedMotion: boolean;
+  audio: PersonaAudioApi;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -68,8 +63,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setThemeState] = useState<PersonaTheme>(getInitialTheme);
   const [transitionTarget, setTransitionTarget] = useState<PersonaTheme | null>(null);
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
-  const [sfxEnabled, setSfxEnabled] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const audio = usePersonaAudio();
+  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -88,40 +84,46 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => mq.removeEventListener('change', update);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
   const setTheme = useCallback(
     (next: PersonaTheme) => {
       if (next === theme) return;
-      sfx.play('slash');
+
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+      audio.playSlash();
 
       if (reducedMotion) {
-        setThemeState(next);
+        // 150ms crossfade fallback under prefers-reduced-motion
+        setTransitionTarget(next);
+        const t1 = window.setTimeout(() => setThemeState(next), 75);
+        const t2 = window.setTimeout(() => setTransitionTarget(null), 160);
+        timersRef.current = [t1, t2];
         return;
       }
 
+      // Full-screen era splash (640ms total), swapping data-theme at exact 100% coverage midpoint (320ms)
       setTransitionTarget(next);
-      window.setTimeout(() => {
+      const tMid = window.setTimeout(() => {
         setThemeState(next);
-      }, 210);
-      window.setTimeout(() => {
+      }, 320);
+      const tEnd = window.setTimeout(() => {
         setTransitionTarget(null);
-      }, 520);
+      }, 650);
+      timersRef.current = [tMid, tEnd];
     },
-    [theme, reducedMotion],
+    [theme, reducedMotion, audio],
   );
 
   const toggleCrt = useCallback(() => {
-    sfx.play('tick');
+    audio.playTick();
     setCrtEnabled((prev) => !prev);
-  }, []);
-
-  const toggleSfx = useCallback(() => {
-    setSfxEnabled((prev) => {
-      const next = !prev;
-      sfx.setEnabled(next);
-      if (next) sfx.play('confirm');
-      return next;
-    });
-  }, []);
+  }, [audio]);
 
   return (
     <ThemeContext.Provider
@@ -132,9 +134,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         transitionTarget,
         crtEnabled,
         toggleCrt,
-        sfxEnabled,
-        toggleSfx,
         reducedMotion,
+        audio,
       }}
     >
       {children}

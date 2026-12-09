@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ThemeProvider, usePersonaTheme } from './context/ThemeContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { PersonaBackdrop } from './components/PersonaBackdrop';
 import { CommandNav, NAV_ITEMS, NavItem } from './components/CommandNav';
 import { StatusSection } from './components/StatusSection';
 import { SkillsSection } from './components/SkillsSection';
@@ -10,7 +11,6 @@ import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
 import { PROFILE } from './data/profile';
 
 const PortfolioShell: React.FC = () => {
-  const { theme, crtEnabled } = usePersonaTheme();
   const [activeSection, setActiveSection] = useState<NavItem['id']>('status');
 
   const navigateTo = useCallback((id: NavItem['id']) => {
@@ -49,26 +49,23 @@ const PortfolioShell: React.FC = () => {
       {/* Skip Link */}
       <a
         href="#status"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:px-4 focus:py-2 focus:font-mono-hud focus:text-xs focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[130] focus:px-4 focus:py-2 focus:font-mono-hud focus:text-xs focus:font-bold"
         style={{
-          background: 'var(--accent)',
+          background: 'var(--accent-primary)',
           color: 'var(--text-on-accent)',
-          border: '2px solid var(--border-strong)',
+          border: '2px solid var(--border-sharp)',
         }}
       >
         SKIP TO CONTENT
       </a>
 
-      {/* Era Backdrop */}
-      <div className="era-backdrop" aria-hidden="true" />
+      {/* Ambient Persona Backdrop (P3 canvas motes + clock-gear / P4 stripes + CRT / P5 halftone + parallax shards) */}
+      <PersonaBackdrop />
 
-      {/* P4 Optional CRT Scanlines Overlay */}
-      {theme === 'p4' && crtEnabled && <div className="crt-scanlines" aria-hidden="true" />}
-
-      {/* Navigation + Persistent HUD */}
+      {/* Sticky Navigation + Persistent Top-Left HUD */}
       <CommandNav activeSection={activeSection} onNavigate={navigateTo} />
 
-      {/* Main Content */}
+      {/* Core Sections */}
       <main>
         <StatusSection onGoToMissions={() => navigateTo('missions')} />
         <SkillsSection />
@@ -80,12 +77,12 @@ const PortfolioShell: React.FC = () => {
       <footer
         className="relative z-10 py-6 pb-20 sm:pb-6"
         style={{
-          borderTop: '2px solid var(--border-subtle)',
+          borderTop: '2px solid var(--border-sharp)',
           background: 'var(--bg-surface)',
         }}
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono-hud text-xs sm:px-6">
-          <span style={{ color: 'var(--text-secondary)' }}>
+          <span style={{ color: 'var(--text-muted)' }}>
             © 2026 {PROFILE.name.toUpperCase()} · {PROFILE.affiliation}
           </span>
           <a
@@ -95,14 +92,14 @@ const PortfolioShell: React.FC = () => {
               navigateTo('status');
             }}
             className="font-bold underline-offset-4 hover:underline"
-            style={{ color: 'var(--accent)' }}
+            style={{ color: 'var(--text-primary)' }}
           >
             RETURN TO TOP ↑
           </a>
         </div>
       </footer>
 
-      {/* Floating Velvet Era Switcher & Diagonal Wipe Overlay */}
+      {/* Floating Velvet Era Switcher & Full-Screen 3-Era Transition Overlay */}
       <VelvetSwitcher />
       <ThemeTransitionOverlay />
     </div>

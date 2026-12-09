@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { ArrowDownRight, Download, MapPin, ShieldCheck, User } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
-import { sfx } from '../utils/sfx';
 import { SocialStatsRadar } from './SocialStatsRadar';
 
 interface StatusSectionProps {
@@ -11,7 +10,7 @@ interface StatusSectionProps {
 }
 
 export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) => {
-  const { theme, reducedMotion } = usePersonaTheme();
+  const { theme, reducedMotion, audio } = usePersonaTheme();
 
   return (
     <section id="status" className="relative z-10 py-10 sm:py-16">
@@ -19,9 +18,9 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Left Hero / Identity Column */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.32 }}
             className="lg:col-span-7 flex flex-col gap-6"
           >
             <div className="flex flex-wrap items-center gap-3">
@@ -30,16 +29,15 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
               </span>
               <span
                 className="font-mono-hud inline-flex items-center gap-1.5 text-xs font-bold tracking-wider"
-                style={{ color: 'var(--text-secondary)' }}
+                style={{ color: 'var(--text-primary)' }}
               >
-                <MapPin className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                <MapPin className="h-3.5 w-3.5" style={{ color: 'var(--text-highlight)' }} />
                 {PROFILE.location}
               </span>
             </div>
 
-            {/* Portrait + Name Lockup */}
+            {/* Angled Portrait Frame + Identity Lockup */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              {/* Angled Portrait Frame Placeholder */}
               <div
                 className="relative shrink-0"
                 style={{
@@ -47,16 +45,13 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                     !reducedMotion && theme === 'p5'
                       ? 'rotate(-3deg)'
                       : !reducedMotion && theme === 'p3'
-                        ? 'skewX(-4deg)'
+                        ? 'skewX(-6deg)'
                         : 'none',
                 }}
               >
                 <div
-                  className="persona-card flex h-32 w-28 sm:h-36 sm:w-32 flex-col items-center justify-center overflow-hidden p-2"
-                  style={{
-                    borderColor: 'var(--border-strong)',
-                    background: 'var(--bg-elevated)',
-                  }}
+                  className="persona-panel flex h-32 w-28 sm:h-36 sm:w-32 flex-col items-center justify-center overflow-hidden p-2"
+                  style={{ background: 'var(--bg-elevated)' }}
                 >
                   {PROFILE.portrait.imageUrl ? (
                     <img
@@ -67,14 +62,14 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                   ) : (
                     <div className="flex flex-col items-center justify-center text-center">
                       <div
-                        className="flex h-14 w-14 items-center justify-center rounded-full border-2"
+                        className="flex h-12 w-12 items-center justify-center border-2"
                         style={{
-                          borderColor: 'var(--accent)',
-                          background: 'var(--accent-soft)',
-                          color: 'var(--text-primary)',
+                          borderColor: 'var(--border-sharp)',
+                          background: 'var(--accent-primary)',
+                          color: 'var(--text-on-accent)',
                         }}
                       >
-                        <User className="h-7 w-7" />
+                        <User className="h-6 w-6" />
                       </div>
                       <span
                         className="font-display mt-2 text-xl tracking-widest"
@@ -85,28 +80,25 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                     </div>
                   )}
                 </div>
-                <span
-                  className="persona-badge absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[9px] whitespace-nowrap"
-                >
-                  <span>LV. 02 BSIT</span>
+                <span className="persona-badge absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[10px] whitespace-nowrap">
+                  <span>{PROFILE.portrait.badge}</span>
                 </span>
               </div>
 
               <div className="min-w-0">
                 <h1
-                  className="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-wide uppercase"
+                  className="persona-heading text-5xl sm:text-6xl lg:text-7xl leading-[0.95]"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {PROFILE.name}
                 </h1>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <span className="persona-badge px-2.5 py-0.5 text-xs">
+                    <span>{PROFILE.title}</span>
+                  </span>
+                </div>
                 <p
-                  className="mt-2 font-mono-hud text-sm sm:text-base font-bold tracking-wider uppercase"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  {PROFILE.title}
-                </p>
-                <p
-                  className="mt-1 text-xs sm:text-sm font-medium"
+                  className="mt-2 text-xs sm:text-sm font-medium"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {PROFILE.affiliation}
@@ -114,10 +106,10 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
               </div>
             </div>
 
-            {/* Bio Panel */}
-            <div className="persona-card p-5 sm:p-6">
-              <div className="mb-2 flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+            {/* Sharp Bio Block (body copy strictly upright) */}
+            <div className="persona-panel p-5 sm:p-6">
+              <div className="mb-2.5 flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0" style={{ color: 'var(--text-highlight)' }} />
                 <span
                   className="font-mono-hud text-xs font-bold tracking-wider uppercase"
                   style={{ color: 'var(--text-primary)' }}
@@ -125,10 +117,7 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                   {PROFILE.availability}
                 </span>
               </div>
-              <p
-                className="text-base leading-relaxed"
-                style={{ color: 'var(--text-secondary)' }}
-              >
+              <p className="text-base leading-relaxed" style={{ color: 'var(--text-primary)' }}>
                 {PROFILE.bio}
               </p>
 
@@ -136,13 +125,12 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                 <a
                   href={PROFILE.resumeUrl}
                   download
-                  onMouseEnter={() => sfx.play('tick')}
-                  onClick={() => sfx.play('confirm')}
-                  className="persona-btn inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase"
+                  onMouseEnter={() => audio.playTick()}
+                  onClick={() => audio.playConfirm()}
+                  className="persona-btn persona-active-frame inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase"
                   style={{
-                    background: 'var(--accent)',
+                    background: 'var(--accent-primary)',
                     color: 'var(--text-on-accent)',
-                    border: '2px solid var(--border-strong)',
                   }}
                 >
                   <Download className="h-4 w-4" />
@@ -151,16 +139,16 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
 
                 <button
                   type="button"
-                  onMouseEnter={() => sfx.play('tick')}
+                  onMouseEnter={() => audio.playTick()}
                   onClick={() => {
-                    sfx.play('confirm');
+                    audio.playConfirm();
                     onGoToMissions();
                   }}
                   className="persona-btn inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase cursor-pointer"
                   style={{
                     background: 'var(--bg-elevated)',
                     color: 'var(--text-primary)',
-                    border: '2px solid var(--border-strong)',
+                    border: '2px solid var(--border-sharp)',
                   }}
                 >
                   View Missions
@@ -169,16 +157,13 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
               </div>
             </div>
 
-            {/* Experience & Academic Record Strip */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {/* Experience & Academic Record */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {PROFILE.timeline.map((entry) => (
-                <div
-                  key={entry.title}
-                  className="persona-card p-4"
-                >
+                <div key={entry.title} className="persona-panel p-4">
                   <span
                     className="font-mono-hud block text-[10px] font-bold tracking-wider"
-                    style={{ color: 'var(--accent)' }}
+                    style={{ color: 'var(--text-muted)' }}
                   >
                     {entry.period}
                   </span>
@@ -188,10 +173,10 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                   >
                     {entry.title}
                   </h3>
-                  <p className="mt-0.5 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  <p className="mt-0.5 text-xs font-semibold" style={{ color: 'var(--text-highlight)' }}>
                     {entry.org}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                     {entry.highlight}
                   </p>
                 </div>
@@ -201,9 +186,9 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
 
           {/* Right Column: 5-Axis Social Stats Radar */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
+            transition={{ duration: 0.36, delay: 0.06 }}
             className="lg:col-span-5"
           >
             <SocialStatsRadar stats={PROFILE.socialStats} />
