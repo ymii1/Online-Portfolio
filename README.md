@@ -1,50 +1,46 @@
-# Alcaeus Lucero — Online Portfolio
+# Alcaeus Lucero — Persona 3 / 4 / 5 Developer Portfolio
 
-Personal developer portfolio and ATS-friendly resume hosted on GitHub Pages.
+Interactive developer portfolio built with **React, Vite, TypeScript, Tailwind CSS, Framer Motion, and Lucide React**, featuring live theme switching across **Persona 3 (Dark Hour / Reload)**, **Persona 4 (Midnight Channel / Golden)**, and **Persona 5 (Metaverse / Royal)**.
 
 **Live site:** https://ymii1.github.io/Online-Portfolio/
 
-## Overview
+## Features
 
-Built as a lightweight, zero-framework static site (`HTML`, `CSS`, vanilla `JavaScript`) with light/dark theme support, responsive layout, and an inline contact form powered by FormSubmit.
+- **Velvet Theme Switcher (`P3` / `P4` / `P5`):** Live CSS variable theme switching persisted in `localStorage` with a Framer Motion diagonal wipe transition, plus an optional P4 CRT scanlines toggle and Web Audio API RPG SFX toggle (muted by default).
+- **Live Persona HUD:** Real-time local date, day of week, time-of-day indicator (`Morning`, `Afternoon`, `Evening`, `Dark Hour`), and dynamic lunar Moon Phase icon.
+- **Keyboard-Navigable Command Menu:** Arrow-key + `Enter` navigation (`STATUS`, `SKILLS`, `MISSIONS`, `SOCIAL LINKS`) with responsive mobile Persona drawer.
+- **5-Axis Social Stats Radar:** Interactive SVG radar chart (`Backend`, `Frontend`, `Databases`, `System Design`, `UI/UX`) that morphs per theme with hover/focus tooltips.
+- **Skills Compendium:** Filterable RPG skill cards with Lucide icons, category tabs, and animated proficiency gauges.
+- **Missions Showcase & Briefing Modal:** Skewed card deck for **PrintPro**, **ISKOnek SIS**, **GrowBit**, **FitFuel**, and **QuickCart** with interactive Mission Briefing modals.
+- **Social Links & Dialogue Box Contact Form:** Confidant rank cards paired with an in-game Persona dialogue contact form featuring client-side validation and a typewriter confirmation message.
 
-### Featured Projects
-- **PrintPro** — Web-based print order management system (`PHP`, `MySQL`, `JavaScript`, `Bootstrap`)
-- **ISKOnek SIS** — Desktop student information system (`Java`, `JavaFX`, `MySQL`)
-- **GrowBit** — Android habit-tracking app backend & real-time sync (`Java/Kotlin`, `PHP`, `MySQL`, `Firebase`)
-- **FitFuel** — Personal nutrition & meal tracking web app (`Python / Flask`, `SQLite`, `HTML/CSS/JS`, `Figma`)
+## Editing Portfolio Content
 
-## Repository Structure
+All copy, stats, skills, projects, and links are centralized in `src/data/`:
 
-```text
-Online-Portfolio/
-├── index.html                      # Main portfolio site (self-contained HTML/CSS/JS)
-├── resume.html                     # Editable ATS-friendly 1-page resume source
-├── Alcaeus_Lucero_ATS_Resume.pdf   # Exported PDF linked by the "Download Resume" button
-├── PrintProSS.png                  # Project screenshot: PrintPro
-├── GrowbitSS.png                   # Project screenshot: GrowBit
-├── FitFuelSS.png                   # Project screenshot: FitFuel
-├── preview_image.png               # Open Graph social share preview
-├── favicon.png                     # Site favicon
-└── README.md
-```
+- `src/data/profile.ts` — Name, bio, portrait slot, resume path, 5-axis Social Stats, experience/education, and Social Links
+- `src/data/skills.ts` — Filterable tech stack compendium
+- `src/data/projects.ts` — Mission cards, overviews, features, and GitHub / Live Demo URLs
 
-## Local Preview
-
-Open `index.html` directly in any browser, or run a local static server from the project root:
+## Local Development
 
 ```bash
-npx serve .
+npm install
+npm run dev
 ```
 
-## Updating the Resume
+Build for production:
 
-1. Edit `resume.html`.
-2. Open `resume.html` in Edge or Chrome, press `Ctrl+P`, disable **Headers and footers**, and save over `Alcaeus_Lucero_ATS_Resume.pdf`.
-3. Commit and push to `main` — GitHub Pages updates automatically.
+```bash
+npm run build
+npm run preview
+```
 
-## Contact
+## Updating the Resume PDF
 
-- **Email:** alcaeusposa@gmail.com
-- **LinkedIn:** https://linkedin.com/in/alcaeus-lucero
-- **GitHub:** https://github.com/ymii1
+1. Edit `public/resume.html`.
+2. Open it in Edge/Chrome, press `Ctrl+P`, disable headers/footers, and save over `public/Alcaeus_Lucero_ATS_Resume.pdf`.
+
+## GitHub Pages Deployment
+
+Push to `main` to trigger `.github/workflows/deploy.yml` (set **Settings → Pages → Source** to **GitHub Actions** once).
