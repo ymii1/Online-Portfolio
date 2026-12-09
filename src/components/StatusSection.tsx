@@ -7,9 +7,13 @@ import { SocialStatsRadar } from './SocialStatsRadar';
 
 interface StatusSectionProps {
   onGoToMissions: () => void;
+  onGoToContact: () => void;
 }
 
-export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) => {
+export const StatusSection: React.FC<StatusSectionProps> = ({
+  onGoToMissions,
+  onGoToContact,
+}) => {
   const { theme, reducedMotion, audio } = usePersonaTheme();
 
   return (
@@ -122,20 +126,22 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <a
-                  href={PROFILE.resumeUrl}
-                  download
+                <button
+                  type="button"
                   onMouseEnter={() => audio.playTick()}
-                  onClick={() => audio.playConfirm()}
-                  className="persona-btn persona-active-frame inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase"
+                  onClick={() => {
+                    audio.playConfirm();
+                    onGoToContact();
+                  }}
+                  className="persona-btn persona-active-frame inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase cursor-pointer"
                   style={{
                     background: 'var(--accent-primary)',
                     color: 'var(--text-on-accent)',
                   }}
                 >
-                  <Download className="h-4 w-4" />
-                  Download Resume
-                </a>
+                  Start a Project
+                  <ArrowDownRight className="h-4 w-4" />
+                </button>
 
                 <button
                   type="button"
@@ -151,9 +157,24 @@ export const StatusSection: React.FC<StatusSectionProps> = ({ onGoToMissions }) 
                     border: '2px solid var(--border-sharp)',
                   }}
                 >
-                  View Missions
-                  <ArrowDownRight className="h-4 w-4" />
+                  View Work
                 </button>
+
+                <a
+                  href={PROFILE.resumeUrl}
+                  download
+                  onMouseEnter={() => audio.playTick()}
+                  onClick={() => audio.playConfirm()}
+                  className="persona-btn inline-flex items-center gap-2 px-4 py-2.5 font-mono-hud text-xs font-bold tracking-wider uppercase"
+                  style={{
+                    background: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    border: '2px solid var(--border-subtle)',
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  CV PDF
+                </a>
               </div>
             </div>
 

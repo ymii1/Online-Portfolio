@@ -67,7 +67,10 @@ const PortfolioShell: React.FC = () => {
 
       {/* Core Sections */}
       <main>
-        <StatusSection onGoToMissions={() => navigateTo('missions')} />
+        <StatusSection
+          onGoToMissions={() => navigateTo('missions')}
+          onGoToContact={() => navigateTo('social')}
+        />
         <SkillsSection />
         <MissionsSection />
         <SocialLinksSection />
