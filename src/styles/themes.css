@@ -366,6 +366,26 @@
   animation: reticle-spin 6s linear infinite;
 }
 
+@keyframes p5-star-jitter {
+  0%,
+  100% {
+    transform: rotate(-12deg) scale(1);
+  }
+  25% {
+    transform: rotate(-4deg) scale(1.06);
+  }
+  50% {
+    transform: rotate(-18deg) scale(0.98);
+  }
+  75% {
+    transform: rotate(-8deg) scale(1.04);
+  }
+}
+
+.cursor-p5-star {
+  animation: p5-star-jitter 0.7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .p4-crt-overlay {
     display: none !important;

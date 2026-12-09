@@ -68,7 +68,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [transitionTarget, setTransitionTarget] = useState<PersonaTheme | null>(null);
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const audio = usePersonaAudio(theme);
+  const audio = usePersonaAudio();
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {

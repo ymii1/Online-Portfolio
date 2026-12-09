@@ -132,7 +132,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
         onBlur={handleLeave}
         onClick={handleClick}
         aria-label={`${mission.title} — Arcana ${mission.arcanaNumeral} ${mission.arcanaName}. Open mission briefing.`}
-        className={`group block min-h-[385px] w-full text-left cursor-pointer ${
+        className={`persona-card group block min-h-[385px] w-full text-left cursor-pointer ${
           flipped && !reducedMotion ? 'tarot-card-flipped' : ''
         }`}
       >
