@@ -70,7 +70,9 @@ export const MissionBriefingModal: React.FC<MissionBriefingModalProps> = ({
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="persona-badge px-2.5 py-0.5 text-[11px]">
-                    <span>{mission.codename}</span>
+                    <span>
+                      {mission.arcanaNumeral} - {mission.arcanaName}
+                    </span>
                   </span>
                   <span
                     className="font-mono-hud px-2 py-0.5 text-[11px] font-bold uppercase"
@@ -105,7 +107,7 @@ export const MissionBriefingModal: React.FC<MissionBriefingModalProps> = ({
                   className="font-mono-hud mt-1 text-xs sm:text-sm font-bold uppercase tracking-wider"
                   style={{ color: 'var(--text-muted)' }}
                 >
-                  ROLE: {mission.role}
+                  {mission.codename} · TARGET: {mission.target}
                 </p>
               </div>
 

@@ -79,7 +79,7 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
 
   return (
     <header
-      className="sticky top-0 z-50 w-full"
+      className="sticky top-2 z-50 w-full"
       style={{
         background: 'var(--header-bg)',
         backdropFilter: 'blur(10px)',
@@ -88,7 +88,7 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
       }}
     >
       <div className="p4-stripe-bar" aria-hidden="true" />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 pb-3 pt-4 sm:px-6">
         <PersonaHud />
 
         {/* Desktop Command Menu */}

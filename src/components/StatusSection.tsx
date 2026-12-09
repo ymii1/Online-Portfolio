@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDownRight, Download, MapPin, ShieldCheck, User } from 'lucide-react';
+import { ArrowDownRight, FileText, MapPin, ShieldCheck, User } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
 import { SocialStatsRadar } from './SocialStatsRadar';
+import { CallingCardModal } from './CallingCardModal';
 
 interface StatusSectionProps {
   onGoToMissions: () => void;
@@ -15,6 +16,9 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
   onGoToContact,
 }) => {
   const { theme, reducedMotion, audio } = usePersonaTheme();
+  const [callingCardOpen, setCallingCardOpen] = useState(false);
+
+  const resumeCtaLabel = theme === 'p5' ? 'TAKE RESUME' : 'ACQUIRE RESUME';
 
   return (
     <section id="status" className="relative z-10 py-10 sm:py-16">
@@ -160,21 +164,23 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
                   View Work
                 </button>
 
-                <a
-                  href={PROFILE.resumeUrl}
-                  download
+                <button
+                  type="button"
                   onMouseEnter={() => audio.playTick()}
-                  onClick={() => audio.playConfirm()}
-                  className="persona-btn inline-flex items-center gap-2 px-4 py-2.5 font-mono-hud text-xs font-bold tracking-wider uppercase"
+                  onClick={() => {
+                    audio.playConfirm();
+                    setCallingCardOpen(true);
+                  }}
+                  className="persona-btn inline-flex items-center gap-2 px-4 py-2.5 font-display text-base tracking-wider uppercase cursor-pointer"
                   style={{
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
-                    border: '2px solid var(--border-subtle)',
+                    border: '2px solid var(--border-sharp)',
                   }}
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  CV PDF
-                </a>
+                  <FileText className="h-4 w-4" />
+                  {resumeCtaLabel}
+                </button>
               </div>
             </div>
 
@@ -216,6 +222,11 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
           </motion.div>
         </div>
       </div>
+
+      <CallingCardModal
+        open={callingCardOpen}
+        onClose={() => setCallingCardOpen(false)}
+      />
     </section>
   );
 };

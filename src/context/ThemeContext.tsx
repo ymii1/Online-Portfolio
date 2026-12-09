@@ -9,6 +9,7 @@ export interface EraMeta {
   eraName: string;
   subtitle: string;
   splashText: string;
+  trackTitle: string;
 }
 
 export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
@@ -18,6 +19,7 @@ export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
     eraName: 'DARK HOUR',
     subtitle: 'Reload',
     splashText: 'DARK HOUR // 00:00',
+    trackTitle: 'NOW PLAYING // MASS DESTRUCTION (LO-FI)',
   },
   p4: {
     id: 'p4',
@@ -25,6 +27,7 @@ export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
     eraName: 'MIDNIGHT CHANNEL',
     subtitle: 'Golden',
     splashText: 'MIDNIGHT CHANNEL // ON AIR',
+    trackTitle: 'NOW PLAYING // REACH OUT TO THE TRUTH',
   },
   p5: {
     id: 'p5',
@@ -32,6 +35,7 @@ export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
     eraName: 'METAVERSE',
     subtitle: 'Royal',
     splashText: 'TAKE YOUR HEART',
+    trackTitle: 'NOW PLAYING // LAST SURPRISE',
   },
 };
 
@@ -64,7 +68,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [transitionTarget, setTransitionTarget] = useState<PersonaTheme | null>(null);
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const audio = usePersonaAudio();
+  const audio = usePersonaAudio(theme);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {

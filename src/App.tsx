@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { PersonaBackdrop } from './components/PersonaBackdrop';
+import { LevelProgress } from './components/LevelProgress';
 import { CommandNav, NAV_ITEMS, NavItem } from './components/CommandNav';
 import { StatusSection } from './components/StatusSection';
 import { SkillsSection } from './components/SkillsSection';
 import { MissionsSection } from './components/MissionsSection';
 import { SocialLinksSection } from './components/SocialLinksSection';
+import { Mp3PlayerHUD } from './components/Mp3PlayerHUD';
 import { VelvetSwitcher } from './components/VelvetSwitcher';
+import { PersonaCursor } from './components/PersonaCursor';
 import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
 import { PROFILE } from './data/profile';
 
@@ -49,7 +52,7 @@ const PortfolioShell: React.FC = () => {
       {/* Skip Link */}
       <a
         href="#status"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[130] focus:px-4 focus:py-2 focus:font-mono-hud focus:text-xs focus:font-bold"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[140] focus:px-4 focus:py-2 focus:font-mono-hud focus:text-xs focus:font-bold"
         style={{
           background: 'var(--accent-primary)',
           color: 'var(--text-on-accent)',
@@ -59,7 +62,13 @@ const PortfolioShell: React.FC = () => {
         SKIP TO CONTENT
       </a>
 
-      {/* Ambient Persona Backdrop (P3 canvas motes + clock-gear / P4 stripes + CRT / P5 halftone + parallax shards) */}
+      {/* Top Fixed Level-Up XP Scroll Progress Bar */}
+      <LevelProgress activeSection={activeSection} />
+
+      {/* Custom Era Reticle Cursor (Desktop fine pointers only; disabled on touch & reduced motion) */}
+      <PersonaCursor />
+
+      {/* Full-bleed Persona Era Artwork + Ambient Motes / CRT / Parallax */}
       <PersonaBackdrop />
 
       {/* Sticky Navigation + Persistent Top-Left HUD */}
@@ -78,7 +87,7 @@ const PortfolioShell: React.FC = () => {
 
       {/* Footer */}
       <footer
-        className="relative z-10 py-6 pb-20 sm:pb-6"
+        className="relative z-10 py-6 pb-24 sm:pb-20"
         style={{
           borderTop: '2px solid var(--border-sharp)',
           background: 'var(--bg-surface)',
@@ -102,7 +111,10 @@ const PortfolioShell: React.FC = () => {
         </div>
       </footer>
 
-      {/* Floating Velvet Era Switcher & Full-Screen 3-Era Transition Overlay */}
+      {/* Protagonist Vintage MP3 Player Mini-HUD (Bottom-Left) */}
+      <Mp3PlayerHUD />
+
+      {/* Floating Velvet Era Switcher (Bottom-Right) & 3-Era Splash Overlay */}
       <VelvetSwitcher />
       <ThemeTransitionOverlay />
     </div>
