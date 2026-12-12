@@ -652,16 +652,40 @@ const SPRITE_RECTS: Record<CatPose, SpriteRect[]> = (Object.keys(SPRITES) as Cat
   {} as Record<CatPose, SpriteRect[]>,
 );
 
-const PERSONA_CAMEO_LINES: Record<CatId, Record<PersonaEra, string>> = {
+const PERSONA_CAMEO_LINES: Record<CatId, Record<PersonaEra, string[]>> = {
   tutong: {
-    p3: 'Whoa, Dark Hour?! Tutong’s SEES collar is glowing!!',
-    p4: 'Midnight Channel? Tutong only watches bird videos!',
-    p5: 'Looking cool, Alcaeus!! Phantom Thief Tutong reporting in!',
+    p3: [
+      'Whoa, Dark Hour?! Tutong’s SEES collar is glowing!!',
+      'Hover any project card below to flip its Major Arcana Tarot!',
+      'Click ACQUIRE RESUME to check out the SEES dossier!',
+    ],
+    p4: [
+      'Midnight Channel? Tutong only watches bird videos!',
+      'Try toggling CRT scanlines in the bottom-right switcher!',
+      'Hover a project card to flip its Major Arcana Tarot!',
+    ],
+    p5: [
+      'Looking cool, Alcaeus!! Phantom Thief Tutong reporting in!',
+      'Click TAKE RESUME to trigger the Phantom Calling Card!',
+      'Hover any mission card to flip its Major Arcana Tarot!',
+    ],
   },
   shadow: {
-    p3: '*calmly adjusts SEES tag* ...Dark Hour is great nap time.',
-    p4: 'The fog looks cozy. Shadow is keeping these glasses.',
-    p5: '*adjusts crimson scarf* ...Time to steal a freelance gig.',
+    p3: [
+      '*calmly adjusts SEES tag* ...Dark Hour is great nap time.',
+      'Try switching to P4 or P5 in the bottom-right whenever you want.',
+      'All 3 eras run on pure CSS tokens. Still love you though.',
+    ],
+    p4: [
+      'The fog looks cozy. Shadow is keeping these glasses.',
+      'Need a full-stack web app or backend? Alcaeus builds those.',
+      'Try clicking through the 4-Rank Confidant workflow in Contact.',
+    ],
+    p5: [
+      '*adjusts crimson scarf* ...Time to steal a freelance gig.',
+      'Try the 4-Rank Confidant workflow down in Social Links.',
+      '*slow blink* ...Nice mask, huh? Still love you.',
+    ],
   },
 };
 
@@ -1423,8 +1447,9 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         zoomiesRef.current = false;
         setZoomies(false);
       }, 5000);
-    } else if (personaEra && nextCount % 2 === 1) {
-      showBubble(PERSONA_CAMEO_LINES[config.id][personaEra]);
+    } else if (personaEra) {
+      const eraLines = PERSONA_CAMEO_LINES[config.id][personaEra];
+      showBubble(eraLines[(nextCount - 1) % eraLines.length]);
     } else if (currentQuip && nextCount % 3 === 0) {
       showBubble(currentQuip);
     } else {
