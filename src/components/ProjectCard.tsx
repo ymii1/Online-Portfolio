@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Layers, ShoppingCart } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, Layers, ShoppingCart } from 'lucide-react';
 import { ProjectMission } from '../data/projects';
 import { usePersonaTheme } from '../context/ThemeContext';
 
@@ -86,13 +86,8 @@ const MissionFallbackVisual: React.FC<{ mission: ProjectMission }> = ({ mission 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSelect }) => {
   const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [flipped, setFlipped] = useState(false);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number; gx: number; gy: number; active: boolean }>({
-    rx: 0,
-    ry: 0,
-    gx: 50,
-    gy: 50,
-    active: false,
-  });
+  const cardRef = useRef<HTMLElement | null>(null);
+  const glareRef = useRef<HTMLDivElement | null>(null);
 
   const canFlip = isPersonaMode && !reducedMotion;
 
@@ -117,91 +112,111 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
     onSelect(mission);
   };
 
-  const handleCleanTiltMove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (reducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
+  // Direct DOM tilt & glare updates -> ZERO React re-renders during hover!
+  const handleCleanTiltMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (reducedMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - py) * 9,
-      ry: (px - 0.5) * 9,
-      gx: px * 100,
-      gy: py * 100,
-      active: true,
-    });
+    const rx = (0.5 - py) * 8;
+    const ry = (px - 0.5) * 8;
+    cardRef.current.style.transition = 'transform 90ms ease-out';
+    cardRef.current.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '1';
+      glareRef.current.style.background = `radial-gradient(circle at ${(px * 100).toFixed(0)}% ${(py * 100).toFixed(0)}%, color-mix(in srgb, var(--accent-primary) 13%, transparent) 0%, transparent 62%)`;
+    }
   };
 
   const handleCleanTiltLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 260ms ease-out';
+      cardRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '0';
+    }
   };
 
   if (!isPersonaMode) {
     return (
       <div style={{ perspective: '900px' }} className="h-full">
-        <button
-          type="button"
+        <article
+          ref={cardRef}
           data-mission-id={mission.id}
-          onClick={handleClick}
           onMouseMove={handleCleanTiltMove}
           onMouseLeave={handleCleanTiltLeave}
-          aria-label={`${mission.title} — ${mission.role}. View project details.`}
-          className="persona-card persona-panel persona-panel-interactive group relative flex h-full w-full flex-col overflow-hidden text-left cursor-pointer"
+          className="persona-card persona-panel persona-panel-interactive group relative flex h-full w-full flex-col overflow-hidden text-left"
           style={{
-            transform:
-              !reducedMotion && tilt.active
-                ? `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) translateY(-3px)`
-                : 'rotateX(0deg) rotateY(0deg)',
-            transition: tilt.active ? 'transform 90ms ease-out' : 'transform 260ms ease-out',
+            transform: 'rotateX(0deg) rotateY(0deg)',
+            transition: 'transform 260ms ease-out',
             transformStyle: 'preserve-3d',
           }}
         >
-          {/* Soft interactive 3D specular glare sheen */}
+          {/* Soft interactive 3D specular glare sheen (updated via DOM ref) */}
           {!reducedMotion && (
             <div
+              ref={glareRef}
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
-              style={{
-                opacity: tilt.active ? 1 : 0,
-                background: `radial-gradient(circle at ${tilt.gx.toFixed(0)}% ${tilt.gy.toFixed(0)}%, color-mix(in srgb, var(--accent-primary) 13%, transparent) 0%, transparent 62%)`,
-              }}
+              style={{ opacity: 0 }}
             />
           )}
 
+          {/* Clickable Preview + Summary area opens full details modal */}
           <div
-            className="relative aspect-[16/10] w-full overflow-hidden border-b"
-            style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-elevated)' }}
+            role="button"
+            tabIndex={0}
+            onClick={handleClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleClick();
+              }
+            }}
+            aria-label={`${mission.title} — ${mission.role}. View full project details.`}
+            className="flex flex-1 flex-col cursor-pointer"
           >
-            {mission.image ? (
-              <img
-                src={mission.image}
-                alt={`${mission.title} screenshot`}
-                loading="lazy"
-                className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-            ) : (
-              <MissionFallbackVisual mission={mission} />
-            )}
-            {mission.liveDemoUrl && (
-              <span
-                className="font-mono-hud absolute right-2.5 top-2.5 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-sm"
-                style={{
-                  background: 'var(--accent-primary)',
-                  color: 'var(--text-on-accent)',
-                }}
-              >
-                Live Demo
-              </span>
-            )}
-          </div>
+            <div
+              className="relative aspect-[16/10] w-full overflow-hidden border-b"
+              style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-elevated)' }}
+            >
+              {mission.image ? (
+                <img
+                  src={mission.image}
+                  alt={`${mission.title} screenshot`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <MissionFallbackVisual mission={mission} />
+              )}
+              {mission.liveDemoUrl && (
+                <a
+                  href={mission.liveDemoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-mono-hud absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-sm transition-transform hover:scale-105"
+                  style={{
+                    background: 'var(--accent-primary)',
+                    color: 'var(--text-on-accent)',
+                  }}
+                >
+                  Live Demo
+                  <ExternalLink className="h-2.5 w-2.5" />
+                </a>
+              )}
+            </div>
 
-          <div className="flex flex-1 flex-col justify-between p-5">
-            <div>
+            <div className="flex flex-1 flex-col p-5 pb-3">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
                   {mission.title}
                 </h3>
                 <ArrowUpRight
-                  className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="mt-1 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   style={{ color: 'var(--accent-primary)' }}
                 />
               </div>
@@ -211,27 +226,83 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
               <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                 {mission.briefing}
               </p>
-            </div>
 
-            <div
-              className="mt-4 flex flex-wrap gap-1.5 pt-3"
-              style={{ borderTop: '1px solid var(--border-subtle)' }}
-            >
-              {mission.techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="font-mono-hud rounded px-2 py-0.5 text-[11px] font-medium"
-                  style={{
-                    background: 'var(--bg-elevated)',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  {tech}
-                </span>
-              ))}
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {mission.techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono-hud rounded px-2 py-0.5 text-[11px] font-medium"
+                    style={{
+                      background: 'var(--bg-elevated)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </button>
+
+          {/* Direct Action Bar: Live Demo opens the website directly; GitHub opens the repo */}
+          <div
+            className="relative z-20 flex flex-wrap items-center gap-2 px-5 pb-4 pt-3"
+            style={{ borderTop: '1px solid var(--border-subtle)' }}
+          >
+            {mission.liveDemoUrl && (
+              <a
+                href={mission.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="persona-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                style={{
+                  background: 'var(--accent-primary)',
+                  color: 'var(--text-on-accent)',
+                }}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Live Demo
+              </a>
+            )}
+
+            {mission.githubUrl && (
+              <a
+                href={mission.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="persona-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                style={
+                  mission.liveDemoUrl
+                    ? {
+                        background: 'var(--bg-elevated)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-subtle)',
+                      }
+                    : {
+                        background: 'var(--accent-primary)',
+                        color: 'var(--text-on-accent)',
+                      }
+                }
+              >
+                <Github className="h-3.5 w-3.5" />
+                GitHub
+              </a>
+            )}
+
+            <button
+              type="button"
+              onClick={handleClick}
+              className="persona-btn ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+              style={{
+                background: 'transparent',
+                color: 'var(--text-muted)',
+              }}
+            >
+              Details
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </article>
       </div>
     );
   }

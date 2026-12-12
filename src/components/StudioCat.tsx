@@ -616,15 +616,49 @@ const COLOR_MAP: Record<string, string> = {
   R: 'var(--cat-angry)',
 };
 
+interface SpriteRect {
+  x: number;
+  y: number;
+  w: number;
+  fill: string;
+}
+
+// Precompute run-length merged horizontal SVG <rect> runs ONCE at module load
+// Cuts DOM nodes per cat by ~75% (from ~160 individual 1x1 pixels down to ~34 rects)
+const SPRITE_RECTS: Record<CatPose, SpriteRect[]> = (Object.keys(SPRITES) as CatPose[]).reduce(
+  (acc, key) => {
+    const rects: SpriteRect[] = [];
+    const rows = SPRITES[key];
+    for (let y = 0; y < rows.length; y++) {
+      const row = rows[y];
+      let x = 0;
+      while (x < row.length) {
+        const fill = COLOR_MAP[row[x]];
+        if (!fill) {
+          x += 1;
+          continue;
+        }
+        let w = 1;
+        while (x + w < row.length && row[x + w] === row[x]) {
+          w += 1;
+        }
+        rects.push({ x, y, w, fill });
+        x += w;
+      }
+    }
+    acc[key] = rects;
+    return acc;
+  },
+  {} as Record<CatPose, SpriteRect[]>,
+);
+
 const PixelCatSprite: React.FC<{
   pose: CatPose;
   width: number;
   height: number;
-  facingLeft: boolean;
   hasCrown: boolean;
-  tiltDeg: number;
-}> = ({ pose, width, height, facingLeft, hasCrown, tiltDeg }) => {
-  const rows = SPRITES[pose];
+}> = React.memo(({ pose, width, height, hasCrown }) => {
+  const rects = SPRITE_RECTS[pose];
   const crownOffsetX =
     pose === 'carried' || pose === 'attack'
       ? -2
@@ -661,18 +695,12 @@ const PixelCatSprite: React.FC<{
       aria-hidden="true"
       style={{
         imageRendering: 'pixelated',
-        transform: `${facingLeft ? 'scaleX(-1)' : 'scaleX(1)'} rotate(${tiltDeg.toFixed(1)}deg)`,
-        transition: 'transform 90ms ease-out',
-        filter: 'drop-shadow(0 2px 5px var(--cat-halo))',
+        filter: 'drop-shadow(0 2px 3px var(--cat-halo))',
       }}
     >
-      {rows.map((row, y) =>
-        row.split('').map((cell, x) => {
-          const fill = COLOR_MAP[cell];
-          if (!fill) return null;
-          return <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={fill} />;
-        }),
-      )}
+      {rects.map((r, idx) => (
+        <rect key={idx} x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />
+      ))}
       {hasCrown &&
         CROWN_PIXELS.map((pt, idx) => (
           <rect
@@ -686,7 +714,7 @@ const PixelCatSprite: React.FC<{
         ))}
     </svg>
   );
-};
+});
 
 interface SingleCatProps {
   config: CatConfig;
@@ -719,24 +747,24 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   reducedMotion,
   zIndexClass,
 }) => {
-  const [pos, setPos] = useState<{ x: number; y: number }>(() => {
-    const startX =
-      typeof window !== 'undefined'
-        ? Math.max(24, window.innerWidth - config.initialOffsetFromRight)
-        : 220;
-    ownXRef.current = startX;
-    return { x: startX, y: 0 };
-  });
-  const [facingLeft, setFacingLeft] = useState<boolean>(true);
+  const initialStartX =
+    typeof window !== 'undefined'
+      ? Math.max(24, window.innerWidth - config.initialOffsetFromRight)
+      : 220;
+
   const [pose, setPose] = useState<CatPose>(config.initialPose);
-  const [tiltDeg, setTiltDeg] = useState<number>(0);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
+  const [nearRightEdge, setNearRightEdge] = useState<boolean>(true);
   const [zoomies, setZoomies] = useState<boolean>(false);
   const [slashEffect, setSlashEffect] = useState<{ x: number; y: number; key: number } | null>(null);
 
-  const posRef = useRef<{ x: number; y: number }>(pos);
+  const asideRef = useRef<HTMLElement | null>(null);
+  const spriteBoxRef = useRef<HTMLDivElement | null>(null);
+  const posRef = useRef<{ x: number; y: number }>({ x: initialStartX, y: 0 });
+  const facingLeftRef = useRef<boolean>(true);
+  const tiltRef = useRef<number>(0);
   const velYRef = useRef<number>(0);
-  const targetXRef = useRef<number>(pos.x);
+  const targetXRef = useRef<number>(initialStartX);
   const stateRef = useRef<CatBehaviorState>(config.initialPose === 'blep' ? 'blep' : 'sit');
   const stateUntilRef = useRef<number>(0);
   const lastFrameSwapRef = useRef<number>(0);
@@ -763,8 +791,38 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   const zoomiesTimerRef = useRef<number | null>(null);
   const slashTimerRef = useRef<number | null>(null);
 
+  // Direct DOM transform helpers — ZERO React re-renders per animation frame!
+  const applyPosToDom = () => {
+    const el = asideRef.current;
+    if (!el) return;
+    el.style.transform = `translate3d(${Math.round(posRef.current.x)}px, ${Math.round(-posRef.current.y)}px, 0)`;
+  };
+
+  const applySpriteTransform = (facingLeftVal: boolean, tiltVal: number) => {
+    facingLeftRef.current = facingLeftVal;
+    tiltRef.current = tiltVal;
+    const el = spriteBoxRef.current;
+    if (!el) return;
+    el.style.transform = `${facingLeftVal ? 'scaleX(-1)' : 'scaleX(1)'} rotate(${tiltVal.toFixed(1)}deg)`;
+  };
+
+  const setFacingLeft = (val: boolean) => {
+    if (facingLeftRef.current !== val) {
+      applySpriteTransform(val, tiltRef.current);
+    }
+  };
+
+  const setTiltDeg = (val: number) => {
+    if (Math.abs(tiltRef.current - val) > 0.2 || val === 0) {
+      applySpriteTransform(facingLeftRef.current, val);
+    }
+  };
+
   const showBubble = (text: string, duration = 3400) => {
     onClaimSpeech(config.id);
+    if (typeof window !== 'undefined') {
+      setNearRightEdge(posRef.current.x > window.innerWidth - 260);
+    }
     setBubbleText(text);
     if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current);
     bubbleTimerRef.current = window.setTimeout(() => setBubbleText(null), duration);
@@ -992,7 +1050,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
       if (posRef.current.x > maxX && stateRef.current !== 'carried') {
         posRef.current.x = maxX;
         ownXRef.current = maxX;
-        setPos({ ...posRef.current });
+        applyPosToDom();
       }
 
       // Gravity physics for jumps, falls, and playful pounces
@@ -1003,12 +1061,12 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
 
           // Tiny horizontal hop momentum during Tutong's greeble jump
           if (stateRef.current === 'jump') {
-            const hopDir = facingLeft ? -1 : 1;
+            const hopDir = facingLeftRef.current ? -1 : 1;
             posRef.current.x = Math.max(20, Math.min(maxX, posRef.current.x + hopDir * 72 * dt));
             ownXRef.current = posRef.current.x;
           }
 
-          setPos({ ...posRef.current });
+          applyPosToDom();
 
           if (posRef.current.y === 0) {
             velYRef.current = 0;
@@ -1120,7 +1178,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           setFacingLeft(dir < 0);
           posRef.current.x = Math.max(20, Math.min(maxX, posRef.current.x + dir * speed * dt));
           ownXRef.current = posRef.current.x;
-          setPos({ ...posRef.current });
+          applyPosToDom();
 
           if (now - lastFrameSwapRef.current > frameMs) {
             lastFrameSwapRef.current = now;
@@ -1264,7 +1322,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           y: Math.max(0, Math.min(maxY, drag.startY - dy)),
         };
         ownXRef.current = posRef.current.x;
-        setPos({ ...posRef.current });
+        applyPosToDom();
       }
     };
 
@@ -1292,7 +1350,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         velYRef.current = 0;
       } else {
         posRef.current.y = 0;
-        setPos({ ...posRef.current });
+        applyPosToDom();
         if (annoyanceRef.current >= 90 && !reducedMotion) {
           triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
         } else {
@@ -1308,8 +1366,6 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     window.addEventListener('pointerup', onWindowUp);
     window.addEventListener('pointercancel', onWindowUp);
   };
-
-  const nearRightEdge = typeof window !== 'undefined' && pos.x > window.innerWidth - 260;
 
   return (
     <>
@@ -1348,6 +1404,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
       </AnimatePresence>
 
       <aside
+        ref={asideRef}
         aria-label={`${config.name} — Roaming Pixel Cat`}
         data-testid={config.id === 'shadow' ? 'studio-cat' : 'studio-cat-tutong'}
         data-cat-id={config.id}
@@ -1356,7 +1413,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         data-cat-crown={crownUnlocked || petCount >= 7 ? 'true' : 'false'}
         className={`pointer-events-none fixed bottom-2 left-0 ${zIndexClass}`}
         style={{
-          transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(-pos.y)}px, 0)`,
+          transform: `translate3d(${Math.round(posRef.current.x)}px, ${Math.round(-posRef.current.y)}px, 0)`,
           willChange: 'transform',
         }}
       >
@@ -1467,14 +1524,21 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
               pose === 'carried' ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
-            <PixelCatSprite
-              pose={pose}
-              width={config.width}
-              height={config.height}
-              facingLeft={facingLeft}
-              hasCrown={crownUnlocked || petCount >= 7}
-              tiltDeg={tiltDeg}
-            />
+            <div
+              ref={spriteBoxRef}
+              style={{
+                transform: `${facingLeftRef.current ? 'scaleX(-1)' : 'scaleX(1)'} rotate(${tiltRef.current.toFixed(1)}deg)`,
+                transition: 'transform 90ms ease-out',
+                willChange: 'transform',
+              }}
+            >
+              <PixelCatSprite
+                pose={pose}
+                width={config.width}
+                height={config.height}
+                hasCrown={crownUnlocked || petCount >= 7}
+              />
+            </div>
           </button>
 
           {/* Subtle hover name badge so visitors immediately know who is Tutong vs Shadow */}

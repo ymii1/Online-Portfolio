@@ -1,21 +1,35 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Trophy } from 'lucide-react';
 import { ThemeProvider, usePersonaTheme } from './context/ThemeContext';
-import { PersonaBackdrop } from './components/PersonaBackdrop';
-import { LevelProgress } from './components/LevelProgress';
 import { CommandNav, NAV_ITEMS, NavItem } from './components/CommandNav';
 import { StatusSection } from './components/StatusSection';
 import { SkillsSection } from './components/SkillsSection';
 import { MissionsSection } from './components/MissionsSection';
 import { SocialLinksSection } from './components/SocialLinksSection';
-import { Mp3PlayerHUD } from './components/Mp3PlayerHUD';
 import { StudioCat } from './components/StudioCat';
-import { VelvetSwitcher } from './components/VelvetSwitcher';
-import { PersonaCursor } from './components/PersonaCursor';
 import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
-import { SecretTerminalModal } from './components/SecretTerminalModal';
 import { PROFILE } from './data/profile';
+
+// Lazy-load Persona-only overlays & secret modal so Clean Mode initial load stays fast
+const PersonaBackdrop = lazy(() =>
+  import('./components/PersonaBackdrop').then((m) => ({ default: m.PersonaBackdrop })),
+);
+const LevelProgress = lazy(() =>
+  import('./components/LevelProgress').then((m) => ({ default: m.LevelProgress })),
+);
+const PersonaCursor = lazy(() =>
+  import('./components/PersonaCursor').then((m) => ({ default: m.PersonaCursor })),
+);
+const Mp3PlayerHUD = lazy(() =>
+  import('./components/Mp3PlayerHUD').then((m) => ({ default: m.Mp3PlayerHUD })),
+);
+const VelvetSwitcher = lazy(() =>
+  import('./components/VelvetSwitcher').then((m) => ({ default: m.VelvetSwitcher })),
+);
+const SecretTerminalModal = lazy(() =>
+  import('./components/SecretTerminalModal').then((m) => ({ default: m.SecretTerminalModal })),
+);
 
 const KONAMI_SEQ = [
   'arrowup',
@@ -207,10 +221,14 @@ const PortfolioShell: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Persona-Only RPG Overlays */}
-      {isPersonaMode && <LevelProgress activeSection={activeSection} />}
-      {isPersonaMode && <PersonaCursor />}
-      {isPersonaMode && <PersonaBackdrop />}
+      {/* Persona-Only RPG Overlays (lazy-loaded on demand) */}
+      {isPersonaMode && (
+        <Suspense fallback={null}>
+          <LevelProgress activeSection={activeSection} />
+          <PersonaCursor />
+          <PersonaBackdrop />
+        </Suspense>
+      )}
 
       {/* Navigation */}
       <CommandNav activeSection={activeSection} onNavigate={navigateTo} />
@@ -279,23 +297,31 @@ const PortfolioShell: React.FC = () => {
         />
       )}
 
-      {/* Secret Interactive Dev Terminal */}
-      <SecretTerminalModal
-        open={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
-        onTriggerCatZoomies={(target = 'both') => {
-          if (target === 'tutong') setTutongZoomiesSignal((n) => n + 1);
-          else if (target === 'shadow') setShadowZoomiesSignal((n) => n + 1);
-          else setZoomiesSignal((n) => n + 1);
-        }}
-        onGoToContact={() => navigateTo('social')}
-      />
+      {/* Secret Interactive Dev Terminal (lazy-loaded when opened) */}
+      {terminalOpen && (
+        <Suspense fallback={null}>
+          <SecretTerminalModal
+            open={terminalOpen}
+            onClose={() => setTerminalOpen(false)}
+            onTriggerCatZoomies={(target = 'both') => {
+              if (target === 'tutong') setTutongZoomiesSignal((n) => n + 1);
+              else if (target === 'shadow') setShadowZoomiesSignal((n) => n + 1);
+              else setZoomiesSignal((n) => n + 1);
+            }}
+            onGoToContact={() => navigateTo('social')}
+          />
+        </Suspense>
+      )}
 
-      {/* Protagonist Vintage MP3 Player Mini-HUD (Persona Mode only) */}
-      {isPersonaMode && <Mp3PlayerHUD />}
+      {/* Protagonist Vintage MP3 Player Mini-HUD & Velvet Switcher (Persona Mode only) */}
+      {isPersonaMode && (
+        <Suspense fallback={null}>
+          <Mp3PlayerHUD />
+          <VelvetSwitcher />
+        </Suspense>
+      )}
 
-      {/* Velvet Switcher & Era Splash Overlay */}
-      <VelvetSwitcher />
+      {/* Era Splash Overlay */}
       <ThemeTransitionOverlay />
     </div>
   );
