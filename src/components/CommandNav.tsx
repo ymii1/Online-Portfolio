@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sparkles, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { usePersonaTheme } from '../context/ThemeContext';
 import { PROFILE } from '../data/profile';
 import { PersonaHud } from './PersonaHud';
@@ -204,7 +204,26 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
 
               <button
                 type="button"
-                onClick={toggleCleanDark}
+                onClick={audio.toggleMute}
+                aria-label={audio.muted ? 'Enable UI sound effects' : 'Mute UI sound effects'}
+                aria-pressed={!audio.muted}
+                title={audio.muted ? 'SFX Off — Click to enable subtle UI sounds' : 'SFX On — Click to mute'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors cursor-pointer"
+                style={{
+                  background: audio.muted ? 'var(--bg-surface)' : 'var(--bg-elevated)',
+                  color: audio.muted ? 'var(--text-muted)' : 'var(--accent-primary)',
+                  borderColor: audio.muted ? 'var(--border-subtle)' : 'var(--accent-primary)',
+                }}
+              >
+                {audio.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playTick();
+                  toggleCleanDark();
+                }}
                 aria-label={isCleanDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 title={isCleanDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors cursor-pointer"
@@ -235,22 +254,41 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
           )}
         </nav>
 
-        {/* Mobile Controls (Clean Dark Toggle + Drawer Trigger) */}
+        {/* Mobile Controls (SFX + Clean Dark Toggle + Drawer Trigger) */}
         <div className="flex items-center gap-2 lg:hidden">
           {!isPersonaMode && (
-            <button
-              type="button"
-              onClick={toggleCleanDark}
-              aria-label={isCleanDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="persona-btn flex h-10 w-10 items-center justify-center cursor-pointer"
-              style={{
-                background: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                border: '1.5px solid var(--border-subtle)',
-              }}
-            >
-              {isCleanDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={audio.toggleMute}
+                aria-label={audio.muted ? 'Enable UI sound effects' : 'Mute UI sound effects'}
+                aria-pressed={!audio.muted}
+                className="persona-btn flex h-10 w-10 items-center justify-center cursor-pointer"
+                style={{
+                  background: audio.muted ? 'var(--bg-surface)' : 'var(--bg-elevated)',
+                  color: audio.muted ? 'var(--text-muted)' : 'var(--accent-primary)',
+                  border: `1.5px solid ${audio.muted ? 'var(--border-subtle)' : 'var(--accent-primary)'}`,
+                }}
+              >
+                {audio.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playTick();
+                  toggleCleanDark();
+                }}
+                aria-label={isCleanDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className="persona-btn flex h-10 w-10 items-center justify-center cursor-pointer"
+                style={{
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  border: '1.5px solid var(--border-subtle)',
+                }}
+              >
+                {isCleanDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            </>
           )}
           <button
             type="button"

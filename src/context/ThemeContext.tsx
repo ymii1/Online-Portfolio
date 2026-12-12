@@ -12,7 +12,6 @@ export interface EraMeta {
   eraName: string;
   subtitle: string;
   splashText: string;
-  trackTitle: string;
 }
 
 export const PERSONA_ERAS: Record<PersonaEra, EraMeta> = {
@@ -22,7 +21,6 @@ export const PERSONA_ERAS: Record<PersonaEra, EraMeta> = {
     eraName: 'DARK HOUR',
     subtitle: 'Reload',
     splashText: 'DARK HOUR // 00:00',
-    trackTitle: "NOW PLAYING // IT'S GOING DOWN NOW",
   },
   p4: {
     id: 'p4',
@@ -30,7 +28,6 @@ export const PERSONA_ERAS: Record<PersonaEra, EraMeta> = {
     eraName: 'MIDNIGHT CHANNEL',
     subtitle: 'Golden',
     splashText: 'MIDNIGHT CHANNEL // ON AIR',
-    trackTitle: 'NOW PLAYING // REACH OUT TO THE TRUTH',
   },
   p5: {
     id: 'p5',
@@ -38,7 +35,6 @@ export const PERSONA_ERAS: Record<PersonaEra, EraMeta> = {
     eraName: 'METAVERSE',
     subtitle: 'Royal',
     splashText: 'TAKE YOUR HEART',
-    trackTitle: 'NOW PLAYING // LAST SURPRISE',
   },
 };
 
@@ -49,7 +45,6 @@ const CLEAN_META: Record<CleanVariant, EraMeta> = {
     eraName: 'STUDIO LIGHT',
     subtitle: 'Calm Editorial',
     splashText: 'STUDIO MODE',
-    trackTitle: '',
   },
   'clean-dark': {
     id: 'clean-dark',
@@ -57,7 +52,6 @@ const CLEAN_META: Record<CleanVariant, EraMeta> = {
     eraName: 'STUDIO DARK',
     subtitle: 'Calm Dark',
     splashText: 'STUDIO DARK',
-    trackTitle: '',
   },
 };
 

@@ -15,7 +15,7 @@ interface Mini3DCubeProps {
 }
 
 export const Mini3DCube: React.FC<Mini3DCubeProps> = React.memo(({ onSecretSpin }) => {
-  const { reducedMotion } = usePersonaTheme();
+  const { reducedMotion, audio } = usePersonaTheme();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const cubeRef = useRef<HTMLDivElement | null>(null);
   const rotRef = useRef<{ x: number; y: number }>({ x: -20, y: 28 });
@@ -116,8 +116,10 @@ export const Mini3DCube: React.FC<Mini3DCubeProps> = React.memo(({ onSecretSpin 
       tapCountRef.current += 1;
       if (tapCountRef.current === 5) {
         onSecretSpin?.();
+        audio.playLevelUp();
         animateSpin(-180, 540, 950, 'cubic-bezier(0.22, 1, 0.36, 1)');
       } else {
+        audio.playTick();
         animateSpin(-24, 90, 260, 'ease-out');
       }
     }

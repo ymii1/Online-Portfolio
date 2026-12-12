@@ -107,8 +107,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
   const handleClick = () => {
     if (isPersonaMode) {
       audio.playCardFlip();
-      audio.playConfirm();
     }
+    audio.playConfirm();
     onSelect(mission);
   };
 

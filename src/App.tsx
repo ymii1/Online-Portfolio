@@ -22,9 +22,6 @@ const LevelProgress = lazy(() =>
 const PersonaCursor = lazy(() =>
   import('./components/PersonaCursor').then((m) => ({ default: m.PersonaCursor })),
 );
-const Mp3PlayerHUD = lazy(() =>
-  import('./components/Mp3PlayerHUD').then((m) => ({ default: m.Mp3PlayerHUD })),
-);
 const VelvetSwitcher = lazy(() =>
   import('./components/VelvetSwitcher').then((m) => ({ default: m.VelvetSwitcher })),
 );
@@ -317,10 +314,9 @@ const PortfolioShell: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Protagonist Vintage MP3 Player Mini-HUD & Velvet Switcher (Persona Mode only) */}
+      {/* Velvet Switcher (Persona Mode only) */}
       {isPersonaMode && (
         <Suspense fallback={null}>
-          <Mp3PlayerHUD />
           <VelvetSwitcher />
         </Suspense>
       )}

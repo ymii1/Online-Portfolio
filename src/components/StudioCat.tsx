@@ -729,6 +729,8 @@ interface SingleCatProps {
   onPetIncrement: () => number;
   onHideAll: () => void;
   reducedMotion: boolean;
+  onPlayTick: () => void;
+  onPlaySlash: () => void;
   zIndexClass: string;
 }
 
@@ -745,6 +747,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   onPetIncrement,
   onHideAll,
   reducedMotion,
+  onPlayTick,
+  onPlaySlash,
   zIndexClass,
 }) => {
   const initialStartX =
@@ -837,6 +841,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     attackCooldownUntilRef.current = now + 5000;
 
     velYRef.current = config.id === 'tutong' ? 220 : 140;
+    onPlaySlash();
     const msg = config.attackLines[attackCountRef.current % config.attackLines.length];
     attackCountRef.current += 1;
     showBubble(msg, 3200);
@@ -1236,6 +1241,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     }
 
     const currentQuip = config.idleQuips[pose];
+    onPlayTick();
     setTiltDeg(0);
     stateRef.current = 'happy';
     setPose('happy');
@@ -1576,7 +1582,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   morganaSignal = 0,
   onSecretPetMilestone,
 }) => {
-  const { isPersonaMode, reducedMotion } = usePersonaTheme();
+  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [hidden, setHidden] = useState(false);
   const [petCount, setPetCount] = useState(0);
   const [activeSpeaker, setActiveSpeaker] = useState<CatId | null>(null);
@@ -1611,6 +1617,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         onPetIncrement={handlePetIncrement}
         onHideAll={() => setHidden(true)}
         reducedMotion={reducedMotion}
+        onPlayTick={audio.playTick}
+        onPlaySlash={audio.playSlash}
         zIndexClass="z-[60]"
       />
 
@@ -1628,6 +1636,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         onPetIncrement={handlePetIncrement}
         onHideAll={() => setHidden(true)}
         reducedMotion={reducedMotion}
+        onPlayTick={audio.playTick}
+        onPlaySlash={audio.playSlash}
         zIndexClass="z-[61]"
       />
     </>

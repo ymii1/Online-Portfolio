@@ -12,8 +12,7 @@ export interface PersonaAudioApi {
   playLevelUp: () => void;
 }
 
-// Web Audio API strictly reserved for short, low-volume RPG UI sound effects.
-// Background music playback is handled separately by HTMLAudioElement in Mp3PlayerHUD.
+// Web Audio API synthesized UI sound effects (muted by default; toggleable in both Clean and Persona modes).
 export function usePersonaAudio(): PersonaAudioApi {
   const [muted, setMuted] = useState<boolean>(true);
   const mutedRef = useRef<boolean>(true);
