@@ -44,6 +44,10 @@
   --cat-gold: #f59e0b;
   --cat-angry: #ef4444;
   --cat-halo: rgba(0, 0, 0, 0.22);
+
+  /* Clean Light 3D dot-wave backdrop tokens (pine-teal crest + warm charcoal trough) */
+  --wave-dot-rgb: 15, 118, 110;
+  --wave-dot-muted-rgb: 68, 64, 60;
 }
 
 /* ─── CLEAN DARK: LOW-GLARE STUDIO CHARCOAL ─── */
@@ -86,6 +90,10 @@
   --cat-gold: #fbbf24;
   --cat-angry: #f87171;
   --cat-halo: rgba(247, 242, 156, 0.28);
+
+  /* Clean Dark 3D dot-wave backdrop tokens (soft teal crest + cool slate trough) */
+  --wave-dot-rgb: 45, 212, 191;
+  --wave-dot-muted-rgb: 148, 163, 184;
 }
 
 /* Persona Mode restores Anton kinetic display font */

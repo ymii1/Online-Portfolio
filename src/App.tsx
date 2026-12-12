@@ -8,6 +8,7 @@ import { SkillsSection } from './components/SkillsSection';
 import { MissionsSection } from './components/MissionsSection';
 import { SocialLinksSection } from './components/SocialLinksSection';
 import { StudioCat } from './components/StudioCat';
+import { CleanDotWaveBackdrop } from './components/CleanDotWaveBackdrop';
 import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
 import { PROFILE } from './data/profile';
 
@@ -221,6 +222,9 @@ const PortfolioShell: React.FC = () => {
         )}
       </AnimatePresence>
 
+      {/* Subtle 3D Dot-Wave Backdrop (Clean Light & Dark Modes only) */}
+      {!isPersonaMode && <CleanDotWaveBackdrop />}
+
       {/* Persona-Only RPG Overlays (lazy-loaded on demand) */}
       {isPersonaMode && (
         <Suspense fallback={null}>
@@ -234,7 +238,7 @@ const PortfolioShell: React.FC = () => {
       <CommandNav activeSection={activeSection} onNavigate={navigateTo} />
 
       {/* Core Sections */}
-      <main>
+      <main className="relative z-10">
         <StatusSection
           onGoToMissions={() => navigateTo('missions')}
           onGoToContact={() => navigateTo('social')}
