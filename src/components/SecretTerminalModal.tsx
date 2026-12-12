@@ -89,7 +89,7 @@ export const SecretTerminalModal: React.FC<SecretTerminalModalProps> = ({
         { kind: 'out', text: '  whoami   — Developer overview & availability' },
         { kind: 'out', text: '  skills   — Core backend & frontend stack' },
         { kind: 'out', text: '  projects — List shipped portfolio builds' },
-        { kind: 'out', text: '  tutong   — Give Tutong one-brain-cell zoomies' },
+        { kind: 'out', text: '  tutong   — Give Tutong playful zoomies' },
         { kind: 'out', text: '  shadow   — Give Shadow a catnip treat' },
         { kind: 'out', text: '  catnip   — Deploy catnip for both Tutong & Shadow' },
         { kind: 'out', text: '  persona  — Toggle Persona 3/4/5 RPG Mode' },
@@ -118,7 +118,7 @@ export const SecretTerminalModal: React.FC<SecretTerminalModalProps> = ({
       onTriggerCatZoomies('tutong');
       out.push({
         kind: 'accent',
-        text: 'Tutong activated maximum one-brain-cell zoomies!!',
+        text: 'Tutong is zooming across the floor!',
       });
     } else if (cmd === 'shadow') {
       onTriggerCatZoomies('shadow');

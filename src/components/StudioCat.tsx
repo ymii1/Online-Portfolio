@@ -8,15 +8,22 @@ type CatPose =
   | 'walk1'
   | 'walk2'
   | 'sit'
+  | 'sit2'
+  | 'blink'
   | 'sleep'
+  | 'sleep2'
   | 'happy'
   | 'carried'
   | 'attack'
   | 'blep'
+  | 'sniff'
+  | 'wiggle'
   | 'jump'
   | 'flop'
+  | 'flop2'
   | 'stretch'
-  | 'groom';
+  | 'groom'
+  | 'groom2';
 
 type CatBehaviorState =
   | 'walk'
@@ -27,6 +34,8 @@ type CatBehaviorState =
   | 'falling'
   | 'attack'
   | 'blep'
+  | 'sniff'
+  | 'wiggle'
   | 'jump'
   | 'flop'
   | 'stretch'
@@ -35,7 +44,6 @@ type CatBehaviorState =
 interface CatConfig {
   id: CatId;
   name: string;
-  subtitle: string;
   width: number;
   height: number;
   walkSpeed: number;
@@ -60,7 +68,6 @@ const CAT_CONFIGS: Record<CatId, CatConfig> = {
   tutong: {
     id: 'tutong',
     name: 'Tutong',
-    subtitle: 'Little Void · 1 Brain Cell',
     width: 72,
     height: 65,
     walkSpeed: 108,
@@ -73,36 +80,38 @@ const CAT_CONFIGS: Record<CatId, CatConfig> = {
     shakeGain: 12,
     chillDecay: 16,
     petLines: [
-      'NO THOUGHTS JUST PURRS!! Hi!!',
-      'I saw a dust speck! Did you see it?!',
+      'Meow! Hi!! Wanna play?',
+      '*wiggles* Wait—did something just move?!',
       'Try dragging the 3D tech cube in the hero!',
       'Click any project card to see what Alcaeus built!',
       'Psst—try clicking "Alcaeus Lucero" 5 times...',
     ],
-    carryLine: 'WHEEE!! I AM A FLYING TUTONG!!',
+    carryLine: 'Mrrp?! Hey, I can see everything from up here!',
     dropLines: [
-      'Boing!! Do that again!!',
-      'Tutong landed! (mostly on purpose)',
-      'Brain cell rattled! Still happy!',
-      'Shake me too hard and I do a tiny bap!',
+      'Boing!! Again! Again!',
+      'Ta-da! Stuck the landing!',
+      '*shakes fur* Okay, back to exploring!',
+      'Easy on the shaking or I might pounce your cursor!',
     ],
     attackLines: [
-      'BAP! 0 brain cells, 100% playful claws!',
-      '*pounce!* Caught the cursor!',
-      'Spicy gremlin mode! Feed Tutong!',
+      'Bap! Got your cursor!',
+      '*pounce!* Too fast for you!',
+      '*playful swat* Tag, you’re it!',
     ],
     idleQuips: {
-      blep: '*stares at nothing* ...blep.',
-      flop: '*dramatic floor flop* I forgot how legs work.',
-      jump: 'BOING!! Invisible greeble spotted!',
+      blep: '*stares intently at nothing* ...blep.',
+      flop: '*rolls onto back* Belly rub trap set.',
+      flop2: '*kicks little paws in the air*',
+      sniff: '*sniff sniff* ...hmm, interesting floor.',
+      wiggle: '*wiggles before pouncing*',
+      jump: 'Boing!! Almost caught that dust speck!',
     },
-    crownLine: 'KING TUTONG!! Golden Crown unlocked!',
-    zoomiesLine: 'MAXIMUM ONE-BRAIN-CELL ZOOMIES!!',
+    crownLine: 'Ooh, shiny! Golden Crown unlocked for Tutong & Shadow!',
+    zoomiesLine: '*zooming across the floor at full speed!*',
   },
   shadow: {
     id: 'shadow',
     name: 'Shadow',
-    subtitle: 'Big Void · Unbothered King',
     width: 96,
     height: 87,
     walkSpeed: 54,
@@ -115,30 +124,32 @@ const CAT_CONFIGS: Record<CatId, CatConfig> = {
     shakeGain: 7,
     chillDecay: 22,
     petLines: [
-      '*slow blink* ...yeah, I love you too.',
-      'Need a clean web app or backend? Alcaeus builds those.',
-      "I'm too chill to move, but you're alright.",
-      'Tutong is zooming again. I will simply watch.',
+      '*slow blink* ...hey there. Love you too.',
+      '*soft purr* You’re alright.',
+      'Need a reliable web app or backend? Alcaeus builds those.',
+      'Tutong is running around again. I’ll just rest here.',
       'Rumour has it the Konami Code works here.',
     ],
-    carryLine: '...eh. Free ride. Carry me gently.',
+    carryLine: '*sigh* ...okay, free ride.',
     dropLines: [
-      '...cool. Back to napping.',
-      'Unbothered. Moisturized. Still love you.',
-      '*quiet purr* Acceptable landing.',
-      'Okay, maybe chill with the shaking.',
+      '*lands softly* ...back to my nap.',
+      '*quiet purr* Gentle landing.',
+      'Still chill. Still love you.',
+      'Okay, easy on the shaking.',
     ],
     attackLines: [
-      '*lazy bap* ...too much energy, human.',
+      '*gentle bap* ...too much energy.',
       'Alright, personal space. Still love you though.',
     ],
     idleQuips: {
       stretch: 'Oooh... big stretch.',
-      groom: '*unbothered paw grooming*',
-      sleep: '*deep chill purring*',
+      groom: '*calmly grooming paw*',
+      groom2: '*washing ears peacefully*',
+      sleep: '*soft steady purring*',
+      sleep2: '*cozy nap breathing*',
     },
     crownLine: '*slow blink* ...A crown? Nice. Love you.',
-    zoomiesLine: '...Fine. One dignified jog for the catnip.',
+    zoomiesLine: '*trots over calmly for the catnip*',
   },
 };
 
@@ -174,7 +185,53 @@ const SPRITES: Record<CatPose, string[]> = {
     '....KKKKKKKKKK........',
     '......................',
   ],
-  // Tutong's signature one-brain-cell blank stare with a tiny pink blep tongue!
+  // Subtle tail swish while sitting so idle cats feel alive
+  sit2: [
+    '......................',
+    '...............KK.....',
+    '..............KKKK....',
+    '.....KKKKK...KKKKK....',
+    '....KKKKKKKKKKKKKKK...',
+    '....KYYYYKKKKKKKKKKK..',
+    '.....KYYYKKYYKKKYYKK..',
+    '.....KYYKKYKKYKYKKYKK.',
+    '.......KKKYKKYKYKKYKK.',
+    '........KKYKKYKYKKYKK.',
+    '.........KKYYKKKYYKK..',
+    '....KK....KKKKKKKKK...',
+    '..KKKKK..KKKKKKK......',
+    '..KKKKKKKKKKKKKKK.....',
+    '..KKKHHHHKKKKKKKK.....',
+    '..KKKHHHKKKKKKKKK.....',
+    '...KKKHHKKKKKKKK......',
+    '...KKKKKKKKKKKK.......',
+    '....KKKKKKKKKK........',
+    '......................',
+  ],
+  // Relaxed, affectionate slow blink
+  blink: [
+    '......................',
+    '...............KK.....',
+    '..............KKKK....',
+    '.....KKKKK...KKKKK....',
+    '....KKKKKKKKKKKKKKK...',
+    '....KYYYYKKKKKKKKKKK..',
+    '.....KYYYKKKKKKKKKKK..',
+    '.....KYYKKKKKKKKKKKKK.',
+    '.......KKKKYYKKKYYKKK.',
+    '........KKKKKKKKKKKKK.',
+    '.........KKKKKKKKKKK..',
+    '..........KKKKKKKKK...',
+    '...KKKK..KKKKKKK......',
+    '..KKKKKKKKKKKKKKK.....',
+    '..KKKHHHKKKKKKKKK.....',
+    '..KKKHHHHKKKKKKKK.....',
+    '..KKKKHHKKKKKKKK......',
+    '...KKKKKKKKKKKK.......',
+    '....KKKKKKKKKK........',
+    '......................',
+  ],
+  // Goofy blank stare with a tiny pink blep tongue
   blep: [
     '......................',
     '...............KK.....',
@@ -195,6 +252,52 @@ const SPRITES: Record<CatPose, string[]> = {
     '..KKKKHHKKKKKKKK......',
     '...KKKKKKKKKKKK.......',
     '....KKKKKKKKKK........',
+    '......................',
+  ],
+  // Curious nose-down floor sniff with question-mark tail
+  sniff: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '...KK.................',
+    '..KKK.................',
+    '..KK..................',
+    '...KK.................',
+    '...KKK................',
+    '...KKKKKK......KK.....',
+    '....KKKKKK....KKKK....',
+    '....KKKKKKKKKKKKKKKK..',
+    '....KKKKKKKYYKKKKKKK..',
+    '.....KKKKKKKYYKKKYYKK.',
+    '.....KKKKKKYKKYKYKKYK.',
+    '.....KKK..KKYYKKKYYKK.',
+    '.....KKK...KKKKKKKKKK.',
+    '.....KK....KKK...KKK..',
+    '.....KK....KK.....KK..',
+    '......................',
+  ],
+  // Classic pre-pounce butt-wiggle crouch!
+  wiggle: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '.KK...................',
+    '..KK..................',
+    '...KK..........KK.....',
+    '...KKKK.......KKKK....',
+    '...KKKKKK..KKKKKKKK...',
+    '...KKKKKKKKKYYKKKKKK..',
+    '....KKKKKKKKYYKKKYYKK.',
+    '....KKKKKKKYKKYKYKKYK.',
+    '.....KKKKKKYKKYKYKKYK.',
+    '.....KKKKKKKYYKKKYYKK.',
+    '.....KKKKKKKKKKKKKKKK.',
+    '....KKKK.......KKKKKK.',
+    '....KK...........KKKK.',
     '......................',
   ],
   walk1: [
@@ -287,6 +390,29 @@ const SPRITES: Record<CatPose, string[]> = {
     '......................',
     '......................',
   ],
+  // Second flop frame: playful little paw kick + tail flick
+  flop2: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '.....KK......KK.......',
+    '.....KK.....KK...KK...',
+    '..K..KKK....KKK.KK....',
+    '.KKK.KKKKKKKKKKKKKK...',
+    '.KKKKKKKKKKKKYYKKKYYK.',
+    '.KKKHHHKKKKKYKKYKYKKYK',
+    '..KKKKKKKKKKYKKYKYKKYK',
+    '...KKKKKKKKKKYYKKKYYK.',
+    '....KKKKKKKKKKKKKKKK..',
+    '.....KKKKKKKKKKKKKK...',
+    '......................',
+    '......................',
+  ],
   // Shadow's iconic "oooh big stretch" with tail raised high & front paws flat!
   stretch: [
     '......................',
@@ -310,7 +436,7 @@ const SPRITES: Record<CatPose, string[]> = {
     '....KK........KKKKKKK.',
     '......................',
   ],
-  // Shadow's chill paw-grooming pose with closed eyes & pink tongue!
+  // Chill paw-grooming frame 1: licking paw with closed eyes & pink tongue
   groom: [
     '......................',
     '...............KK.....',
@@ -326,6 +452,29 @@ const SPRITES: Record<CatPose, string[]> = {
     '..........KKKKKKKKKKK.',
     '...KKKK..KKKKKKKKKKKK.',
     '..KKKKKKKKKKKKKKKKKK..',
+    '..KKKHHHKKKKKKKKK.....',
+    '..KKKHHHHKKKKKKKK.....',
+    '..KKKKHHKKKKKKKK......',
+    '...KKKKKKKKKKKK.......',
+    '....KKKKKKKKKK........',
+    '......................',
+  ],
+  // Chill paw-grooming frame 2: wiping cheek/ear with raised paw
+  groom2: [
+    '......................',
+    '...............KK.....',
+    '..............KKKK....',
+    '.....KKKKK...KKKKK....',
+    '....KKKKKKKKKKKKKKK...',
+    '....KYYYYKKKKKKKKKKK..',
+    '.....KYYYKKKKKKKKKKK..',
+    '.....KYYKKKYYKKKYYKKK.',
+    '.......KKKKKKKKKKKKKK.',
+    '........KKKKKKKKKKKKKK',
+    '.........KKKKKKKKKKKKK',
+    '..........KKKKKKKKKKK.',
+    '...KKKK..KKKKKKKKKK...',
+    '..KKKKKKKKKKKKKKK.....',
     '..KKKHHHKKKKKKKKK.....',
     '..KKKHHHHKKKKKKKK.....',
     '..KKKKHHKKKKKKKK......',
@@ -371,6 +520,29 @@ const SPRITES: Record<CatPose, string[]> = {
     '...KKKHHHKKYYKKKYYKKK.',
     '..KKKHHHHKKKKKKKKKKKK.',
     '..KKKKHHKKKKKKKKKKKKK.',
+    '...KKKKKKKKKKKKKKKKK..',
+    '....KKKKKKKKKKKKKKK...',
+    '.....KKKKKKKKKKKKK....',
+    '......................',
+    '......................',
+  ],
+  // Gentle breathing inhale while curled up asleep
+  sleep2: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '...........KK....KK...',
+    '........KKKKKK..KKKK..',
+    '.....KKKKKKKKKKKKKKKK.',
+    '....KKKKKKYKKYKYKKYKK.',
+    '...KKKHHHKKYYKKKYYKKK.',
+    '..KKKHHHHKKKKKKKKKKKK.',
+    '..KKKKHHKKKKKKKKKKKKK.',
+    '..KKKKKKKKKKKKKKKKKKK.',
     '...KKKKKKKKKKKKKKKKK..',
     '....KKKKKKKKKKKKKKK...',
     '.....KKKKKKKKKKKKK....',
@@ -456,21 +628,29 @@ const PixelCatSprite: React.FC<{
   const crownOffsetX =
     pose === 'carried' || pose === 'attack'
       ? -2
-      : pose === 'sleep'
+      : pose === 'sleep' || pose === 'sleep2'
         ? 2
-        : pose === 'stretch' || pose === 'flop'
+        : pose === 'stretch' || pose === 'flop' || pose === 'flop2'
           ? 4
-          : 0;
+          : pose === 'sniff' || pose === 'wiggle'
+            ? 2
+            : 0;
   const crownOffsetY =
     pose === 'walk2'
       ? 1
       : pose === 'sleep'
         ? 7
-        : pose === 'attack'
-          ? 2
-          : pose === 'stretch' || pose === 'flop'
-            ? 8
-            : 0;
+        : pose === 'sleep2'
+          ? 6
+          : pose === 'attack'
+            ? 2
+            : pose === 'stretch' || pose === 'flop' || pose === 'flop2'
+              ? 8
+              : pose === 'sniff'
+                ? 8
+                : pose === 'wiggle'
+                  ? 7
+                  : 0;
 
   return (
     <svg
@@ -706,10 +886,10 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
       const roll = Math.random();
 
       if (config.id === 'tutong') {
-        // TUTONG: Active, bouncy, goofy one-brain-cell personality!
-        if (zoomiesRef.current || roll < 0.56) {
+        // TUTONG: Smaller, active, goofy, curious playful cat!
+        if (zoomiesRef.current || roll < 0.48) {
           let nextTarget = 24 + Math.random() * (maxX - 24);
-          // Often trots over to say hi to big brother Shadow!
+          // Often trots over to hang out near big brother Shadow!
           if (!zoomiesRef.current && Math.random() < 0.35) {
             const offset = Math.random() < 0.5 ? -84 : 96;
             nextTarget = Math.max(20, Math.min(maxX, siblingXRef.current + offset));
@@ -727,32 +907,36 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
           stateRef.current = 'walk';
           stateUntilRef.current = now + 6000;
-        } else if (roll < 0.72) {
-          // Random joyful greeble hop!
-          stateRef.current = 'jump';
-          setPose('jump');
-          velYRef.current = 255;
+        } else if (roll < 0.63) {
+          // Authentic pre-pounce butt wiggle -> launches into a playful hop!
+          stateRef.current = 'wiggle';
+          setPose('wiggle');
           setFacingLeft(Math.random() < 0.5);
-          stateUntilRef.current = now + 900;
-        } else if (roll < 0.86) {
-          // Blank one-brain-cell blep stare!
+          stateUntilRef.current = now + 720;
+        } else if (roll < 0.74) {
+          // Curious nose-down floor sniff
+          stateRef.current = 'sniff';
+          setPose('sniff');
+          stateUntilRef.current = now + 1700 + Math.random() * 1200;
+        } else if (roll < 0.85) {
+          // Goofy blank blep stare
           stateRef.current = 'blep';
           setPose('blep');
-          stateUntilRef.current = now + 2200 + Math.random() * 1800;
-        } else if (roll < 0.96) {
-          // Dramatic belly-up flop!
+          stateUntilRef.current = now + 2000 + Math.random() * 1600;
+        } else if (roll < 0.95) {
+          // Belly-up floor roll with kicking paws
           stateRef.current = 'flop';
           setPose('flop');
-          stateUntilRef.current = now + 2400 + Math.random() * 1800;
+          stateUntilRef.current = now + 2400 + Math.random() * 1600;
         } else {
-          // Brief power nap before chaos resumes
+          // Quick power nap before playing again
           stateRef.current = 'sleep';
           setPose('sleep');
-          stateUntilRef.current = now + 2000 + Math.random() * 1400;
+          stateUntilRef.current = now + 2200 + Math.random() * 1400;
         }
       } else {
-        // SHADOW: Bigger, super chill, unbothered king who loves you anyway!
-        if (zoomiesRef.current || roll < 0.28) {
+        // SHADOW: Bigger, very chill, relaxed cat who loves you anyway
+        if (zoomiesRef.current || roll < 0.24) {
           let nextTarget = 24 + Math.random() * (maxX - 24);
           if (Math.abs(nextTarget - posRef.current.x) < 70) {
             nextTarget =
@@ -761,26 +945,31 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
           stateRef.current = 'walk';
           stateUntilRef.current = now + 7500;
-        } else if (roll < 0.48) {
-          // Calm regal sit watching over the page
+        } else if (roll < 0.45) {
+          // Calm sit with gentle tail swish & slow blinks
           stateRef.current = 'sit';
           setPose('sit');
-          stateUntilRef.current = now + 3400 + Math.random() * 2800;
-        } else if (roll < 0.66) {
-          // Oooh big stretch!
+          stateUntilRef.current = now + 3800 + Math.random() * 2800;
+        } else if (roll < 0.62) {
+          // Big relaxing stretch
           stateRef.current = 'stretch';
           setPose('stretch');
           stateUntilRef.current = now + 2600 + Math.random() * 1400;
-        } else if (roll < 0.83) {
-          // Unbothered paw grooming
+        } else if (roll < 0.78) {
+          // Peaceful paw & ear grooming
           stateRef.current = 'groom';
           setPose('groom');
-          stateUntilRef.current = now + 2800 + Math.random() * 2000;
+          stateUntilRef.current = now + 3000 + Math.random() * 1800;
+        } else if (roll < 0.85) {
+          // Occasional calm sniff
+          stateRef.current = 'sniff';
+          setPose('sniff');
+          stateUntilRef.current = now + 1800 + Math.random() * 1000;
         } else {
-          // Long cozy nap
+          // Long cozy breathing nap
           stateRef.current = 'sleep';
           setPose('sleep');
-          stateUntilRef.current = now + 4400 + Math.random() * 3200;
+          stateUntilRef.current = now + 4600 + Math.random() * 3200;
         }
       }
     };
@@ -847,12 +1036,60 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           targetXRef.current = posRef.current.x > maxX / 2 ? 48 : maxX - 48;
           stateUntilRef.current = now + 3500;
         }
-      } else if (stateRef.current === 'groom') {
-        // Subtle head/paw bob while Shadow grooms
-        if (now - lastFrameSwapRef.current > 460) {
+      } else if (stateRef.current === 'wiggle') {
+        // Cute pre-pounce wiggle before leaping into the air!
+        if (now - lastFrameSwapRef.current > 110) {
           lastFrameSwapRef.current = now;
           walkToggleRef.current = !walkToggleRef.current;
-          setPose(walkToggleRef.current ? 'groom' : 'sit');
+          setTiltDeg(walkToggleRef.current ? -4.5 : 4.5);
+        }
+        if (now > stateUntilRef.current) {
+          setTiltDeg(0);
+          stateRef.current = 'jump';
+          setPose('jump');
+          velYRef.current = 260;
+          stateUntilRef.current = now + 950;
+        }
+      } else if (stateRef.current === 'groom') {
+        // Smooth paw-lick -> ear-wash natural grooming loop
+        if (now - lastFrameSwapRef.current > 520) {
+          lastFrameSwapRef.current = now;
+          walkToggleRef.current = !walkToggleRef.current;
+          setPose(walkToggleRef.current ? 'groom' : 'groom2');
+        }
+        if (now > stateUntilRef.current) {
+          pickNextAction(now);
+        }
+      } else if (stateRef.current === 'flop') {
+        // Playful little paw kicks while rolled onto back
+        if (now - lastFrameSwapRef.current > 420) {
+          lastFrameSwapRef.current = now;
+          walkToggleRef.current = !walkToggleRef.current;
+          setPose(walkToggleRef.current ? 'flop' : 'flop2');
+        }
+        if (now > stateUntilRef.current) {
+          pickNextAction(now);
+        }
+      } else if (stateRef.current === 'sleep') {
+        // Gentle breathing rise & fall while asleep
+        if (now - lastFrameSwapRef.current > 1150) {
+          lastFrameSwapRef.current = now;
+          walkToggleRef.current = !walkToggleRef.current;
+          setPose(walkToggleRef.current ? 'sleep' : 'sleep2');
+        }
+        if (now > stateUntilRef.current) {
+          pickNextAction(now);
+        }
+      } else if (stateRef.current === 'sit') {
+        // Natural slow blinks + gentle tail swish while sitting
+        if (now - lastFrameSwapRef.current > 950) {
+          lastFrameSwapRef.current = now;
+          const phase = Math.floor(now / 950) % 5;
+          if (phase === 3) {
+            setPose('blink');
+          } else {
+            setPose(phase % 2 === 0 ? 'sit' : 'sit2');
+          }
         }
         if (now > stateUntilRef.current) {
           pickNextAction(now);
@@ -941,6 +1178,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     }
 
     const currentQuip = config.idleQuips[pose];
+    setTiltDeg(0);
     stateRef.current = 'happy';
     setPose('happy');
     if (config.id === 'tutong' && !reducedMotion) {
@@ -1110,7 +1348,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
       </AnimatePresence>
 
       <aside
-        aria-label={`${config.name} — ${config.subtitle}`}
+        aria-label={`${config.name} — Roaming Pixel Cat`}
         data-testid={config.id === 'shadow' ? 'studio-cat' : 'studio-cat-tutong'}
         data-cat-id={config.id}
         data-cat-name={config.name}
@@ -1140,7 +1378,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
                 className="font-mono-hud mb-0.5 block text-[10px] font-semibold tracking-wider uppercase"
                 style={{ color: 'var(--text-muted)' }}
               >
-                {config.name} · {config.subtitle}
+                {config.name}
               </span>
               <p className="font-medium">{bubbleText}</p>
               {petCount > 1 && pose !== 'attack' && pose !== 'carried' && (
@@ -1165,7 +1403,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
             ♥
           </span>
         )}
-        {pose === 'sleep' && !reducedMotion && (
+        {(pose === 'sleep' || pose === 'sleep2') && !reducedMotion && (
           <span
             aria-hidden="true"
             className="font-mono-hud absolute -top-2 right-2 text-[11px] font-bold animate-bounce"
@@ -1222,8 +1460,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           <button
             type="button"
             onPointerDown={handlePointerDown}
-            aria-label={`Pet or drag ${config.name} (${config.subtitle})`}
-            title={`${config.name} (${config.subtitle}) — Click to pet · Drag to carry!`}
+            aria-label={`Pet or drag ${config.name}`}
+            title={`${config.name} — Click to pet · Drag to carry!`}
             style={{ width: config.width, height: config.height }}
             className={`flex touch-none items-end justify-center bg-transparent p-0 select-none ${
               pose === 'carried' ? 'cursor-grabbing' : 'cursor-grab'
