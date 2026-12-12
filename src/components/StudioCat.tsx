@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { usePersonaTheme } from '../context/ThemeContext';
+import { PersonaEra, usePersonaTheme } from '../context/ThemeContext';
 
 type CatId = 'tutong' | 'shadow';
 type CatPose =
@@ -652,12 +652,38 @@ const SPRITE_RECTS: Record<CatPose, SpriteRect[]> = (Object.keys(SPRITES) as Cat
   {} as Record<CatPose, SpriteRect[]>,
 );
 
+const PERSONA_CAMEO_LINES: Record<CatId, Record<PersonaEra, string>> = {
+  tutong: {
+    p3: 'Whoa, Dark Hour?! Tutong’s SEES collar is glowing!!',
+    p4: 'Midnight Channel? Tutong only watches bird videos!',
+    p5: 'Looking cool, Alcaeus!! Phantom Thief Tutong reporting in!',
+  },
+  shadow: {
+    p3: '*calmly adjusts SEES tag* ...Dark Hour is great nap time.',
+    p4: 'The fog looks cozy. Shadow is keeping these glasses.',
+    p5: '*adjusts crimson scarf* ...Time to steal a freelance gig.',
+  },
+};
+
+const UPRIGHT_ACCESSORY_POSES = new Set<CatPose>([
+  'sit',
+  'sit2',
+  'blink',
+  'blep',
+  'happy',
+  'walk1',
+  'walk2',
+  'groom',
+  'groom2',
+]);
+
 const PixelCatSprite: React.FC<{
   pose: CatPose;
   width: number;
   height: number;
   hasCrown: boolean;
-}> = React.memo(({ pose, width, height, hasCrown }) => {
+  personaEra: PersonaEra | null;
+}> = React.memo(({ pose, width, height, hasCrown, personaEra }) => {
   const rects = SPRITE_RECTS[pose];
   const crownOffsetX =
     pose === 'carried' || pose === 'attack'
@@ -686,6 +712,9 @@ const PixelCatSprite: React.FC<{
                   ? 7
                   : 0;
 
+  const showUprightGear = personaEra !== null && UPRIGHT_ACCESSORY_POSES.has(pose);
+  const gearY = pose === 'walk2' ? 1 : 0;
+
   return (
     <svg
       width={width}
@@ -701,6 +730,40 @@ const PixelCatSprite: React.FC<{
       {rects.map((r, idx) => (
         <rect key={idx} x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />
       ))}
+
+      {/* Persona Era Pixel Accessories (P3 SEES collar, P4 glasses, P5 Phantom Thief mask & scarf) */}
+      {showUprightGear && personaEra === 'p3' && (
+        <>
+          <rect x="10" y={11 + gearY} width="8" height="1" fill="var(--cat-accessory)" />
+          <rect x="14" y={12 + gearY} width="2" height="1" fill="var(--cat-accessory-2)" />
+        </>
+      )}
+
+      {showUprightGear && personaEra === 'p4' && (
+        <>
+          {/* Bold P4 Investigation Team glasses rim & bridge */}
+          <rect x="10" y={5 + gearY} width="4" height="1" fill="var(--cat-accessory)" />
+          <rect x="15" y={5 + gearY} width="4" height="1" fill="var(--cat-accessory)" />
+          <rect x="14" y={6 + gearY} width="1" height="1" fill="var(--cat-accessory-2)" />
+          <rect x="9" y={6 + gearY} width="1" height="2" fill="var(--cat-accessory)" />
+          <rect x="19" y={6 + gearY} width="1" height="2" fill="var(--cat-accessory)" />
+        </>
+      )}
+
+      {showUprightGear && personaEra === 'p5' && (
+        <>
+          {/* Crisp white Phantom Thief domino mask wings + crimson Morgana/Joker scarf */}
+          <rect x="9" y={5 + gearY} width="2" height="1" fill="var(--cat-accessory)" />
+          <rect x="18" y={5 + gearY} width="2" height="1" fill="var(--cat-accessory)" />
+          <rect x="10" y={6 + gearY} width="10" height="1" fill="var(--cat-accessory)" />
+          <rect x="14" y={7 + gearY} width="1" height="2" fill="var(--cat-accessory)" />
+          {/* Crimson scarf & fluttering tail */}
+          <rect x="10" y={11 + gearY} width="8" height="1" fill="var(--cat-accessory-2)" />
+          <rect x="8" y={12 + gearY} width="3" height="1" fill="var(--cat-accessory-2)" />
+          <rect x="7" y={13 + gearY} width="2" height="1" fill="var(--cat-accessory-2)" />
+        </>
+      )}
+
       {hasCrown &&
         CROWN_PIXELS.map((pt, idx) => (
           <rect
@@ -731,6 +794,7 @@ interface SingleCatProps {
   reducedMotion: boolean;
   onPlayTick: () => void;
   onPlaySlash: () => void;
+  personaEra: PersonaEra | null;
   zIndexClass: string;
 }
 
@@ -749,6 +813,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   reducedMotion,
   onPlayTick,
   onPlaySlash,
+  personaEra,
   zIndexClass,
 }) => {
   const initialStartX =
@@ -945,7 +1010,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     stateUntilRef.current = lastTime + config.initialHoldMs;
 
     const pickNextAction = (now: number) => {
-      const maxX = Math.max(40, window.innerWidth - config.width - 20);
+      const rightReserve = personaEra ? 310 : 20;
+      const maxX = Math.max(40, window.innerWidth - config.width - rightReserve);
       const roll = Math.random();
 
       if (config.id === 'tutong') {
@@ -1051,7 +1117,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         annoyanceRef.current = Math.max(0, annoyanceRef.current - dt * config.chillDecay);
       }
 
-      const maxX = Math.max(40, window.innerWidth - config.width - 20);
+      const rightReserve = personaEra ? 310 : 20;
+      const maxX = Math.max(40, window.innerWidth - config.width - rightReserve);
       if (posRef.current.x > maxX && stateRef.current !== 'carried') {
         posRef.current.x = maxX;
         ownXRef.current = maxX;
@@ -1206,7 +1273,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [config, ownXRef, reducedMotion, siblingXRef]);
+  }, [config, ownXRef, personaEra, reducedMotion, siblingXRef]);
 
   useEffect(() => {
     return () => {
@@ -1259,6 +1326,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         zoomiesRef.current = false;
         setZoomies(false);
       }, 5000);
+    } else if (personaEra && nextCount % 2 === 1) {
+      showBubble(PERSONA_CAMEO_LINES[config.id][personaEra]);
     } else if (currentQuip && nextCount % 3 === 0) {
       showBubble(currentQuip);
     } else {
@@ -1543,6 +1612,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
                 width={config.width}
                 height={config.height}
                 hasCrown={crownUnlocked || petCount >= 7}
+                personaEra={personaEra}
               />
             </div>
           </button>
@@ -1582,7 +1652,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   morganaSignal = 0,
   onSecretPetMilestone,
 }) => {
-  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
+  const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [hidden, setHidden] = useState(false);
   const [petCount, setPetCount] = useState(0);
   const [activeSpeaker, setActiveSpeaker] = useState<CatId | null>(null);
@@ -1590,7 +1660,9 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   const tutongXRef = useRef<number>(180);
   const shadowXRef = useRef<number>(300);
 
-  if (isPersonaMode || hidden) return null;
+  if (hidden) return null;
+
+  const personaEra: PersonaEra | null = isPersonaMode ? (theme as PersonaEra) : null;
 
   const handlePetIncrement = () => {
     const next = petCount + 1;
@@ -1619,10 +1691,11 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         reducedMotion={reducedMotion}
         onPlayTick={audio.playTick}
         onPlaySlash={audio.playSlash}
+        personaEra={personaEra}
         zIndexClass="z-[60]"
       />
 
-      {/* Tutong — smaller, active, chaotic-cute one-brain-cell sibling */}
+      {/* Tutong — smaller, active, playful little void sibling */}
       <VoidCatCompanion
         config={CAT_CONFIGS.tutong}
         ownXRef={tutongXRef}
@@ -1638,6 +1711,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         reducedMotion={reducedMotion}
         onPlayTick={audio.playTick}
         onPlaySlash={audio.playSlash}
+        personaEra={personaEra}
         zIndexClass="z-[61]"
       />
     </>

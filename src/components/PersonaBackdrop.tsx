@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { PersonaTheme, usePersonaTheme } from '../context/ThemeContext';
 
 const ERA_BACKGROUNDS: Record<PersonaTheme, string> = {
@@ -121,7 +121,7 @@ const P3LightMotesCanvas: React.FC<{ active: boolean; reducedMotion: boolean }> 
 
 export const PersonaBackdrop: React.FC = () => {
   const { theme, crtEnabled, reducedMotion } = usePersonaTheme();
-  const [parallax, setParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const artworkRef = useRef<HTMLDivElement | null>(null);
 
   // Preload all three era backgrounds for instant, flicker-free switching
   useEffect(() => {
@@ -131,18 +131,22 @@ export const PersonaBackdrop: React.FC = () => {
     });
   }, []);
 
+  // Direct DOM parallax for P5 — zero React re-renders on mousemove
   useEffect(() => {
     if (theme !== 'p5' || reducedMotion) {
-      setParallax({ x: 0, y: 0 });
+      if (artworkRef.current) {
+        artworkRef.current.style.transform = 'scale(1.01)';
+      }
       return;
     }
 
     const onMouseMove = (e: MouseEvent) => {
+      if (!artworkRef.current) return;
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
       const cx = Math.max(-10, Math.min(10, nx * 20));
       const cy = Math.max(-10, Math.min(10, ny * 20));
-      setParallax({ x: cx, y: cy });
+      artworkRef.current.style.transform = `scale(1.04) translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -158,27 +162,26 @@ export const PersonaBackdrop: React.FC = () => {
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         style={{ background: 'var(--bg-base)' }}
       >
-        {/* Full-bleed Persona Era Artwork Layer (softened slightly for eye comfort) */}
+        {/* Full-bleed Persona Era Artwork Layer (softened for long-session eye comfort) */}
         <div
+          ref={artworkRef}
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-150 ease-out"
           style={{
-            opacity: theme === 'p4' ? 0.72 : 0.82,
+            opacity: theme === 'p4' ? 0.62 : 0.74,
             backgroundImage: `url(${ERA_BACKGROUNDS[theme]})`,
-            transform:
-              theme === 'p5' && !reducedMotion
-                ? `scale(1.04) translate3d(${parallax.x.toFixed(1)}px, ${parallax.y.toFixed(1)}px, 0)`
-                : 'scale(1.01)',
+            transform: 'scale(1.01)',
+            willChange: 'transform',
           }}
         />
 
-        {/* Light center readability veil — keeps corners & artwork crisp while maintaining >= 4.5:1 contrast */}
+        {/* Eye-comfort readability scrim — softens glare while keeping era framing unmistakable */}
         <div
           className="absolute inset-0"
           style={{
             background:
               theme === 'p4'
-                ? 'radial-gradient(ellipse 68% 68% at center, color-mix(in srgb, var(--bg-base) 42%, transparent) 0%, transparent 78%)'
-                : 'radial-gradient(ellipse 68% 68% at center, color-mix(in srgb, var(--bg-base) 38%, transparent) 0%, transparent 78%)',
+                ? 'radial-gradient(ellipse 76% 76% at center, var(--era-comfort-scrim) 0%, color-mix(in srgb, var(--era-comfort-scrim) 45%, transparent) 100%)'
+                : 'radial-gradient(ellipse 74% 74% at center, var(--era-comfort-scrim) 0%, transparent 92%)',
           }}
         />
 

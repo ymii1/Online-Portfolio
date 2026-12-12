@@ -47,6 +47,15 @@ export interface TimelineEntry {
   highlight: string;
 }
 
+export interface JourneyStage {
+  rank: number;
+  personaRank: string;
+  title: string;
+  timeline: string;
+  summary: string;
+  deliverable: string;
+}
+
 export const SKILL_CATEGORIES: SkillCategory[] = ['All', 'Core', 'Backend', 'Frontend', 'Tools'];
 
 export const PROFILE = {
@@ -243,4 +252,42 @@ export const PROFILE = {
       sent: 'SOCIAL LINK RANK UP! Your project brief is logged—I will reply with next steps shortly.',
     },
   },
+  clientJourney: [
+    {
+      rank: 1,
+      personaRank: 'RANK 01 · CONTRACT',
+      title: 'Discovery & Scope',
+      timeline: 'Day 1–2',
+      summary:
+        'We align on your business goals, user flows, must-have features, and target timeline with zero jargon.',
+      deliverable: 'Clear feature checklist, milestone plan & transparent quote',
+    },
+    {
+      rank: 2,
+      personaRank: 'RANK 02 · BLUEPRINT',
+      title: 'Architecture & UI',
+      timeline: 'Day 3–5',
+      summary:
+        'I map out your database schema, API routes, and responsive layout so every screen feels intentional before code scales.',
+      deliverable: 'Database ERD, wireframes & interactive visual direction',
+    },
+    {
+      rank: 3,
+      personaRank: 'RANK 03 · EXECUTION',
+      title: 'Build & Live Preview',
+      timeline: 'Week 1–3',
+      summary:
+        'Iterative full-stack development with staging links so you can test features in your browser and request tweaks early.',
+      deliverable: 'Live preview link, responsive frontend & tested API/DB',
+    },
+    {
+      rank: 4,
+      personaRank: 'RANK MAX · SHIPPED',
+      title: 'Launch & Handoff',
+      timeline: 'Launch Day',
+      summary:
+        'Production deployment, performance checks, clean GitHub repository handoff, and quick walkthrough docs.',
+      deliverable: 'Deployed app, full source code & post-launch support',
+    },
+  ] satisfies JourneyStage[],
 };

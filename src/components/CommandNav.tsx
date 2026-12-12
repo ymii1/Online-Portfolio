@@ -245,10 +245,10 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
                   color: 'var(--text-primary)',
                   borderColor: 'var(--border-subtle)',
                 }}
-                title="Try interactive Persona 3 / 4 / 5 RPG showcase theme"
+                title="Open interactive Persona 3 / 4 / 5 UI Engineering Showcase"
               >
                 <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
-                Persona Mode
+                UI Lab · Persona
               </button>
             </>
           )}

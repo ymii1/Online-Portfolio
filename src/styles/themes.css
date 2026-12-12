@@ -113,9 +113,10 @@
   --text-muted: #8fa8c8;
   --border-sharp: #00d8ff;
 
-  --surface-panel: rgba(11, 23, 46, 0.78);
-  --bg-elevated: rgba(17, 36, 70, 0.88);
-  --header-bg: rgba(5, 11, 24, 0.84);
+  --surface-panel: rgba(11, 23, 46, 0.86);
+  --bg-elevated: rgba(17, 36, 70, 0.9);
+  --header-bg: rgba(5, 11, 24, 0.88);
+  --era-comfort-scrim: rgba(5, 11, 24, 0.36);
   --text-on-accent: #050b18;
   --text-highlight: #00d8ff;
   --border-subtle: rgba(0, 216, 255, 0.45);
@@ -130,6 +131,17 @@
   --badge-skew: -12deg;
   --badge-rotate: 0deg;
   --glass-blur: 12px;
+
+  /* Tutong & Shadow P3 Dark Hour SEES Cameo Palette */
+  --cat-void: #070b14;
+  --cat-eye: #f2ed96;
+  --cat-tail-hi: #38bdf8;
+  --cat-pink: #f472b6;
+  --cat-gold: #fbbf24;
+  --cat-angry: #f87171;
+  --cat-halo: rgba(0, 216, 255, 0.42);
+  --cat-accessory: #00d8ff;
+  --cat-accessory-2: #e0f2fe;
 }
 
 /* ─── P4: MIDNIGHT CHANNEL / GOLDEN ─── */
@@ -143,8 +155,9 @@
   --border-sharp: #111111;
 
   --surface-panel: #ffffff;
-  --bg-elevated: #fff6a3;
-  --header-bg: rgba(255, 230, 0, 0.94);
+  --bg-elevated: #fdf4b8;
+  --header-bg: rgba(253, 236, 98, 0.95);
+  --era-comfort-scrim: rgba(254, 249, 215, 0.54);
   --text-on-accent: #ffffff;
   --text-highlight: #111111;
   --border-subtle: #111111;
@@ -159,6 +172,17 @@
   --badge-skew: -6deg;
   --badge-rotate: 0deg;
   --glass-blur: 0px;
+
+  /* Tutong & Shadow P4 Investigation Team Glasses Cameo Palette */
+  --cat-void: #111111;
+  --cat-eye: #f2ed96;
+  --cat-tail-hi: #e5e7eb;
+  --cat-pink: #f472b6;
+  --cat-gold: #f59e0b;
+  --cat-angry: #ef4444;
+  --cat-halo: rgba(17, 17, 17, 0.28);
+  --cat-accessory: #ff6b00;
+  --cat-accessory-2: #ffe600;
 }
 
 /* ─── P5: METAVERSE / ROYAL ─── */
@@ -171,23 +195,35 @@
   --text-muted: #b8b8b8;
   --border-sharp: #e60012;
 
-  --surface-panel: #1a1a1a;
-  --bg-elevated: #242424;
+  --surface-panel: #18181b;
+  --bg-elevated: #232327;
   --header-bg: rgba(13, 13, 13, 0.94);
+  --era-comfort-scrim: rgba(13, 13, 13, 0.44);
   --text-on-accent: #ffffff;
   --text-highlight: #ffffff;
-  --border-subtle: rgba(255, 255, 255, 0.28);
-  --radar-fill: rgba(230, 0, 18, 0.38);
+  --border-subtle: rgba(255, 255, 255, 0.26);
+  --radar-fill: rgba(230, 0, 18, 0.34);
   --radar-stroke: #e60012;
-  --radar-grid: rgba(255, 255, 255, 0.26);
+  --radar-grid: rgba(255, 255, 255, 0.24);
   --card-border-width: 2px;
-  --card-shadow: 6px 6px 0px #e60012;
-  --card-shadow-hover: 9px 9px 0px #ffffff;
+  --card-shadow: 5px 5px 0px rgba(230, 0, 18, 0.88);
+  --card-shadow-hover: 8px 8px 0px #ffffff;
   --card-clip: polygon(2% 0, 100% 4%, 98% 100%, 0 96%);
   --btn-clip: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   --badge-skew: -12deg;
   --badge-rotate: -2deg;
   --glass-blur: 0px;
+
+  /* Tutong & Shadow P5 Phantom Thief Mask & Scarf Cameo Palette */
+  --cat-void: #09090b;
+  --cat-eye: #f7f29c;
+  --cat-tail-hi: #52525b;
+  --cat-pink: #fb7185;
+  --cat-gold: #fbbf24;
+  --cat-angry: #ef4444;
+  --cat-halo: rgba(230, 0, 18, 0.36);
+  --cat-accessory: #ffffff;
+  --cat-accessory-2: #e60012;
 }
 
 /* ─── ERA-SPECIFIC SURFACE PRIMITIVES ─── */

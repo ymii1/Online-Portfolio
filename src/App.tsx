@@ -45,7 +45,7 @@ const KONAMI_SEQ = [
 const TOTAL_SECRETS = 5;
 
 const PortfolioShell: React.FC = () => {
-  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
+  const { isPersonaMode, togglePersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [activeSection, setActiveSection] = useState<NavItem['id']>('status');
 
   // Secret Easter Egg state
@@ -234,6 +234,35 @@ const PortfolioShell: React.FC = () => {
       {/* Navigation */}
       <CommandNav activeSection={activeSection} onNavigate={navigateTo} />
 
+      {/* UI Engineering Lab Context Banner (Persona Mode only) */}
+      {isPersonaMode && (
+        <div
+          className="relative z-40 border-b px-4 py-1.5 sm:px-6"
+          style={{
+            background: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+        >
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 font-mono-hud text-[11px]">
+            <span style={{ color: 'var(--text-muted)' }}>
+              <strong style={{ color: 'var(--text-primary)' }}>UI ENGINEERING LAB</strong> · Live
+              Persona 3 / 4 / 5 Design System Showcase (100% CSS Tokens &amp; Motion)
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                audio.playTick();
+                togglePersonaMode();
+              }}
+              className="font-bold underline-offset-4 hover:underline cursor-pointer"
+              style={{ color: 'var(--text-highlight)' }}
+            >
+              ← Return to Clean Portfolio
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Core Sections */}
       <main className="relative z-10">
         <StatusSection
@@ -279,24 +308,22 @@ const PortfolioShell: React.FC = () => {
         </div>
       </footer>
 
-      {/* Roaming Pixel-Art Cat Companions: Tutong & Shadow (Clean Mode only) */}
-      {!isPersonaMode && (
-        <StudioCat
-          crownUnlocked={crownUnlocked}
-          zoomiesSignal={zoomiesSignal}
-          tutongZoomiesSignal={tutongZoomiesSignal}
-          shadowZoomiesSignal={shadowZoomiesSignal}
-          morganaSignal={morganaSignal}
-          onSecretPetMilestone={() => {
-            setCrownUnlocked(true);
-            unlockSecret(
-              'cat-rank',
-              'TUTONG & SHADOW (MAX)',
-              'Golden crowns unlocked for both Tutong and Shadow!',
-            );
-          }}
-        />
-      )}
+      {/* Roaming Pixel-Art Cat Companions: Tutong & Shadow (Clean Mode + Persona Mode Cameos!) */}
+      <StudioCat
+        crownUnlocked={crownUnlocked}
+        zoomiesSignal={zoomiesSignal}
+        tutongZoomiesSignal={tutongZoomiesSignal}
+        shadowZoomiesSignal={shadowZoomiesSignal}
+        morganaSignal={morganaSignal}
+        onSecretPetMilestone={() => {
+          setCrownUnlocked(true);
+          unlockSecret(
+            'cat-rank',
+            'TUTONG & SHADOW (MAX)',
+            'Golden crowns unlocked for both Tutong and Shadow!',
+          );
+        }}
+      />
 
       {/* Secret Interactive Dev Terminal (lazy-loaded when opened) */}
       {terminalOpen && (

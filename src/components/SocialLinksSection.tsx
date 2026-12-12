@@ -4,6 +4,7 @@ import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE, SocialLinkItem } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
 import { DialogueContactBox } from './DialogueContactBox';
+import { ClientJourneyWidget } from './ClientJourneyWidget';
 
 const SOCIAL_ICON_MAP: Record<SocialLinkItem['icon'], React.FC<{ className?: string }>> = {
   github: Github,
@@ -30,6 +31,9 @@ export const SocialLinksSection: React.FC = () => {
             {isPersonaMode ? 'SOCIAL LINKS & CONTACT' : 'Contact & Links'}
           </h2>
         </div>
+
+        {/* 4-Stage Freelance Workflow / Confidant Rank Progression */}
+        <ClientJourneyWidget />
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Confidant / Social Link Rank Cards */}

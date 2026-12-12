@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Download, ExternalLink, FileText, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Download, ExternalLink, FileText, X } from 'lucide-react';
 import { PROFILE } from '../data/profile';
+import { PROJECTS } from '../data/projects';
 import { usePersonaTheme } from '../context/ThemeContext';
 
 interface CallingCardModalProps {
@@ -14,6 +15,21 @@ const RANSOM_TEXT = 'TAKE YOUR RESUME';
 
 export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClose }) => {
   const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
+  const [copiedPitch, setCopiedPitch] = useState(false);
+
+  const liveProjects = PROJECTS.filter((p) => Boolean(p.liveDemoUrl)).slice(0, 3);
+
+  const handleCopyPitch = async () => {
+    const pitchText = `${PROFILE.name} — ${PROFILE.title}\nPortfolio: https://ymii1.github.io/Online-Portfolio/\nLive Demos: PrintPro (http://printproshop.onlinewebshop.net) · QuickCart (https://quickcartapp.vercel.app/) · FitFuel (https://ymii1.github.io/FitFuel/)\nContact: ${PROFILE.email}`;
+    try {
+      await navigator.clipboard.writeText(pitchText);
+      audio.playConfirm();
+      setCopiedPitch(true);
+      window.setTimeout(() => setCopiedPitch(false), 2600);
+    } catch {
+      audio.playTick();
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -217,6 +233,37 @@ export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClos
                 ))}
               </ul>
 
+              {/* Live Deployed Demos */}
+              <div className="mt-4">
+                <span
+                  className="font-mono-hud block text-[10px] font-bold tracking-widest uppercase"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {isPersonaMode ? 'CLEARED LIVE TARGETS' : 'LIVE DEPLOYED BUILDS'}
+                </span>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {liveProjects.map((proj) => (
+                    <a
+                      key={proj.id}
+                      href={proj.liveDemoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseEnter={() => audio.playTick()}
+                      onClick={() => audio.playConfirm()}
+                      className="font-mono-hud inline-flex items-center gap-1 border px-2.5 py-1 text-[11px] font-bold transition-transform hover:-translate-y-0.5"
+                      style={{
+                        background: 'var(--bg-elevated)',
+                        color: 'var(--text-primary)',
+                        borderColor: 'var(--border-sharp)',
+                      }}
+                    >
+                      {proj.title.split(' — ')[0]}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+
               {/* Skill Stamps */}
               <div className="mt-4">
                 <span
@@ -271,6 +318,20 @@ export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClos
                 <ExternalLink className="h-4 w-4" />
                 Open Full Preview
               </a>
+              <button
+                type="button"
+                onMouseEnter={() => audio.playTick()}
+                onClick={handleCopyPitch}
+                className="persona-btn inline-flex items-center gap-2 px-4 py-2.5 font-display text-base tracking-wider uppercase cursor-pointer"
+                style={{
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  border: '2px solid var(--border-sharp)',
+                }}
+              >
+                {copiedPitch ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copiedPitch ? 'Pitch Copied!' : 'Copy Pitch & Link'}
+              </button>
             </div>
           </motion.div>
         </motion.div>
