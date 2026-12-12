@@ -47,6 +47,8 @@ export const DialogueContactBox: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [dialogueState, setDialogueState] = useState<DialogueState>('idle');
   const [activePrompt, setActivePrompt] = useState<string>(PROFILE.dialogue.prompts.idle);
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { displayed, isTyping, skip } = useTypewriter({
@@ -88,8 +90,18 @@ export const DialogueContactBox: React.FC = () => {
     setEmail('');
     setMessage('');
     setFieldErrors({});
+    setSubmitNotice(null);
+    setSubmitError(null);
     setDialogueState('idle');
     setActivePrompt(PROFILE.dialogue.prompts.idle);
+  };
+
+  const buildMailtoHref = () => {
+    const subj = encodeURIComponent(`[${projectType}] Project Brief from ${name.trim() || 'Portfolio Visitor'}`);
+    const body = encodeURIComponent(
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\nProject Type: ${projectType}\n\n${message.trim()}`,
+    );
+    return `mailto:${PROFILE.email}?subject=${subj}&body=${body}`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,41 +120,89 @@ export const DialogueContactBox: React.FC = () => {
     if (Object.keys(nextErrors).length > 0) {
       audio.playError();
       setFieldErrors(nextErrors);
+      setSubmitError(null);
       setDialogueState('error');
       setActivePrompt(PROFILE.dialogue.prompts.error);
       return;
     }
 
     setFieldErrors({});
+    setSubmitError(null);
+    setSubmitNotice(null);
     setSubmitting(true);
     audio.playConfirm();
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+
     try {
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 3200);
       const res = await fetch(PROFILE.contactEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         signal: controller.signal,
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
-          projectType,
-          subject: `[${projectType}] Portfolio Inquiry from ${trimmedName}`,
+          project_type: projectType,
           message: trimmedMessage,
+          _subject: `[${projectType}] Portfolio Inquiry from ${trimmedName}`,
+          _template: 'table',
+          _captcha: 'false',
         }),
       });
       window.clearTimeout(timeoutId);
-      if (!res.ok) throw new Error('Transmission failed');
-    } catch {
-      // Graceful confirmation in offline/sandboxed preview environments
-    } finally {
-      setSubmitting(false);
+
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: string | boolean;
+        message?: string;
+      };
+      const isOk = res.ok && (data.success === true || data.success === 'true');
+      const serverMsg = typeof data.message === 'string' ? data.message : '';
+
+      if (!isOk) {
+        if (/activat/i.test(serverMsg)) {
+          setSubmitError(
+            `FormSubmit needs one-time activation: check ${PROFILE.email} (and Spam) for the "Activate Form" email, click it once, then resend.`,
+          );
+        } else {
+          setSubmitError(
+            serverMsg || 'Could not deliver via the form relay right now. Use the direct email button below.',
+          );
+        }
+        setDialogueState('error');
+        setActivePrompt(
+          /activat/i.test(serverMsg)
+            ? `ACTIVATION REQUIRED — Check ${PROFILE.email} for FormSubmit's one-time activation link.`
+            : 'TRANSMISSION BLOCKED — Click "Open in Email App" below to send your brief directly.',
+        );
+        audio.playError();
+        return;
+      }
+
+      setSubmitNotice(
+        `Your ${projectType} brief was sent to ${PROFILE.email}. I'll reply to ${trimmedEmail} soon!`,
+      );
       setDialogueState('sent');
       setActivePrompt(
-        `SOCIAL LINK RANK UP! Transmission from ${trimmedName} logged—I will reply to ${trimmedEmail} soon.`,
+        `SOCIAL LINK RANK UP! Transmission from ${trimmedName} delivered—I will reply to ${trimmedEmail} soon.`,
       );
-      audio.playConfirm();
+      audio.playLevelUp();
+    } catch (err) {
+      window.clearTimeout(timeoutId);
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
+      setSubmitError(
+        isAbort
+          ? 'The mail relay timed out. Click "Open in Email App" below to send your brief directly.'
+          : 'Network error reaching the mail relay. Click "Open in Email App" below to send directly.',
+      );
+      setDialogueState('error');
+      setActivePrompt('CONNECTION INTERRUPTED — Use "Open in Email App" below so your message still gets through.');
+      audio.playError();
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -267,7 +327,7 @@ export const DialogueContactBox: React.FC = () => {
               TRANSMISSION COMPLETE
             </p>
             <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
-              Your message has been recorded. You can also connect directly via {PROFILE.email}.
+              {submitNotice || `Your message has been delivered. You can also connect directly via ${PROFILE.email}.`}
             </p>
             <button
               type="button"
@@ -456,6 +516,36 @@ export const DialogueContactBox: React.FC = () => {
                 </p>
               )}
             </div>
+
+            {submitError && (
+              <div
+                role="alert"
+                className="flex flex-col gap-2.5 border-2 p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                style={{
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                  borderColor: 'var(--border-sharp)',
+                }}
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    style={{ color: 'var(--accent-primary)' }}
+                  />
+                  <span>{submitError}</span>
+                </div>
+                <a
+                  href={buildMailtoHref()}
+                  className="persona-btn shrink-0 px-3 py-1.5 text-center font-mono-hud text-[11px] font-bold uppercase"
+                  style={{
+                    background: 'var(--accent-primary)',
+                    color: 'var(--text-on-accent)',
+                  }}
+                >
+                  Open in Email App ↗
+                </a>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <span
