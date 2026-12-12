@@ -1,18 +1,116 @@
 import React, { useEffect, useRef } from 'react';
 import { usePersonaTheme } from '../context/ThemeContext';
 
+interface DotSeed {
+  u: number;
+  v: number;
+  jitterX: number;
+  jitterY: number;
+  sizeBias: number;
+  phaseJitter: number;
+  ribbon: 0 | 1;
+}
+
+interface WavePreset {
+  slopeDir: 1 | -1;
+  slopeStrength: number;
+  freq1: number;
+  freq2: number;
+  freq3: number;
+  vFreq1: number;
+  vFreq2: number;
+  speed1: number;
+  speed2: number;
+  phase1: number;
+  phase2: number;
+  phase3: number;
+  amp1: number;
+  amp2: number;
+  amp3: number;
+  ribbonCenterY: number;
+  dualRibbon: boolean;
+}
+
+function createRandomWavePreset(): WavePreset {
+  const rand = (min: number, max: number) => min + Math.random() * (max - min);
+  const slopeDir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
+  return {
+    slopeDir,
+    slopeStrength: rand(0.22, 0.44),
+    freq1: rand(4.4, 6.8),
+    freq2: rand(2.3, 4.2),
+    freq3: rand(7.2, 9.8),
+    vFreq1: rand(2.2, 3.8),
+    vFreq2: rand(3.4, 5.4),
+    speed1: rand(0.45, 0.78) * (Math.random() < 0.5 ? 1 : -1),
+    speed2: rand(0.32, 0.58) * (Math.random() < 0.5 ? 1 : -1),
+    phase1: rand(0, Math.PI * 2),
+    phase2: rand(0, Math.PI * 2),
+    phase3: rand(0, Math.PI * 2),
+    amp1: rand(34, 52),
+    amp2: rand(22, 38),
+    amp3: rand(8, 16),
+    ribbonCenterY: rand(0.42, 0.58),
+    dualRibbon: Math.random() < 0.55,
+  };
+}
+
+function buildDotSeeds(cols: number, rows: number, dualRibbon: boolean): DotSeed[] {
+  const seeds: DotSeed[] = [];
+  const mainRows = dualRibbon ? Math.max(10, Math.round(rows * 0.72)) : rows;
+  const accentRows = dualRibbon ? Math.max(5, rows - mainRows) : 0;
+
+  for (let r = mainRows - 1; r >= 0; r--) {
+    const v = r / Math.max(1, mainRows - 1);
+    for (let c = 0; c < cols; c++) {
+      const u = c / Math.max(1, cols - 1);
+      seeds.push({
+        u,
+        v,
+        jitterX: (Math.random() - 0.5) * 0.012,
+        jitterY: (Math.random() - 0.5) * 10,
+        sizeBias: 0.85 + Math.random() * 0.35,
+        phaseJitter: (Math.random() - 0.5) * 0.16,
+        ribbon: 0,
+      });
+    }
+  }
+
+  if (accentRows > 0) {
+    const accentCols = Math.max(20, Math.round(cols * 0.72));
+    for (let r = accentRows - 1; r >= 0; r--) {
+      const v = r / Math.max(1, accentRows - 1);
+      for (let c = 0; c < accentCols; c++) {
+        const u = c / Math.max(1, accentCols - 1);
+        seeds.push({
+          u,
+          v,
+          jitterX: (Math.random() - 0.5) * 0.015,
+          jitterY: (Math.random() - 0.5) * 12,
+          sizeBias: 0.75 + Math.random() * 0.3,
+          phaseJitter: (Math.random() - 0.5) * 0.22,
+          ribbon: 1,
+        });
+      }
+    }
+  }
+
+  return seeds;
+}
+
 /**
- * Minimalist 3D undulating dot-wave ribbon backdrop for Clean Studio Mode (Light & Dark).
- * Performance guardrails:
- *  - Single <canvas>, zero React re-renders during animation
- *  - Capped at ~30fps and max 1.5 DPR for virtually zero CPU/GPU overhead
- *  - Automatically pauses when tab is hidden (`document.hidden`)
- *  - Renders a single calm static wave frame when `prefers-reduced-motion` is active
- *  - Strictly theme-token driven via `--wave-dot-rgb` and `--wave-dot-muted-rgb`
+ * Generative 3D undulating dot-wave backdrop for Clean Studio Mode (Light & Dark).
+ * Rolls a fresh organic wave topography on every visit, reacts softly to cursor ripples
+ * and scroll depth, and stays lag-free via pre-allocated seeds, ~30fps cap, and DPR <= 1.5.
  */
 export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
   const { theme, isPersonaMode, reducedMotion } = usePersonaTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const presetRef = useRef<WavePreset | null>(null);
+
+  if (!presetRef.current) {
+    presetRef.current = createRandomWavePreset();
+  }
 
   useEffect(() => {
     if (isPersonaMode) return;
@@ -20,6 +118,8 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const preset = presetRef.current!;
 
     const readTokens = () => {
       const styles = getComputedStyle(document.documentElement);
@@ -32,8 +132,7 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let cols = 48;
-    let rows = 18;
+    let seeds: DotSeed[] = [];
 
     const resize = () => {
       width = window.innerWidth;
@@ -45,100 +144,158 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (width < 640) {
-        cols = 28;
-        rows = 14;
-      } else if (width < 1024) {
-        cols = 38;
-        rows = 16;
-      } else {
-        cols = 48;
-        rows = 18;
-      }
+      const cols = width < 640 ? 28 : width < 1024 ? 38 : 48;
+      const rows = width < 640 ? 14 : width < 1024 ? 17 : 20;
+      seeds = buildDotSeeds(cols, rows, preset.dualRibbon);
       colors = readTokens();
     };
 
     resize();
 
-    // Subtle smoothed pointer drift
+    // Pointer state for gentle magnetic water-ripple + ambient parallax
+    let rawMouseX = -9999;
+    let rawMouseY = -9999;
+    let pointerActive = false;
     let targetMx = 0;
     let targetMy = 0;
     let smoothMx = 0;
     let smoothMy = 0;
+    let scrollPhase = (window.scrollY || 0) * 0.0016;
+    let smoothScroll = scrollPhase;
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || reducedMotion) return;
+      rawMouseX = e.clientX;
+      rawMouseY = e.clientY;
+      pointerActive = true;
       targetMx = (e.clientX / Math.max(1, width) - 0.5) * 2;
       targetMy = (e.clientY / Math.max(1, height) - 0.5) * 2;
+    };
+
+    const onPointerLeave = () => {
+      pointerActive = false;
+      targetMx = 0;
+      targetMy = 0;
+    };
+
+    const onScroll = () => {
+      scrollPhase = (window.scrollY || 0) * 0.0016;
     };
 
     const drawFrame = (timeSec: number) => {
       ctx.clearRect(0, 0, width, height);
 
-      smoothMx += (targetMx - smoothMx) * 0.04;
-      smoothMy += (targetMy - smoothMy) * 0.04;
+      smoothMx += (targetMx - smoothMx) * 0.045;
+      smoothMy += (targetMy - smoothMy) * 0.045;
+      smoothScroll += (scrollPhase - smoothScroll) * 0.08;
 
       const isDark = theme === 'clean-dark';
-      const baseAlphaMax = isDark ? 0.58 : 0.52;
+      const baseAlphaMax = isDark ? 0.56 : 0.5;
       const fov = Math.min(width, 1280) * 0.55 + 260;
       const spanX = width * 1.48;
       const spanZ = 560;
       const centerX = width * 0.5;
-      const ribbonBaseY = height * 0.48 + smoothMy * 20;
+      const ribbonBaseY = height * preset.ribbonCenterY + smoothMy * 18;
+      const rippleRadius = 155;
+      const rippleRadiusSq = rippleRadius * rippleRadius;
 
-      // Render back-to-front for natural depth layering
-      for (let r = rows - 1; r >= 0; r--) {
-        const v = r / (rows - 1); // 0 = near, 1 = far
-        const z = 110 + v * spanZ;
+      for (let i = 0; i < seeds.length; i++) {
+        const dot = seeds[i];
+        const isSecondary = dot.ribbon === 1;
+        const u = dot.u + dot.jitterX;
+        const v = dot.v;
+        const xNorm = u - 0.5;
+
+        const z = (isSecondary ? 190 : 105) + v * spanZ;
         const perspective = fov / (fov + z);
-
-        // Smooth depth taper at near & far ribbon edges
         const depthEdgeFade = Math.sin(v * Math.PI);
 
-        for (let c = 0; c < cols; c++) {
-          const u = c / (cols - 1); // 0 = left, 1 = right
-          const xNorm = u - 0.5;
+        // Multi-octave randomized wave harmonics + gentle scroll drift
+        const t1 = timeSec * preset.speed1 + smoothScroll * (isSecondary ? -0.9 : 1.15);
+        const t2 = timeSec * preset.speed2 - smoothScroll * 0.7;
 
-          // Two intersecting silk harmonics + graceful diagonal sweep across the viewport
-          const wave1 = Math.sin(u * 5.8 + timeSec * 0.72 + v * 3.1) * 44;
-          const wave2 = Math.cos(u * 3.4 - timeSec * 0.46 + v * 4.6) * 32;
-          const diagonalSweep = (0.5 - u) * height * 0.42 + Math.sin(u * Math.PI * 1.35) * 64;
-          const crest = (wave1 + wave2) / 76; // ~ -1..1
+        const wave1 =
+          Math.sin(u * preset.freq1 + t1 + v * preset.vFreq1 + preset.phase1 + dot.phaseJitter) *
+          (isSecondary ? preset.amp1 * 0.85 : preset.amp1);
+        const wave2 =
+          Math.cos(u * preset.freq2 + t2 + v * preset.vFreq2 + preset.phase2) *
+          (isSecondary ? preset.amp2 * 0.9 : preset.amp2);
+        const wave3 =
+          Math.sin(u * preset.freq3 - t1 * 0.65 + v * 1.9 + preset.phase3) * preset.amp3;
 
-          const worldX = xNorm * spanX + smoothMx * 36 * (1 - v);
-          const worldY = wave1 + wave2 + diagonalSweep + (v - 0.48) * 310;
+        // Secondary ribbon sweeps gently counter-angled to create silk-like intersections
+        const slopeSign = isSecondary ? -preset.slopeDir : preset.slopeDir;
+        const diagonalSweep =
+          slopeSign * (0.5 - u) * height * (isSecondary ? preset.slopeStrength * 0.85 : preset.slopeStrength) +
+          Math.sin(u * Math.PI * 1.3 + preset.phase2 * 0.25) * (isSecondary ? -42 : 54);
 
-          const screenX = centerX + worldX * perspective;
-          const screenY = ribbonBaseY + worldY * perspective;
+        const crest = (wave1 + wave2 + wave3) / (preset.amp1 + preset.amp2 + preset.amp3);
 
-          if (screenX < -12 || screenX > width + 12 || screenY < -12 || screenY > height + 12) {
-            continue;
-          }
+        const worldX = xNorm * spanX + smoothMx * (isSecondary ? -26 : 34) * (1 - v);
+        const worldY =
+          wave1 +
+          wave2 +
+          wave3 +
+          diagonalSweep +
+          dot.jitterY +
+          (v - 0.48) * (isSecondary ? 220 : 300) +
+          (isSecondary ? -height * 0.08 : 0);
 
-          // Gentle horizontal taper at screen edges
-          const horizFade = Math.min(1, u * 7, (1 - u) * 7);
-          const crestBoost = 0.62 + Math.max(0, crest) * 0.38;
-          const alpha = Math.max(
-            0.05,
-            baseAlphaMax * (0.34 + 0.66 * depthEdgeFade) * horizFade * crestBoost,
-          );
+        let screenX = centerX + worldX * perspective;
+        let screenY = ribbonBaseY + worldY * perspective;
 
-          const radius = Math.max(
-            1.0,
-            (1.35 + (1 - v) * 1.65 + Math.max(0, crest) * 0.55) * perspective,
-          );
-          const rgb = crest > 0.1 ? colors.accent : colors.muted;
-
-          ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(screenX, screenY, radius, 0, Math.PI * 2);
-          ctx.fill();
+        if (screenX < -16 || screenX > width + 16 || screenY < -16 || screenY > height + 16) {
+          continue;
         }
+
+        // Subtle cursor water-ripple swell when moving over open space
+        let rippleBoost = 0;
+        if (pointerActive && !reducedMotion) {
+          const dx = screenX - rawMouseX;
+          const dy = screenY - rawMouseY;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < rippleRadiusSq && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / rippleRadius;
+            const swell = falloff * falloff;
+            rippleBoost = swell;
+            screenY -= swell * 16;
+            screenX += (dx / dist) * swell * 7;
+          }
+        }
+
+        const horizFade = Math.min(1, dot.u * 7, (1 - dot.u) * 7);
+        const crestBoost = 0.58 + Math.max(0, crest) * 0.42;
+        const ribbonScale = isSecondary ? 0.72 : 1;
+        const alpha = Math.min(
+          0.72,
+          Math.max(
+            0.04,
+            baseAlphaMax *
+              ribbonScale *
+              (0.32 + 0.68 * depthEdgeFade) *
+              horizFade *
+              crestBoost +
+              rippleBoost * 0.28,
+          ),
+        );
+
+        const radius = Math.max(
+          0.95,
+          ((1.25 + (1 - v) * 1.55 + Math.max(0, crest) * 0.55) * dot.sizeBias + rippleBoost * 1.1) *
+            perspective,
+        );
+
+        const useAccent = rippleBoost > 0.14 || crest > (isSecondary ? -0.05 : 0.12);
+        ctx.fillStyle = `rgba(${useAccent ? colors.accent : colors.muted}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(screenX, screenY, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
     };
 
     if (reducedMotion) {
-      drawFrame(1.4);
+      drawFrame(1.8);
       window.addEventListener('resize', resize, { passive: true });
       return () => {
         window.removeEventListener('resize', resize);
@@ -161,11 +318,15 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
     rafId = window.requestAnimationFrame(loop);
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('scroll', onScroll);
     };
   }, [isPersonaMode, reducedMotion, theme]);
 
