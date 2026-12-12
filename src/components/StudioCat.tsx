@@ -1131,7 +1131,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     stateUntilRef.current = lastTime + config.initialHoldMs;
 
     const pickNextAction = (now: number) => {
-      const rightReserve = personaEra ? 310 : 20;
+      const rightReserve = personaEra && window.innerWidth >= 768 ? 310 : 16;
       const maxX = Math.max(40, window.innerWidth - config.width - rightReserve);
       const roll = Math.random();
 
@@ -1150,11 +1150,12 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           ) {
             nextTarget = Math.max(20, Math.min(maxX, mouseRef.current.x - config.width / 2));
           }
-          if (Math.abs(nextTarget - posRef.current.x) < 70) {
+          if (Math.abs(nextTarget - posRef.current.x) < Math.min(70, maxX * 0.25)) {
+            const span = Math.max(30, maxX * 0.42);
             nextTarget =
-              posRef.current.x > maxX / 2 ? 36 + Math.random() * 190 : maxX - 36 - Math.random() * 190;
+              posRef.current.x > maxX / 2 ? 16 + Math.random() * span : maxX - 16 - Math.random() * span;
           }
-          targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
+          targetXRef.current = Math.max(16, Math.min(maxX, nextTarget));
           stateRef.current = 'walk';
           stateUntilRef.current = now + 6000;
         } else if (roll < 0.63) {
@@ -1238,7 +1239,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         annoyanceRef.current = Math.max(0, annoyanceRef.current - dt * config.chillDecay);
       }
 
-      const rightReserve = personaEra ? 310 : 20;
+      const rightReserve = personaEra && window.innerWidth >= 768 ? 310 : 16;
       const maxX = Math.max(40, window.innerWidth - config.width - rightReserve);
       if (posRef.current.x > maxX && stateRef.current !== 'carried') {
         posRef.current.x = maxX;
@@ -1608,7 +1609,9 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         data-cat-name={config.name}
         data-cat-pose={pose}
         data-cat-crown={crownUnlocked || petCount >= 7 ? 'true' : 'false'}
-        className={`pointer-events-none fixed bottom-2 left-0 ${zIndexClass}`}
+        className={`pointer-events-none fixed left-0 ${
+          personaEra ? 'bottom-16 md:bottom-2' : 'bottom-2'
+        } ${zIndexClass}`}
         style={{
           transform: `translate3d(${Math.round(posRef.current.x)}px, ${Math.round(-posRef.current.y)}px, 0)`,
           willChange: 'transform',
