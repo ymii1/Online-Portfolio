@@ -665,17 +665,37 @@ const PERSONA_CAMEO_LINES: Record<CatId, Record<PersonaEra, string>> = {
   },
 };
 
-const UPRIGHT_ACCESSORY_POSES = new Set<CatPose>([
-  'sit',
-  'sit2',
-  'blink',
-  'blep',
-  'happy',
-  'walk1',
-  'walk2',
-  'groom',
-  'groom2',
-]);
+interface GearAnchor {
+  maskX: number; // left edge of the 10px eye/mask span (bridge sits at maskX + 4)
+  maskY: number; // brow row directly above the eyes
+  collarX: number;
+  collarY: number;
+  collarW: number;
+}
+
+// Exact per-pose anchors so P3 SEES collars, P4 glasses, and P5 Phantom Thief masks/scarves
+// stay cleanly aligned across ALL 19 animation frames without ever disappearing!
+const POSE_GEAR_ANCHORS: Record<CatPose, GearAnchor> = {
+  sit: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  sit2: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  blink: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  blep: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  happy: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  groom: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  groom2: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  walk1: { maskX: 10, maskY: 5, collarX: 10, collarY: 11, collarW: 8 },
+  walk2: { maskX: 10, maskY: 6, collarX: 10, collarY: 12, collarW: 8 },
+  jump: { maskX: 10, maskY: 4, collarX: 10, collarY: 10, collarW: 8 },
+  sniff: { maskX: 11, maskY: 12, collarX: 11, collarY: 16, collarW: 7 },
+  wiggle: { maskX: 11, maskY: 11, collarX: 10, collarY: 16, collarW: 8 },
+  flop: { maskX: 12, maskY: 11, collarX: 9, collarY: 16, collarW: 7 },
+  flop2: { maskX: 12, maskY: 11, collarX: 9, collarY: 16, collarW: 7 },
+  stretch: { maskX: 11, maskY: 13, collarX: 11, collarY: 15, collarW: 7 },
+  sleep: { maskX: 10, maskY: 10, collarX: 10, collarY: 14, collarW: 8 },
+  sleep2: { maskX: 10, maskY: 9, collarX: 10, collarY: 13, collarW: 8 },
+  carried: { maskX: 6, maskY: 3, collarX: 6, collarY: 9, collarW: 9 },
+  attack: { maskX: 5, maskY: 6, collarX: 5, collarY: 11, collarW: 9 },
+};
 
 const PixelCatSprite: React.FC<{
   pose: CatPose;
@@ -712,8 +732,7 @@ const PixelCatSprite: React.FC<{
                   ? 7
                   : 0;
 
-  const showUprightGear = personaEra !== null && UPRIGHT_ACCESSORY_POSES.has(pose);
-  const gearY = pose === 'walk2' ? 1 : 0;
+  const gear = POSE_GEAR_ANCHORS[pose];
 
   return (
     <svg
@@ -731,36 +750,114 @@ const PixelCatSprite: React.FC<{
         <rect key={idx} x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />
       ))}
 
-      {/* Persona Era Pixel Accessories (P3 SEES collar, P4 glasses, P5 Phantom Thief mask & scarf) */}
-      {showUprightGear && personaEra === 'p3' && (
+      {/* Persona Era Pixel Accessories (always visible across all 19 poses!) */}
+      {personaEra === 'p3' && (
         <>
-          <rect x="10" y={11 + gearY} width="8" height="1" fill="var(--cat-accessory)" />
-          <rect x="14" y={12 + gearY} width="2" height="1" fill="var(--cat-accessory-2)" />
+          <rect
+            x={gear.collarX}
+            y={gear.collarY}
+            width={gear.collarW}
+            height="1"
+            fill="var(--cat-accessory)"
+          />
+          <rect
+            x={gear.collarX + Math.floor(gear.collarW / 2)}
+            y={Math.min(18, gear.collarY + 1)}
+            width="2"
+            height="1"
+            fill="var(--cat-accessory-2)"
+          />
         </>
       )}
 
-      {showUprightGear && personaEra === 'p4' && (
+      {personaEra === 'p4' && (
         <>
-          {/* Bold P4 Investigation Team glasses rim & bridge */}
-          <rect x="10" y={5 + gearY} width="4" height="1" fill="var(--cat-accessory)" />
-          <rect x="15" y={5 + gearY} width="4" height="1" fill="var(--cat-accessory)" />
-          <rect x="14" y={6 + gearY} width="1" height="1" fill="var(--cat-accessory-2)" />
-          <rect x="9" y={6 + gearY} width="1" height="2" fill="var(--cat-accessory)" />
-          <rect x="19" y={6 + gearY} width="1" height="2" fill="var(--cat-accessory)" />
+          {/* Bold P4 Investigation Team glasses rim, nose bridge & side arms */}
+          <rect x={gear.maskX} y={gear.maskY} width="4" height="1" fill="var(--cat-accessory)" />
+          <rect
+            x={gear.maskX + 5}
+            y={gear.maskY}
+            width="4"
+            height="1"
+            fill="var(--cat-accessory)"
+          />
+          <rect
+            x={gear.maskX + 4}
+            y={gear.maskY + 1}
+            width="1"
+            height="1"
+            fill="var(--cat-accessory-2)"
+          />
+          <rect
+            x={Math.max(0, gear.maskX - 1)}
+            y={gear.maskY + 1}
+            width="1"
+            height="2"
+            fill="var(--cat-accessory)"
+          />
+          <rect
+            x={Math.min(21, gear.maskX + 9)}
+            y={gear.maskY + 1}
+            width="1"
+            height="2"
+            fill="var(--cat-accessory)"
+          />
         </>
       )}
 
-      {showUprightGear && personaEra === 'p5' && (
+      {personaEra === 'p5' && (
         <>
           {/* Crisp white Phantom Thief domino mask wings + crimson Morgana/Joker scarf */}
-          <rect x="9" y={5 + gearY} width="2" height="1" fill="var(--cat-accessory)" />
-          <rect x="18" y={5 + gearY} width="2" height="1" fill="var(--cat-accessory)" />
-          <rect x="10" y={6 + gearY} width="10" height="1" fill="var(--cat-accessory)" />
-          <rect x="14" y={7 + gearY} width="1" height="2" fill="var(--cat-accessory)" />
+          <rect
+            x={Math.max(0, gear.maskX - 1)}
+            y={gear.maskY}
+            width="2"
+            height="1"
+            fill="var(--cat-accessory)"
+          />
+          <rect
+            x={Math.min(20, gear.maskX + 8)}
+            y={gear.maskY}
+            width="2"
+            height="1"
+            fill="var(--cat-accessory)"
+          />
+          <rect
+            x={gear.maskX}
+            y={gear.maskY + 1}
+            width={Math.min(10, 22 - gear.maskX)}
+            height="1"
+            fill="var(--cat-accessory)"
+          />
+          <rect
+            x={gear.maskX + 4}
+            y={gear.maskY + 2}
+            width="1"
+            height="2"
+            fill="var(--cat-accessory)"
+          />
           {/* Crimson scarf & fluttering tail */}
-          <rect x="10" y={11 + gearY} width="8" height="1" fill="var(--cat-accessory-2)" />
-          <rect x="8" y={12 + gearY} width="3" height="1" fill="var(--cat-accessory-2)" />
-          <rect x="7" y={13 + gearY} width="2" height="1" fill="var(--cat-accessory-2)" />
+          <rect
+            x={gear.collarX}
+            y={gear.collarY}
+            width={gear.collarW}
+            height="1"
+            fill="var(--cat-accessory-2)"
+          />
+          <rect
+            x={Math.max(0, gear.collarX - 2)}
+            y={Math.min(18, gear.collarY + 1)}
+            width="3"
+            height="1"
+            fill="var(--cat-accessory-2)"
+          />
+          <rect
+            x={Math.max(0, gear.collarX - 3)}
+            y={Math.min(19, gear.collarY + 2)}
+            width="2"
+            height="1"
+            fill="var(--cat-accessory-2)"
+          />
         </>
       )}
 
