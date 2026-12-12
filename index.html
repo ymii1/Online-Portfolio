@@ -27,7 +27,7 @@
     (function () {
       try {
         var saved = localStorage.getItem('persona-theme');
-        if (saved === 'clean' || saved === 'p3' || saved === 'p4' || saved === 'p5') {
+        if (saved === 'clean' || saved === 'clean-dark' || saved === 'p3' || saved === 'p4' || saved === 'p5') {
           document.documentElement.setAttribute('data-theme', saved);
         } else {
           document.documentElement.setAttribute('data-theme', 'clean');

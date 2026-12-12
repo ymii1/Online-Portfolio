@@ -2,8 +2,9 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { PersonaAudioApi, usePersonaAudio } from '../hooks/usePersonaAudio';
 
 export type PersonaEra = 'p3' | 'p4' | 'p5';
-export type PortfolioTheme = 'clean' | PersonaEra;
-export type PersonaTheme = PersonaEra; // backward-compatible alias for tracks/era maps
+export type CleanVariant = 'clean' | 'clean-dark';
+export type PortfolioTheme = CleanVariant | PersonaEra;
+export type PersonaTheme = PersonaEra;
 
 export interface EraMeta {
   id: PortfolioTheme;
@@ -41,20 +42,32 @@ export const PERSONA_ERAS: Record<PersonaEra, EraMeta> = {
   },
 };
 
-const CLEAN_META: EraMeta = {
-  id: 'clean',
-  shortLabel: 'CLEAN',
-  eraName: 'STUDIO',
-  subtitle: 'Calm Editorial',
-  splashText: 'STUDIO MODE',
-  trackTitle: '',
+const CLEAN_META: Record<CleanVariant, EraMeta> = {
+  clean: {
+    id: 'clean',
+    shortLabel: 'CLEAN',
+    eraName: 'STUDIO LIGHT',
+    subtitle: 'Calm Editorial',
+    splashText: 'STUDIO MODE',
+    trackTitle: '',
+  },
+  'clean-dark': {
+    id: 'clean-dark',
+    shortLabel: 'DARK',
+    eraName: 'STUDIO DARK',
+    subtitle: 'Calm Dark',
+    splashText: 'STUDIO DARK',
+    trackTitle: '',
+  },
 };
 
 interface ThemeContextValue {
   theme: PortfolioTheme;
   isPersonaMode: boolean;
+  isCleanDark: boolean;
   eraMeta: EraMeta;
   setTheme: (next: PortfolioTheme) => void;
+  toggleCleanDark: () => void;
   togglePersonaMode: () => void;
   transitionTarget: PersonaEra | null;
   crtEnabled: boolean;
@@ -65,11 +78,21 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function isPersonaTheme(t: PortfolioTheme): t is PersonaEra {
+  return t === 'p3' || t === 'p4' || t === 'p5';
+}
+
 function getInitialTheme(): PortfolioTheme {
   if (typeof window === 'undefined') return 'clean';
   try {
     const saved = localStorage.getItem('persona-theme');
-    if (saved === 'clean' || saved === 'p3' || saved === 'p4' || saved === 'p5') {
+    if (
+      saved === 'clean' ||
+      saved === 'clean-dark' ||
+      saved === 'p3' ||
+      saved === 'p4' ||
+      saved === 'p5'
+    ) {
       return saved;
     }
   } catch {
@@ -80,6 +103,9 @@ function getInitialTheme(): PortfolioTheme {
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<PortfolioTheme>(getInitialTheme);
+  const [lastCleanVariant, setLastCleanVariant] = useState<CleanVariant>(() =>
+    getInitialTheme() === 'clean-dark' ? 'clean-dark' : 'clean',
+  );
   const [lastPersonaEra, setLastPersonaEra] = useState<PersonaEra>('p5');
   const [transitionTarget, setTransitionTarget] = useState<PersonaEra | null>(null);
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
@@ -87,7 +113,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const audio = usePersonaAudio();
   const timersRef = useRef<number[]>([]);
 
-  const isPersonaMode = theme !== 'clean';
+  const isPersonaMode = isPersonaTheme(theme);
+  const isCleanDark = theme === 'clean-dark';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -96,8 +123,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // ignore storage errors
     }
-    if (theme !== 'clean') {
+    if (isPersonaTheme(theme)) {
       setLastPersonaEra(theme);
+    } else {
+      setLastCleanVariant(theme);
     }
   }, [theme]);
 
@@ -122,10 +151,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
 
-      // Switching back to Clean Mode is instant and calm (no loud splash)
-      if (next === 'clean') {
+      // Switching to Clean Light or Clean Dark is instant & calm (zero flashing splash)
+      if (!isPersonaTheme(next)) {
         setTransitionTarget(null);
-        setThemeState('clean');
+        setThemeState(next);
         return;
       }
 
@@ -151,13 +180,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [theme, reducedMotion, audio],
   );
 
+  const toggleCleanDark = useCallback(() => {
+    setTheme(theme === 'clean-dark' ? 'clean' : 'clean-dark');
+  }, [theme, setTheme]);
+
   const togglePersonaMode = useCallback(() => {
-    if (theme === 'clean') {
+    if (!isPersonaTheme(theme)) {
       setTheme(lastPersonaEra);
     } else {
-      setTheme('clean');
+      setTheme(lastCleanVariant);
     }
-  }, [theme, lastPersonaEra, setTheme]);
+  }, [theme, lastPersonaEra, lastCleanVariant, setTheme]);
 
   const toggleCrt = useCallback(() => {
     audio.playTick();
@@ -169,8 +202,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         theme,
         isPersonaMode,
-        eraMeta: theme === 'clean' ? CLEAN_META : PERSONA_ERAS[theme],
+        isCleanDark,
+        eraMeta: isPersonaTheme(theme) ? PERSONA_ERAS[theme] : CLEAN_META[theme],
         setTheme,
+        toggleCleanDark,
         togglePersonaMode,
         transitionTarget,
         crtEnabled,

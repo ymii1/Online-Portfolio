@@ -38,10 +38,10 @@ export const VelvetSwitcher: React.FC = () => {
       aria-label="Velvet Era Theme Switcher"
       className="persona-panel fixed bottom-4 right-4 z-[70] flex items-center gap-1.5 p-1.5 sm:bottom-6 sm:right-6"
     >
-      {/* Quick exit back to Clean Mode */}
+      {/* Quick exit back to Clean Mode (preserves Light/Dark preference) */}
       <button
         type="button"
-        onClick={() => setTheme('clean')}
+        onClick={togglePersonaMode}
         title="Return to calm Clean Mode"
         aria-label="Exit Persona Mode to Clean Mode"
         className="persona-btn flex min-h-[38px] items-center gap-1 px-2.5 py-1 font-mono-hud text-[10px] font-bold uppercase cursor-pointer"

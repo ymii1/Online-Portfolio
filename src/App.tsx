@@ -8,6 +8,7 @@ import { SkillsSection } from './components/SkillsSection';
 import { MissionsSection } from './components/MissionsSection';
 import { SocialLinksSection } from './components/SocialLinksSection';
 import { Mp3PlayerHUD } from './components/Mp3PlayerHUD';
+import { StudioCat } from './components/StudioCat';
 import { VelvetSwitcher } from './components/VelvetSwitcher';
 import { PersonaCursor } from './components/PersonaCursor';
 import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
@@ -107,6 +108,9 @@ const PortfolioShell: React.FC = () => {
           </a>
         </div>
       </footer>
+
+      {/* Interactive Studio Cat Companion (Clean Mode only) */}
+      {!isPersonaMode && <StudioCat />}
 
       {/* Protagonist Vintage MP3 Player Mini-HUD (Persona Mode only) */}
       {isPersonaMode && <Mp3PlayerHUD />}

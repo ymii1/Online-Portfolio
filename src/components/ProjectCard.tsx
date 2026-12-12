@@ -86,6 +86,13 @@ const MissionFallbackVisual: React.FC<{ mission: ProjectMission }> = ({ mission 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSelect }) => {
   const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [flipped, setFlipped] = useState(false);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number; gx: number; gy: number; active: boolean }>({
+    rx: 0,
+    ry: 0,
+    gx: 50,
+    gy: 50,
+    active: false,
+  });
 
   const canFlip = isPersonaMode && !reducedMotion;
 
@@ -110,69 +117,111 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
     onSelect(mission);
   };
 
+  const handleCleanTiltMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (reducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 9,
+      ry: (px - 0.5) * 9,
+      gx: px * 100,
+      gy: py * 100,
+      active: true,
+    });
+  };
+
+  const handleCleanTiltLeave = () => {
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+  };
+
   if (!isPersonaMode) {
     return (
-      <button
-        type="button"
-        data-mission-id={mission.id}
-        onClick={handleClick}
-        aria-label={`${mission.title} — ${mission.role}. View project details.`}
-        className="persona-card persona-panel persona-panel-interactive group flex h-full flex-col overflow-hidden text-left cursor-pointer"
-      >
-        <div
-          className="relative aspect-[16/10] w-full overflow-hidden border-b"
-          style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-elevated)' }}
+      <div style={{ perspective: '900px' }} className="h-full">
+        <button
+          type="button"
+          data-mission-id={mission.id}
+          onClick={handleClick}
+          onMouseMove={handleCleanTiltMove}
+          onMouseLeave={handleCleanTiltLeave}
+          aria-label={`${mission.title} — ${mission.role}. View project details.`}
+          className="persona-card persona-panel persona-panel-interactive group relative flex h-full w-full flex-col overflow-hidden text-left cursor-pointer"
+          style={{
+            transform:
+              !reducedMotion && tilt.active
+                ? `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) translateY(-3px)`
+                : 'rotateX(0deg) rotateY(0deg)',
+            transition: tilt.active ? 'transform 90ms ease-out' : 'transform 260ms ease-out',
+            transformStyle: 'preserve-3d',
+          }}
         >
-          {mission.image ? (
-            <img
-              src={mission.image}
-              alt={`${mission.title} screenshot`}
-              loading="lazy"
-              className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+          {/* Soft interactive 3D specular glare sheen */}
+          {!reducedMotion && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
+              style={{
+                opacity: tilt.active ? 1 : 0,
+                background: `radial-gradient(circle at ${tilt.gx.toFixed(0)}% ${tilt.gy.toFixed(0)}%, color-mix(in srgb, var(--accent-primary) 13%, transparent) 0%, transparent 62%)`,
+              }}
             />
-          ) : (
-            <MissionFallbackVisual mission={mission} />
           )}
-        </div>
-
-        <div className="flex flex-1 flex-col justify-between p-5">
-          <div>
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                {mission.title}
-              </h3>
-              <ArrowUpRight
-                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                style={{ color: 'var(--accent-primary)' }}
-              />
-            </div>
-            <p className="mt-0.5 text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>
-              {mission.role}
-            </p>
-            <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              {mission.briefing}
-            </p>
-          </div>
 
           <div
-            className="mt-4 flex flex-wrap gap-1.5 pt-3"
-            style={{ borderTop: '1px solid var(--border-subtle)' }}
+            className="relative aspect-[16/10] w-full overflow-hidden border-b"
+            style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-elevated)' }}
           >
-            {mission.techStack.map((tech) => (
-              <span
-                key={tech}
-                className="font-mono-hud rounded px-2 py-0.5 text-[11px] font-medium"
-                style={{
-                  background: 'var(--bg-elevated)',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                {tech}
-              </span>
-            ))}
+            {mission.image ? (
+              <img
+                src={mission.image}
+                alt={`${mission.title} screenshot`}
+                loading="lazy"
+                className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <MissionFallbackVisual mission={mission} />
+            )}
           </div>
-        </div>
-      </button>
+
+          <div className="flex flex-1 flex-col justify-between p-5">
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                  {mission.title}
+                </h3>
+                <ArrowUpRight
+                  className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  style={{ color: 'var(--accent-primary)' }}
+                />
+              </div>
+              <p className="mt-0.5 text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>
+                {mission.role}
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                {mission.briefing}
+              </p>
+            </div>
+
+            <div
+              className="mt-4 flex flex-wrap gap-1.5 pt-3"
+              style={{ borderTop: '1px solid var(--border-subtle)' }}
+            >
+              {mission.techStack.map((tech) => (
+                <span
+                  key={tech}
+                  className="font-mono-hud rounded px-2 py-0.5 text-[11px] font-medium"
+                  style={{
+                    background: 'var(--bg-elevated)',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+        </button>
+      </div>
     );
   }
 

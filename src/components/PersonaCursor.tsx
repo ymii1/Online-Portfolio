@@ -6,7 +6,9 @@ const INTERACTIVE_SELECTOR =
 
 export const PersonaCursor: React.FC = () => {
   const { theme, isPersonaMode, reducedMotion } = usePersonaTheme();
-  const [domTheme, setDomTheme] = useState<PersonaTheme>(theme === 'clean' ? 'p5' : theme);
+  const [domTheme, setDomTheme] = useState<PersonaTheme>(
+    theme === 'p3' || theme === 'p4' || theme === 'p5' ? theme : 'p5',
+  );
   const [enabled, setEnabled] = useState<boolean>(false);
   const [visible, setVisible] = useState<boolean>(false);
   const [isHovering, setIsHovering] = useState<boolean>(false);
@@ -18,7 +20,7 @@ export const PersonaCursor: React.FC = () => {
 
   // Sync with ThemeContext AND MutationObserver on documentElement[data-theme]
   useEffect(() => {
-    if (theme !== 'clean') setDomTheme(theme);
+    if (theme === 'p3' || theme === 'p4' || theme === 'p5') setDomTheme(theme);
   }, [theme]);
 
   useEffect(() => {

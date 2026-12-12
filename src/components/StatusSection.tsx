@@ -5,6 +5,7 @@ import { PROFILE } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
 import { SocialStatsRadar } from './SocialStatsRadar';
 import { CallingCardModal } from './CallingCardModal';
+import { Mini3DCube } from './Mini3DCube';
 
 interface StatusSectionProps {
   onGoToMissions: () => void;
@@ -59,8 +60,9 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
               </span>
             </div>
 
-            {/* Angled Portrait Frame + Identity Lockup */}
+            {/* Angled Portrait Frame (Persona) or Interactive 3D Tech Cube (Clean Mode) + Identity Lockup */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+              {!isPersonaMode && <Mini3DCube />}
               {isPersonaMode && (
                 <div
                   className="relative shrink-0"

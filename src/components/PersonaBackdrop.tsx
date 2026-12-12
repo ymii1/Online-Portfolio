@@ -149,7 +149,7 @@ export const PersonaBackdrop: React.FC = () => {
     return () => window.removeEventListener('mousemove', onMouseMove);
   }, [theme, reducedMotion]);
 
-  if (theme === 'clean') return null;
+  if (theme === 'clean' || theme === 'clean-dark') return null;
 
   return (
     <>
