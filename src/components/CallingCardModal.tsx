@@ -231,6 +231,17 @@ export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClos
                     </span>
                   </li>
                 ))}
+                {PROFILE.certifications.map((cert) => (
+                  <li key={cert.id} className="flex items-start gap-2 text-sm">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      style={{ color: 'var(--text-highlight)' }}
+                    />
+                    <span>
+                      <strong>{cert.title}</strong> ({cert.issuer} · {cert.issued})
+                    </span>
+                  </li>
+                ))}
               </ul>
 
               {/* Live Deployed Demos */}

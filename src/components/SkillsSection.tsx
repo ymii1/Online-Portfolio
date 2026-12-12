@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Atom,
+  Award,
   Braces,
   Coffee,
   Database,
@@ -191,6 +192,80 @@ export const SkillsSection: React.FC = () => {
             );
           })}
         </div>
+
+        {/* Licenses & Certifications */}
+        {PROFILE.certifications.length > 0 && (
+          <div className="mt-8">
+            <span
+              className="font-mono-hud mb-3 block text-xs font-bold tracking-widest uppercase"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {isPersonaMode ? 'VERIFIED CREDENTIAL // PASSIVE TRAIT' : 'Licenses & Certifications'}
+            </span>
+            <div className="grid grid-cols-1 gap-4">
+              {PROFILE.certifications.map((cert) => (
+                <div
+                  key={cert.id}
+                  data-testid={`cert-${cert.id}`}
+                  className="persona-panel flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className="flex h-11 w-11 shrink-0 items-center justify-center border-2"
+                      style={{
+                        background: 'var(--accent-primary)',
+                        color: 'var(--text-on-accent)',
+                        borderColor: 'var(--border-sharp)',
+                      }}
+                    >
+                      <Award className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3
+                        className={
+                          isPersonaMode
+                            ? 'font-display text-2xl tracking-wide uppercase'
+                            : 'text-base font-bold tracking-tight'
+                        }
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {cert.title}
+                      </h3>
+                      <p
+                        className="text-sm font-semibold"
+                        style={{ color: isPersonaMode ? 'var(--text-highlight)' : 'var(--accent-primary)' }}
+                      >
+                        {cert.issuer}
+                      </p>
+                      <p
+                        className="font-mono-hud mt-1 text-[11px]"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        {cert.issued} · Credential ID: {cert.credentialId}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 sm:max-w-xs sm:justify-end">
+                    {cert.skills.map((tag) => (
+                      <span
+                        key={tag}
+                        className="font-mono-hud px-2 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          background: 'var(--bg-elevated)',
+                          color: 'var(--text-primary)',
+                          border: '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

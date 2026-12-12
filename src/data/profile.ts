@@ -56,6 +56,16 @@ export interface JourneyStage {
   deliverable: string;
 }
 
+export interface CertificationItem {
+  id: string;
+  title: string;
+  issuer: string;
+  issued: string;
+  credentialId: string;
+  skills: string[];
+  credentialUrl?: string;
+}
+
 export const SKILL_CATEGORIES: SkillCategory[] = ['All', 'Core', 'Backend', 'Frontend', 'Tools'];
 
 export const PROFILE = {
@@ -203,10 +213,11 @@ export const PROFILE = {
       highlight: 'Clean relational data layers, role-based access control, and reliable order/record sync.',
     },
     {
-      period: 'TRACK RECORD // RESULTS',
-      title: '20% Faster Turnaround',
-      org: 'Municipality of Silang · 5 Shipped Systems',
-      highlight: 'Proven workflow optimization paired with 3rd-year BSIT Mobile & Web engineering.',
+      period: 'TRACK RECORD // PMI CERTIFIED',
+      title: 'PMI Ready® · 20% Faster',
+      org: 'Project Management Institute · Silang Internship',
+      highlight:
+        'PMI Project Management Ready® certified with proven workflow gains and 5 shipped systems.',
     },
   ] satisfies TimelineEntry[],
   socialLinks: [
@@ -290,4 +301,14 @@ export const PROFILE = {
       deliverable: 'Deployed app, full source code & post-launch support',
     },
   ] satisfies JourneyStage[],
+  certifications: [
+    {
+      id: 'pmi-pm-ready',
+      title: 'PMI Project Management Ready®',
+      issuer: 'Project Management Institute',
+      issued: 'Issued Sep 2026 · Expires Sep 2031',
+      credentialId: 'c5ca2c9f-88dd-4be0-8d10-0d0c399d13ea',
+      skills: ['Project Scoping', 'Milestone Planning', 'Leadership Development', 'Team Leadership'],
+    },
+  ] satisfies CertificationItem[],
 };
