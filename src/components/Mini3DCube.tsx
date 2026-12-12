@@ -10,12 +10,18 @@ const FACES = [
   { label: 'UI', transform: 'rotateX(-90deg) translateZ(34px)' },
 ];
 
-export const Mini3DCube: React.FC = () => {
+interface Mini3DCubeProps {
+  onSecretSpin?: () => void;
+}
+
+export const Mini3DCube: React.FC<Mini3DCubeProps> = ({ onSecretSpin }) => {
   const { reducedMotion } = usePersonaTheme();
   const [rot, setRot] = useState<{ x: number; y: number }>({ x: -20, y: 28 });
   const [dragging, setDragging] = useState(false);
+  const [hyperSpin, setHyperSpin] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; rx: number; ry: number } | null>(null);
   const movedRef = useRef(false);
+  const tapCountRef = useRef(0);
 
   // Subtle idle drift when not dragging
   useEffect(() => {
@@ -62,8 +68,15 @@ export const Mini3DCube: React.FC = () => {
 
   const handlePointerUp = () => {
     if (!movedRef.current) {
-      // Quick playful spin on tap/click
-      setRot((prev) => ({ x: prev.x - 24, y: prev.y + 90 }));
+      tapCountRef.current += 1;
+      if (tapCountRef.current === 5) {
+        onSecretSpin?.();
+        setHyperSpin(true);
+        setRot((prev) => ({ x: prev.x - 180, y: prev.y + 540 }));
+        window.setTimeout(() => setHyperSpin(false), 1200);
+      } else {
+        setRot((prev) => ({ x: prev.x - 24, y: prev.y + 90 }));
+      }
     }
     setDragging(false);
     dragStartRef.current = null;
@@ -103,7 +116,11 @@ export const Mini3DCube: React.FC = () => {
             height: '68px',
             transformStyle: 'preserve-3d',
             transform: `rotateX(${rot.x.toFixed(1)}deg) rotateY(${rot.y.toFixed(1)}deg)`,
-            transition: dragging ? 'none' : 'transform 220ms ease-out',
+            transition: dragging
+              ? 'none'
+              : hyperSpin
+                ? 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'transform 220ms ease-out',
           }}
         >
           {FACES.map((face) => (

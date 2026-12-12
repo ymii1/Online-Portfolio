@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Trophy } from 'lucide-react';
 import { ThemeProvider, usePersonaTheme } from './context/ThemeContext';
 import { PersonaBackdrop } from './components/PersonaBackdrop';
 import { LevelProgress } from './components/LevelProgress';
@@ -12,11 +14,55 @@ import { StudioCat } from './components/StudioCat';
 import { VelvetSwitcher } from './components/VelvetSwitcher';
 import { PersonaCursor } from './components/PersonaCursor';
 import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
+import { SecretTerminalModal } from './components/SecretTerminalModal';
 import { PROFILE } from './data/profile';
 
+const KONAMI_SEQ = [
+  'arrowup',
+  'arrowup',
+  'arrowdown',
+  'arrowdown',
+  'arrowleft',
+  'arrowright',
+  'arrowleft',
+  'arrowright',
+  'b',
+  'a',
+];
+
+const TOTAL_SECRETS = 5;
+
 const PortfolioShell: React.FC = () => {
-  const { isPersonaMode } = usePersonaTheme();
+  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [activeSection, setActiveSection] = useState<NavItem['id']>('status');
+
+  // Secret Easter Egg state
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [crownUnlocked, setCrownUnlocked] = useState(false);
+  const [zoomiesSignal, setZoomiesSignal] = useState(0);
+  const [morganaSignal, setMorganaSignal] = useState(0);
+  const [foundSecrets, setFoundSecrets] = useState<string[]>([]);
+  const [toast, setToast] = useState<{ title: string; subtitle: string; count: number } | null>(
+    null,
+  );
+
+  const keyHistoryRef = useRef<string[]>([]);
+  const wordBufferRef = useRef<string>('');
+  const toastTimerRef = useRef<number | null>(null);
+
+  const unlockSecret = useCallback(
+    (id: string, title: string, subtitle: string) => {
+      audio.playLevelUp();
+      setFoundSecrets((prev) => {
+        const next = prev.includes(id) ? prev : [...prev, id];
+        setToast({ title, subtitle, count: next.length });
+        return next;
+      });
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 3800);
+    },
+    [audio],
+  );
 
   const navigateTo = useCallback((id: NavItem['id']) => {
     setActiveSection(id);
@@ -24,6 +70,58 @@ const PortfolioShell: React.FC = () => {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }, []);
+
+  // Global Easter Egg keyboard listeners (Konami code & "morgana")
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+
+      // 1. Konami sequence
+      keyHistoryRef.current = [...keyHistoryRef.current.slice(-(KONAMI_SEQ.length - 1)), key];
+      if (
+        keyHistoryRef.current.length === KONAMI_SEQ.length &&
+        KONAMI_SEQ.every((k, idx) => keyHistoryRef.current[idx] === k)
+      ) {
+        keyHistoryRef.current = [];
+        setCrownUnlocked(true);
+        setZoomiesSignal((n) => n + 1);
+        setTerminalOpen(true);
+        unlockSecret(
+          'konami',
+          'KONAMI OVERDRIVE',
+          'Golden Cat Crown & Secret Dev Console unlocked!',
+        );
+      }
+
+      // 2. Typing "morgana"
+      if (key.length === 1 && /[a-z]/.test(key)) {
+        wordBufferRef.current = (wordBufferRef.current + key).slice(-10);
+        if (wordBufferRef.current.endsWith('morgana')) {
+          wordBufferRef.current = '';
+          setMorganaSignal((n) => n + 1);
+          unlockSecret('morgana', 'BEDTIME PROTOCOL', 'You summoned Morgana. Time to sleep!');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [unlockSecret]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -64,12 +162,55 @@ const PortfolioShell: React.FC = () => {
         SKIP TO CONTENT
       </a>
 
-      {/* Persona-Only RPG Overlays (completely hidden in calm Clean Mode) */}
+      {/* Secret Achievement Unlocked Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            data-testid="secret-toast"
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="persona-panel pointer-events-none fixed left-1/2 top-20 z-[135] flex -translate-x-1/2 items-center gap-3 px-4 py-2.5"
+            style={{
+              background: 'var(--bg-surface)',
+              borderColor: 'var(--accent-primary)',
+            }}
+          >
+            <div
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+              style={{
+                background: 'var(--accent-primary)',
+                color: 'var(--text-on-accent)',
+              }}
+            >
+              <Trophy className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span
+                  className="font-mono-hud text-[10px] font-bold tracking-wider uppercase"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  SECRET UNLOCKED [{toast.count}/{TOTAL_SECRETS}]
+                </span>
+              </div>
+              <p className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>
+                {toast.title} — <span className="font-normal">{toast.subtitle}</span>
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Persona-Only RPG Overlays */}
       {isPersonaMode && <LevelProgress activeSection={activeSection} />}
       {isPersonaMode && <PersonaCursor />}
       {isPersonaMode && <PersonaBackdrop />}
 
-      {/* Navigation (Clean minimalist studio bar by default, angled RPG Command Menu in Persona Mode) */}
+      {/* Navigation */}
       <CommandNav activeSection={activeSection} onNavigate={navigateTo} />
 
       {/* Core Sections */}
@@ -77,6 +218,13 @@ const PortfolioShell: React.FC = () => {
         <StatusSection
           onGoToMissions={() => navigateTo('missions')}
           onGoToContact={() => navigateTo('social')}
+          onOpenSecretTerminal={() => {
+            setTerminalOpen(true);
+            unlockSecret('terminal', 'ROOT CONSOLE', 'Secret developer terminal opened!');
+          }}
+          onCubeSecretSpin={() => {
+            unlockSecret('cube', '3D CUBE MASTER', 'Hyper-spin overdrive activated!');
+          }}
         />
         <SkillsSection />
         <MissionsSection />
@@ -85,7 +233,7 @@ const PortfolioShell: React.FC = () => {
 
       {/* Footer */}
       <footer
-        className={`relative z-10 py-6 ${isPersonaMode ? 'pb-24 sm:pb-20' : 'pb-16 sm:pb-8'}`}
+        className={`relative z-10 py-6 ${isPersonaMode ? 'pb-24 sm:pb-20' : 'pb-20 sm:pb-10'}`}
         style={{
           borderTop: '1px solid var(--border-subtle)',
           background: 'var(--bg-surface)',
@@ -94,6 +242,7 @@ const PortfolioShell: React.FC = () => {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono-hud text-xs sm:px-6">
           <span style={{ color: 'var(--text-muted)' }}>
             © 2026 {PROFILE.name} · {PROFILE.location}
+            {foundSecrets.length > 0 && ` · Secrets ${foundSecrets.length}/${TOTAL_SECRETS}`}
           </span>
           <a
             href="#status"
@@ -109,13 +258,35 @@ const PortfolioShell: React.FC = () => {
         </div>
       </footer>
 
-      {/* Interactive Studio Cat Companion (Clean Mode only) */}
-      {!isPersonaMode && <StudioCat />}
+      {/* Roaming Pixel-Art Cat Companion (Clean Mode only) */}
+      {!isPersonaMode && (
+        <StudioCat
+          crownUnlocked={crownUnlocked}
+          zoomiesSignal={zoomiesSignal}
+          morganaSignal={morganaSignal}
+          onSecretPetMilestone={() => {
+            setCrownUnlocked(true);
+            unlockSecret(
+              'cat-rank',
+              'FELINE CONFIDANT (MAX)',
+              'Golden pixel crown & catnip zoomies unlocked!',
+            );
+          }}
+        />
+      )}
+
+      {/* Secret Interactive Dev Terminal */}
+      <SecretTerminalModal
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        onTriggerCatZoomies={() => setZoomiesSignal((n) => n + 1)}
+        onGoToContact={() => navigateTo('social')}
+      />
 
       {/* Protagonist Vintage MP3 Player Mini-HUD (Persona Mode only) */}
       {isPersonaMode && <Mp3PlayerHUD />}
 
-      {/* Clean "Persona Mode" toggle pill / Full Velvet Era Switcher */}
+      {/* Velvet Switcher & Era Splash Overlay */}
       <VelvetSwitcher />
       <ThemeTransitionOverlay />
     </div>

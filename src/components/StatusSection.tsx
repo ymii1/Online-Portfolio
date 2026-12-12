@@ -10,14 +10,29 @@ import { Mini3DCube } from './Mini3DCube';
 interface StatusSectionProps {
   onGoToMissions: () => void;
   onGoToContact: () => void;
+  onOpenSecretTerminal: () => void;
+  onCubeSecretSpin: () => void;
 }
 
 export const StatusSection: React.FC<StatusSectionProps> = ({
   onGoToMissions,
   onGoToContact,
+  onOpenSecretTerminal,
+  onCubeSecretSpin,
 }) => {
   const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [callingCardOpen, setCallingCardOpen] = useState(false);
+  const [nameTapCount, setNameTapCount] = useState(0);
+
+  const handleSecretNameClick = () => {
+    const next = nameTapCount + 1;
+    if (next >= 5) {
+      setNameTapCount(0);
+      onOpenSecretTerminal();
+    } else {
+      setNameTapCount(next);
+    }
+  };
 
   const resumeCtaLabel = !isPersonaMode
     ? 'Resume'
@@ -62,7 +77,7 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
 
             {/* Angled Portrait Frame (Persona) or Interactive 3D Tech Cube (Clean Mode) + Identity Lockup */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              {!isPersonaMode && <Mini3DCube />}
+              {!isPersonaMode && <Mini3DCube onSecretSpin={onCubeSecretSpin} />}
               {isPersonaMode && (
                 <div
                   className="relative shrink-0"
@@ -114,7 +129,9 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
 
               <div className="min-w-0">
                 <h1
-                  className={`persona-heading leading-[1.02] ${
+                  onClick={handleSecretNameClick}
+                  title="Alcaeus Lucero"
+                  className={`persona-heading leading-[1.02] select-none cursor-pointer ${
                     isPersonaMode
                       ? 'text-5xl sm:text-6xl lg:text-7xl'
                       : 'text-4xl sm:text-5xl'
