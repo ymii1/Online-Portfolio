@@ -89,7 +89,7 @@ export const SecretTerminalModal: React.FC<SecretTerminalModalProps> = ({
         { kind: 'out', text: '  whoami   — Developer overview & availability' },
         { kind: 'out', text: '  skills   — Core backend & frontend stack' },
         { kind: 'out', text: '  projects — List shipped portfolio builds' },
-        { kind: 'out', text: '  cat      — Give the roaming pixel cat catnip zoomies' },
+        { kind: 'out', text: '  tutong   — Give Tutong (Shadow) catnip zoomies (alias: shadow, cat)' },
         { kind: 'out', text: '  persona  — Toggle Persona 3/4/5 RPG Mode' },
         { kind: 'out', text: '  hire     — Jump straight to the project brief form' },
         { kind: 'out', text: '  clear    — Reset terminal output' },
@@ -112,11 +112,11 @@ export const SecretTerminalModal: React.FC<SecretTerminalModalProps> = ({
           text: `[0${idx + 1}] ${p.title} (${p.role}) — ${p.techStack.join(', ')}`,
         });
       });
-    } else if (cmd === 'cat' || cmd === 'catnip') {
+    } else if (cmd === 'cat' || cmd === 'catnip' || cmd === 'tutong' || cmd === 'shadow') {
       onTriggerCatZoomies();
       out.push({
         kind: 'accent',
-        text: 'Catnip deployed! Watch the pixel cat zoom across the floor.',
+        text: 'Catnip deployed! Watch Tutong (Shadow) zoom across the floor.',
       });
     } else if (cmd === 'persona') {
       togglePersonaMode();

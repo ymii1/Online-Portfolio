@@ -268,7 +268,7 @@ const PortfolioShell: React.FC = () => {
             setCrownUnlocked(true);
             unlockSecret(
               'cat-rank',
-              'FELINE CONFIDANT (MAX)',
+              'TUTONG · SHADOW (MAX)',
               'Golden pixel crown & catnip zoomies unlocked!',
             );
           }}

@@ -3,26 +3,28 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { usePersonaTheme } from '../context/ThemeContext';
 
+const CAT_NAME = 'Tutong (Shadow)';
+
 const CAT_LINES = [
-  'Meow! Need a custom website or backend built?',
+  "Meow! I'm Tutong (Shadow). Need a custom web app or backend built?",
   'Try dragging the 3D tech cube in the hero!',
-  'Click any project card to see stack & details.',
+  'Click any project card to inspect the stack & deliverables.',
   'Psst—try clicking "Alcaeus Lucero" 5 times...',
   'Rumour has it the Konami Code works here too.',
 ];
 
 const DROP_LINES = [
-  'Hey!! Watch the fur!',
-  'Put me down, human!',
+  'Hey!! Careful with Tutong!',
+  'Put Shadow down gently, human!',
   'Okay... flying was kinda fun.',
-  'Touch my scruff again and I swat the cursor!',
+  'Shake me too hard and Tutong swats the cursor!',
 ];
 
 const ATTACK_LINES = [
-  'BAP! Stop poking me, cursor!',
-  'HISS! Personal space, please!',
-  '*swat swat* Leave my pixels alone!',
-  'Attack mode engaged! Feed me fish!',
+  'BAP! Tutong says personal space, cursor!',
+  'HISS! Shadow strikes back!',
+  '*swat swat* Stop poking Tutong!',
+  'Spicy void mode engaged! Feed me fish!',
 ];
 
 type CatPose = 'walk1' | 'walk2' | 'sit' | 'sleep' | 'happy' | 'carried' | 'attack';
@@ -297,6 +299,10 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   const mouseRef = useRef<{ x: number; y: number }>({ x: -500, y: -500 });
   const zoomiesRef = useRef<boolean>(false);
   const annoyanceRef = useRef<number>(0);
+  const lastTeaseRef = useRef<number>(0);
+  const lastShakeRef = useRef<number>(0);
+  const lastPetTimeRef = useRef<number>(0);
+  const attackCooldownUntilRef = useRef<number>(0);
   const dragStartRef = useRef<{
     clientX: number;
     clientY: number;
@@ -320,10 +326,12 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   };
 
   const triggerCursorAttack = (cursorX: number, cursorY: number) => {
+    const now = performance.now();
     stateRef.current = 'attack';
     setPose('attack');
     setFacingLeft(cursorX < posRef.current.x + 42);
     annoyanceRef.current = 0;
+    attackCooldownUntilRef.current = now + 4500;
 
     // Tiny playful hop toward the cursor
     velYRef.current = 190;
@@ -340,7 +348,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     if (slashTimerRef.current !== null) window.clearTimeout(slashTimerRef.current);
     slashTimerRef.current = window.setTimeout(() => setSlashEffect(null), 520);
 
-    stateUntilRef.current = performance.now() + 950;
+    stateUntilRef.current = now + 950;
   };
 
   // Trigger catnip zoomies from Secret Terminal (`cat`)
@@ -369,23 +377,36 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     showBubble('I am NOT a cat! ...Okay maybe a little. Go to sleep!', 4600);
   }, [morganaSignal, isPersonaMode, hidden]);
 
-  // Track mouse position & detect cursor teasing near the cat
+  // Track mouse position & detect persistent cursor teasing right on top of Tutong
   useEffect(() => {
     if (isPersonaMode || hidden || reducedMotion) return;
 
     const onMouseMove = (e: MouseEvent) => {
+      const prev = mouseRef.current;
+      const moveDist = Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
       mouseRef.current = { x: e.clientX, y: e.clientY };
 
-      if (stateRef.current === 'carried' || stateRef.current === 'attack') return;
+      if (
+        stateRef.current === 'carried' ||
+        stateRef.current === 'attack' ||
+        stateRef.current === 'happy' ||
+        stateRef.current === 'sleep'
+      ) {
+        return;
+      }
 
-      const catCenterX = posRef.current.x + 42;
-      const catCenterY = window.innerHeight - posRef.current.y - 42;
+      const now = performance.now();
+      if (now < attackCooldownUntilRef.current) return;
+
+      const catCenterX = posRef.current.x + 44;
+      const catCenterY = window.innerHeight - posRef.current.y - 40;
       const dist = Math.hypot(e.clientX - catCenterX, e.clientY - catCenterY);
 
-      // Teasing the cursor close to the cat builds annoyance!
-      if (dist < 115) {
-        annoyanceRef.current = Math.min(100, annoyanceRef.current + 3.2);
-        if (annoyanceRef.current >= 78 && stateRef.current !== 'sleep') {
+      // Only build annoyance when actively wiggling/poking right over him (throttled)
+      if (dist < 72 && moveDist >= 10 && now - lastTeaseRef.current >= 160) {
+        lastTeaseRef.current = now;
+        annoyanceRef.current = Math.min(100, annoyanceRef.current + 5.5);
+        if (annoyanceRef.current >= 96) {
           triggerCursorAttack(e.clientX, e.clientY);
         }
       }
@@ -448,9 +469,9 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       const dt = Math.min(50, now - lastTime) / 1000;
       lastTime = now;
 
-      // Gentle annoyance cooldown when left alone
+      // Relaxed annoyance cooldown when left alone
       if (annoyanceRef.current > 0 && stateRef.current !== 'carried') {
-        annoyanceRef.current = Math.max(0, annoyanceRef.current - dt * 6);
+        annoyanceRef.current = Math.max(0, annoyanceRef.current - dt * 15);
       }
 
       const maxX = Math.max(40, window.innerWidth - 104);
@@ -469,8 +490,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
           if (posRef.current.y === 0) {
             velYRef.current = 0;
             if (stateRef.current === 'falling') {
-              // If carried and annoyed enough, swat the cursor right after landing!
-              if (annoyanceRef.current >= 65) {
+              // Only swat on landing if Tutong was shaken hard while carried
+              if (annoyanceRef.current >= 88) {
                 triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
               } else {
                 stateRef.current = 'sit';
@@ -541,12 +562,26 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   if (isPersonaMode || hidden) return null;
 
   const handlePet = () => {
+    const now = performance.now();
+    const isRapidSpam = now - lastPetTimeRef.current < 450;
+    lastPetTimeRef.current = now;
+
     const nextCount = petCount + 1;
     setPetCount(nextCount);
 
-    // Every 4th rapid pet when not hitting the 7-pet crown milestone can make him playfully spicy!
-    annoyanceRef.current = Math.min(100, annoyanceRef.current + 22);
-    if (nextCount !== 7 && annoyanceRef.current >= 82 && !reducedMotion) {
+    // Calm pets soothe Tutong; only rapid-fire spam poking makes him spicy
+    if (isRapidSpam) {
+      annoyanceRef.current = Math.min(100, annoyanceRef.current + 14);
+    } else {
+      annoyanceRef.current = Math.max(0, annoyanceRef.current - 12);
+    }
+
+    if (
+      nextCount !== 7 &&
+      annoyanceRef.current >= 96 &&
+      now >= attackCooldownUntilRef.current &&
+      !reducedMotion
+    ) {
       triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
       return;
     }
@@ -559,7 +594,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       onSecretPetMilestone?.();
       zoomiesRef.current = true;
       setZoomies(true);
-      showBubble('FELINE CONFIDANT MAX RANK! Golden Crown unlocked!', 4500);
+      showBubble('TUTONG MAX RANK! Golden Crown unlocked for Shadow!', 4500);
       if (zoomiesTimerRef.current !== null) window.clearTimeout(zoomiesTimerRef.current);
       zoomiesTimerRef.current = window.setTimeout(() => {
         zoomiesRef.current = false;
@@ -605,7 +640,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         stateRef.current = 'carried';
         setPose('carried');
         velYRef.current = 0;
-        annoyanceRef.current = Math.min(100, annoyanceRef.current + 38);
+        annoyanceRef.current = Math.min(100, annoyanceRef.current + 12);
         showBubble('Mrrrow?! Put me down!', 1600);
       }
 
@@ -615,8 +650,10 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         if (!reducedMotion) {
           setTiltDeg(Math.max(-18, Math.min(18, vx * 1.4)));
         }
-        if (Math.abs(vx) > 10) {
-          annoyanceRef.current = Math.min(100, annoyanceRef.current + 6);
+        const now = performance.now();
+        if (Math.abs(vx) > 22 && now - lastShakeRef.current >= 85) {
+          lastShakeRef.current = now;
+          annoyanceRef.current = Math.min(100, annoyanceRef.current + 12);
         }
 
         const maxX = Math.max(40, window.innerWidth - 96);
@@ -709,8 +746,9 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       </AnimatePresence>
 
       <aside
-        aria-label="Roaming Carryable Pixel Cat Companion"
+        aria-label={`${CAT_NAME} — Roaming Pixel Cat Companion`}
         data-testid="studio-cat"
+        data-cat-name={CAT_NAME}
         data-cat-pose={pose}
         data-cat-crown={crownUnlocked || petCount >= 7 ? 'true' : 'false'}
         className="pointer-events-none fixed bottom-2 left-0 z-[60]"
@@ -728,11 +766,17 @@ export const StudioCat: React.FC<StudioCatProps> = ({
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
               transition={{ duration: 0.16 }}
               role="status"
-              className={`persona-panel pointer-events-auto mb-1 w-56 px-3 py-2 text-xs leading-relaxed ${
+              className={`persona-panel pointer-events-auto mb-1 w-60 px-3 py-2 text-xs leading-relaxed ${
                 nearRightEdge ? '-translate-x-36' : ''
               }`}
               style={{ color: 'var(--text-primary)' }}
             >
+              <span
+                className="font-mono-hud mb-0.5 block text-[10px] font-semibold tracking-wider uppercase"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Tutong · Shadow
+              </span>
               <p className="font-medium">{bubbleText}</p>
               {petCount > 1 && pose !== 'attack' && pose !== 'carried' && (
                 <span
@@ -780,8 +824,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
           <button
             type="button"
             onClick={() => setHidden(true)}
-            aria-label="Hide pixel cat"
-            title="Hide cat"
+            aria-label={`Hide ${CAT_NAME}`}
+            title={`Hide ${CAT_NAME}`}
             className="absolute -right-1 top-0 z-10 flex h-5 w-5 items-center justify-center rounded-full border opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 cursor-pointer"
             style={{
               background: 'var(--bg-surface)',
@@ -795,8 +839,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
           <button
             type="button"
             onPointerDown={handlePointerDown}
-            aria-label="Pet or drag the roaming pixel cat"
-            title="Click to pet · Drag to carry!"
+            aria-label={`Pet or drag ${CAT_NAME}, the roaming pixel cat`}
+            title={`${CAT_NAME} — Click to pet · Drag to carry!`}
             className={`flex h-[76px] w-[86px] touch-none items-end justify-center bg-transparent p-0 select-none ${
               pose === 'carried' ? 'cursor-grabbing' : 'cursor-grab'
             }`}
