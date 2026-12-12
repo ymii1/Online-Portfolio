@@ -76,7 +76,7 @@ export const PROFILE = {
   affiliation: 'Custom Web Apps · Storefronts · Admin Dashboards · Backend APIs',
   availability: 'ACCEPTING FREELANCE PROJECTS & CLIENT COMMISSIONS',
   resumeUrl: './Alcaeus_Lucero_ATS_Resume.pdf',
-  web3formsAccessKey: '', // Paste free key from https://web3forms.com/ for instant ~400ms email delivery
+  web3formsAccessKey: '63f0ec48-2a2b-4e3d-b463-2a8829795570',
   contactEndpoint: 'https://formsubmit.co/ajax/alcaeusposa@gmail.com',
   email: 'alcaeusposa@gmail.com',
   bio: 'I build fast, database-backed web apps, custom ordering platforms, and admin dashboards for small businesses and founders. From storefront UX to PHP, Java, and MySQL backends, I ship clean, reliable systems that save time and turn visitors into customers.',

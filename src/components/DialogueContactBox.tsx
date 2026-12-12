@@ -187,6 +187,7 @@ export const DialogueContactBox: React.FC = () => {
       const payload = useWeb3Forms
         ? {
             access_key: PROFILE.web3formsAccessKey,
+            from_name: 'Online Portfolio Inquiry',
             name: trimmedName,
             email: trimmedEmail,
             project_types: projectSummary,
