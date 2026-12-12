@@ -40,12 +40,17 @@ export const SocialLinksSection: React.FC = () => {
           <div className="flex flex-col gap-4 lg:col-span-5">
             {PROFILE.socialLinks.map((item, idx) => {
               const Icon = SOCIAL_ICON_MAP[item.icon];
+              // In-app Android WebViews (Messenger/Instagram) fail on raw `mailto:` with ERR_UNKNOWN_URL_SCHEME
+              const resolvedHref =
+                item.icon === 'mail'
+                  ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}`
+                  : item.href;
               return (
                 <motion.a
                   key={item.id}
-                  href={item.href}
-                  target={item.href.startsWith('http') ? '_blank' : undefined}
-                  rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  href={resolvedHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   initial={reducedMotion ? false : { opacity: 0, x: -12 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.3 }}

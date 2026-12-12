@@ -4,6 +4,8 @@ import {
   Award,
   Check,
   ChevronRight,
+  Copy,
+  ExternalLink,
   MessageSquare,
   Radio,
   RotateCcw,
@@ -52,6 +54,7 @@ export const DialogueContactBox: React.FC = () => {
   const [activePrompt, setActivePrompt] = useState<string>(PROFILE.dialogue.prompts.idle);
   const [submitNotice, setSubmitNotice] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [copiedFallback, setCopiedFallback] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const { displayed, isTyping, skip } = useTypewriter({
@@ -121,7 +124,7 @@ export const DialogueContactBox: React.FC = () => {
     setActivePrompt(PROFILE.dialogue.prompts.idle);
   };
 
-  const buildMailtoHref = () => {
+  const buildGmailComposeHref = () => {
     const projectSummary = getFormattedProjectTypes();
     const subj = encodeURIComponent(
       `[${projectSummary}] Project Brief from ${name.trim() || 'Portfolio Visitor'}`,
@@ -129,7 +132,20 @@ export const DialogueContactBox: React.FC = () => {
     const body = encodeURIComponent(
       `Name: ${name.trim()}\nEmail: ${email.trim()}\nProject Type(s): ${projectSummary}\n\n${message.trim()}`,
     );
-    return `mailto:${PROFILE.email}?subject=${subj}&body=${body}`;
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PROFILE.email)}&su=${subj}&body=${body}`;
+  };
+
+  const handleCopyFallback = async () => {
+    const projectSummary = getFormattedProjectTypes();
+    const formatted = `To: ${PROFILE.email}\nSubject: [${projectSummary}] Project Brief from ${name.trim()}\n\nName: ${name.trim()}\nEmail: ${email.trim()}\nProject Type(s): ${projectSummary}\n\n${message.trim()}`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      audio.playConfirm();
+      setCopiedFallback(true);
+      window.setTimeout(() => setCopiedFallback(false), 2600);
+    } catch {
+      audio.playTick();
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -161,27 +177,40 @@ export const DialogueContactBox: React.FC = () => {
     audio.playConfirm();
 
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+    const useWeb3Forms = Boolean(PROFILE.web3formsAccessKey);
+    const timeoutId = window.setTimeout(() => controller.abort(), useWeb3Forms ? 12000 : 8500);
 
     const projectSummary = getFormattedProjectTypes();
 
     try {
-      const res = await fetch(PROFILE.contactEndpoint, {
+      const endpoint = useWeb3Forms ? 'https://api.web3forms.com/submit' : PROFILE.contactEndpoint;
+      const payload = useWeb3Forms
+        ? {
+            access_key: PROFILE.web3formsAccessKey,
+            name: trimmedName,
+            email: trimmedEmail,
+            project_types: projectSummary,
+            subject: `[${projectSummary}] Portfolio Inquiry from ${trimmedName}`,
+            message: trimmedMessage,
+          }
+        : {
+            name: trimmedName,
+            email: trimmedEmail,
+            project_types: projectSummary,
+            message: trimmedMessage,
+            _subject: `[${projectSummary}] Portfolio Inquiry from ${trimmedName}`,
+            _template: 'table',
+            _captcha: 'false',
+          };
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         signal: controller.signal,
-        body: JSON.stringify({
-          name: trimmedName,
-          email: trimmedEmail,
-          project_types: projectSummary,
-          message: trimmedMessage,
-          _subject: `[${projectSummary}] Portfolio Inquiry from ${trimmedName}`,
-          _template: 'table',
-          _captcha: 'false',
-        }),
+        body: JSON.stringify(payload),
       });
       window.clearTimeout(timeoutId);
 
@@ -195,18 +224,16 @@ export const DialogueContactBox: React.FC = () => {
       if (!isOk) {
         if (/activat/i.test(serverMsg)) {
           setSubmitError(
-            `FormSubmit needs one-time activation: check ${PROFILE.email} (and Spam) for the "Activate Form" email, click it once, then resend.`,
+            `FormSubmit needs one-time activation: check ${PROFILE.email} (and Spam) for the "Activate Form" email, or send via Gmail below.`,
           );
         } else {
           setSubmitError(
-            serverMsg || 'Could not deliver via the form relay right now. Use the direct email button below.',
+            serverMsg || 'The mail relay is busy right now. Send directly via Gmail or copy your message below.',
           );
         }
         setDialogueState('error');
         setActivePrompt(
-          /activat/i.test(serverMsg)
-            ? `ACTIVATION REQUIRED — Check ${PROFILE.email} for FormSubmit's one-time activation link.`
-            : 'TRANSMISSION BLOCKED — Click "Open in Email App" below to send your brief directly.',
+          'RELAY BUSY — Tap "Open in Gmail" or "Copy Brief" below to send your message right away.',
         );
         audio.playError();
         return;
@@ -225,11 +252,11 @@ export const DialogueContactBox: React.FC = () => {
       const isAbort = err instanceof DOMException && err.name === 'AbortError';
       setSubmitError(
         isAbort
-          ? 'The mail relay timed out. Click "Open in Email App" below to send your brief directly.'
-          : 'Network error reaching the mail relay. Click "Open in Email App" below to send directly.',
+          ? 'The mail relay is taking too long right now. Tap "Open in Gmail" or copy your brief below.'
+          : 'Could not reach the mail relay. Tap "Open in Gmail" or copy your brief below.',
       );
       setDialogueState('error');
-      setActivePrompt('CONNECTION INTERRUPTED — Use "Open in Email App" below so your message still gets through.');
+      setActivePrompt('RELAY UNAVAILABLE — Tap "Open in Gmail" or "Copy Brief" below so your message still gets through.');
       audio.playError();
     } finally {
       setSubmitting(false);
@@ -577,7 +604,7 @@ export const DialogueContactBox: React.FC = () => {
             {submitError && (
               <div
                 role="alert"
-                className="flex flex-col gap-2.5 border-2 p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 border-2 p-3.5 text-xs"
                 style={{
                   background: 'var(--bg-elevated)',
                   color: 'var(--text-primary)',
@@ -587,20 +614,38 @@ export const DialogueContactBox: React.FC = () => {
                 <div className="flex items-start gap-2">
                   <AlertTriangle
                     className="mt-0.5 h-4 w-4 shrink-0"
-                    style={{ color: 'var(--accent-primary)' }}
+                    style={{ color: 'var(--text-highlight)' }}
                   />
                   <span>{submitError}</span>
                 </div>
-                <a
-                  href={buildMailtoHref()}
-                  className="persona-btn shrink-0 px-3 py-1.5 text-center font-mono-hud text-[11px] font-bold uppercase"
-                  style={{
-                    background: 'var(--accent-primary)',
-                    color: 'var(--text-on-accent)',
-                  }}
-                >
-                  Open in Email App ↗
-                </a>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={buildGmailComposeHref()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="persona-btn inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-hud text-[11px] font-bold uppercase"
+                    style={{
+                      background: 'var(--accent-primary)',
+                      color: 'var(--text-on-accent)',
+                    }}
+                  >
+                    Open in Gmail
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyFallback}
+                    className="persona-btn inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-hud text-[11px] font-bold uppercase cursor-pointer"
+                    style={{
+                      background: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      border: '1.5px solid var(--border-sharp)',
+                    }}
+                  >
+                    {copiedFallback ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedFallback ? 'Copied!' : 'Copy Brief & Email'}
+                  </button>
+                </div>
               </div>
             )}
 
