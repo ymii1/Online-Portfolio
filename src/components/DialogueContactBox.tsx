@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Award,
+  Check,
   ChevronRight,
   MessageSquare,
   Radio,
@@ -36,11 +37,13 @@ const PROJECT_TYPES = [
   'Storefront / Landing Page',
   'Backend / API',
   'Bug Fix / Redesign',
+  'Other',
 ] as const;
 
 export const DialogueContactBox: React.FC = () => {
   const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
-  const [projectType, setProjectType] = useState<string>(PROJECT_TYPES[0]);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([PROJECT_TYPES[0]]);
+  const [otherTypeText, setOtherTypeText] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -83,9 +86,31 @@ export const DialogueContactBox: React.FC = () => {
     audio.playTick();
   };
 
+  const hasOtherSelected = selectedTypes.includes('Other');
+
+  const toggleProjectType = (type: string) => {
+    audio.playTick();
+    setSelectedTypes((prev) => {
+      if (prev.includes(type)) {
+        // Keep at least one option selected if the user tries to uncheck the last one
+        if (prev.length === 1) return prev;
+        return prev.filter((item) => item !== type);
+      }
+      return [...prev, type];
+    });
+  };
+
+  const getFormattedProjectTypes = () => {
+    const resolved = selectedTypes.map((t) =>
+      t === 'Other' && otherTypeText.trim() ? `Other: ${otherTypeText.trim()}` : t,
+    );
+    return resolved.join(', ');
+  };
+
   const handleReset = () => {
     audio.playConfirm();
-    setProjectType(PROJECT_TYPES[0]);
+    setSelectedTypes([PROJECT_TYPES[0]]);
+    setOtherTypeText('');
     setName('');
     setEmail('');
     setMessage('');
@@ -97,9 +122,12 @@ export const DialogueContactBox: React.FC = () => {
   };
 
   const buildMailtoHref = () => {
-    const subj = encodeURIComponent(`[${projectType}] Project Brief from ${name.trim() || 'Portfolio Visitor'}`);
+    const projectSummary = getFormattedProjectTypes();
+    const subj = encodeURIComponent(
+      `[${projectSummary}] Project Brief from ${name.trim() || 'Portfolio Visitor'}`,
+    );
     const body = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\nProject Type: ${projectType}\n\n${message.trim()}`,
+      `Name: ${name.trim()}\nEmail: ${email.trim()}\nProject Type(s): ${projectSummary}\n\n${message.trim()}`,
     );
     return `mailto:${PROFILE.email}?subject=${subj}&body=${body}`;
   };
@@ -135,6 +163,8 @@ export const DialogueContactBox: React.FC = () => {
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 18000);
 
+    const projectSummary = getFormattedProjectTypes();
+
     try {
       const res = await fetch(PROFILE.contactEndpoint, {
         method: 'POST',
@@ -146,9 +176,9 @@ export const DialogueContactBox: React.FC = () => {
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
-          project_type: projectType,
+          project_types: projectSummary,
           message: trimmedMessage,
-          _subject: `[${projectType}] Portfolio Inquiry from ${trimmedName}`,
+          _subject: `[${projectSummary}] Portfolio Inquiry from ${trimmedName}`,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -183,7 +213,7 @@ export const DialogueContactBox: React.FC = () => {
       }
 
       setSubmitNotice(
-        `Your ${projectType} brief was sent to ${PROFILE.email}. I'll reply to ${trimmedEmail} soon!`,
+        `Your project brief (${projectSummary}) was sent to ${PROFILE.email}. I'll reply to ${trimmedEmail} soon!`,
       );
       setDialogueState('sent');
       setActivePrompt(
@@ -345,40 +375,67 @@ export const DialogueContactBox: React.FC = () => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {/* Quick Project-Type Selector Chips */}
+            {/* Multi-Select Project-Type Chips + Optional "Other" Specification */}
             <div>
-              <span
-                className="font-mono-hud mb-1.5 block text-xs font-bold uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                {isPersonaMode ? 'MISSION TYPE' : 'Project Type'}
-              </span>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Project Type">
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <span
+                  className="font-mono-hud text-xs font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {isPersonaMode ? 'MISSION TYPE (MULTI-SELECT)' : 'Project Type (Select all that apply)'}
+                </span>
+                <span
+                  className="font-mono-hud text-[10px]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {selectedTypes.length} selected
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Project Types">
                 {PROJECT_TYPES.map((type) => {
-                  const selected = projectType === type;
+                  const selected = selectedTypes.includes(type);
                   return (
                     <button
                       key={type}
                       type="button"
-                      role="radio"
-                      aria-checked={selected}
+                      aria-pressed={selected}
                       onMouseEnter={() => audio.playTick()}
-                      onClick={() => {
-                        audio.playTick();
-                        setProjectType(type);
-                      }}
-                      className="persona-btn px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                      onClick={() => toggleProjectType(type)}
+                      className="persona-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
                       style={{
                         background: selected ? 'var(--accent-primary)' : 'var(--bg-elevated)',
                         color: selected ? 'var(--text-on-accent)' : 'var(--text-primary)',
                         border: `1.5px solid ${selected ? 'var(--border-sharp)' : 'var(--border-subtle)'}`,
                       }}
                     >
+                      {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
                       {type}
                     </button>
                   );
                 })}
               </div>
+
+              {hasOtherSelected && (
+                <div className="mt-2.5">
+                  <label htmlFor="dialogue-other-type" className="sr-only">
+                    Specify your custom project type
+                  </label>
+                  <input
+                    id="dialogue-other-type"
+                    type="text"
+                    value={otherTypeText}
+                    onFocus={() => audio.playTick()}
+                    onChange={(e) => setOtherTypeText(e.target.value)}
+                    placeholder="What specifically would you like built? (e.g., Booking system, POS, Mobile app...)"
+                    className="w-full rounded-none px-3.5 py-2 text-sm font-medium"
+                    style={{
+                      background: 'var(--bg-elevated)',
+                      color: 'var(--text-primary)',
+                      border: '2px solid var(--border-sharp)',
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

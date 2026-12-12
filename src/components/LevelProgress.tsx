@@ -86,8 +86,8 @@ export const LevelProgress: React.FC<LevelProgressProps> = ({ activeSection }) =
         />
       </div>
 
-      {/* Floating Compact Level Pill + LEVEL UP! Callout */}
-      <div className="mx-auto flex max-w-6xl items-center justify-end gap-2 px-4 pt-1 sm:px-6">
+      {/* Floating Compact Level Pill + LEVEL UP! Callout (hidden on narrow phones to keep mobile header uncluttered) */}
+      <div className="mx-auto hidden max-w-6xl items-center justify-end gap-2 px-4 pt-1 sm:flex sm:px-6">
         <AnimatePresence>
           {showLevelUp && (
             <motion.div

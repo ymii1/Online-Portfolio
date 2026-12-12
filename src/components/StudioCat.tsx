@@ -937,14 +937,19 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   personaEra,
   zIndexClass,
 }) => {
-  const initialStartX =
-    typeof window !== 'undefined'
-      ? Math.max(24, window.innerWidth - config.initialOffsetFromRight)
-      : 220;
+  const initialStartX = (() => {
+    if (typeof window === 'undefined') return 220;
+    const rightReserve = personaEra && window.innerWidth >= 768 ? 310 : 16;
+    const maxX = Math.max(40, window.innerWidth - config.width - rightReserve);
+    if (window.innerWidth < 640) {
+      return config.id === 'tutong' ? Math.round(maxX * 0.2) : Math.round(maxX * 0.72);
+    }
+    return Math.max(24, Math.min(maxX, window.innerWidth - config.initialOffsetFromRight));
+  })();
 
   const [pose, setPose] = useState<CatPose>(config.initialPose);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
-  const [nearRightEdge, setNearRightEdge] = useState<boolean>(true);
+  const [bubbleShiftX, setBubbleShiftX] = useState<number>(0);
   const [zoomies, setZoomies] = useState<boolean>(false);
   const [slashEffect, setSlashEffect] = useState<{ x: number; y: number; key: number } | null>(null);
 
@@ -1011,7 +1016,11 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   const showBubble = (text: string, duration = 3400) => {
     onClaimSpeech(config.id);
     if (typeof window !== 'undefined') {
-      setNearRightEdge(posRef.current.x > window.innerWidth - 260);
+      const bubbleW = 240;
+      const desiredLeft = posRef.current.x;
+      const maxLeft = Math.max(12, window.innerWidth - bubbleW - 12);
+      const clampedLeft = Math.max(12, Math.min(maxLeft, desiredLeft));
+      setBubbleShiftX(Math.round(clampedLeft - desiredLeft));
     }
     setBubbleText(text);
     if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current);
@@ -1151,9 +1160,11 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
             nextTarget = Math.max(20, Math.min(maxX, mouseRef.current.x - config.width / 2));
           }
           if (Math.abs(nextTarget - posRef.current.x) < Math.min(70, maxX * 0.25)) {
-            const span = Math.max(30, maxX * 0.42);
+            const half = Math.max(24, (maxX - 16) * 0.45);
             nextTarget =
-              posRef.current.x > maxX / 2 ? 16 + Math.random() * span : maxX - 16 - Math.random() * span;
+              posRef.current.x > maxX / 2
+                ? 16 + Math.random() * half
+                : maxX - Math.random() * half;
           }
           targetXRef.current = Math.max(16, Math.min(maxX, nextTarget));
           stateRef.current = 'walk';
@@ -1187,13 +1198,16 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         }
       } else {
         // SHADOW: Bigger, very chill, relaxed cat who loves you anyway
-        if (zoomiesRef.current || roll < 0.24) {
-          let nextTarget = 24 + Math.random() * (maxX - 24);
-          if (Math.abs(nextTarget - posRef.current.x) < 70) {
+        if (zoomiesRef.current || roll < 0.36) {
+          const half = Math.max(24, (maxX - 16) * 0.45);
+          let nextTarget = 16 + Math.random() * Math.max(20, maxX - 16);
+          if (Math.abs(nextTarget - posRef.current.x) < Math.min(70, maxX * 0.25)) {
             nextTarget =
-              posRef.current.x > maxX / 2 ? 50 + Math.random() * 200 : maxX - 50 - Math.random() * 200;
+              posRef.current.x > maxX / 2
+                ? 16 + Math.random() * half
+                : maxX - Math.random() * half;
           }
-          targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
+          targetXRef.current = Math.max(16, Math.min(maxX, nextTarget));
           stateRef.current = 'walk';
           stateUntilRef.current = now + 7500;
         } else if (roll < 0.45) {
@@ -1626,10 +1640,11 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
               transition={{ duration: 0.16 }}
               role="status"
-              className={`persona-panel pointer-events-auto mb-1 w-60 px-3 py-2 text-xs leading-relaxed ${
-                nearRightEdge ? '-translate-x-36' : ''
-              }`}
-              style={{ color: 'var(--text-primary)' }}
+              className="persona-panel pointer-events-auto mb-1 w-60 px-3 py-2 text-xs leading-relaxed"
+              style={{
+                color: 'var(--text-primary)',
+                marginLeft: `${bubbleShiftX}px`,
+              }}
             >
               <span
                 className="font-mono-hud mb-0.5 block text-[10px] font-semibold tracking-wider uppercase"
@@ -1640,8 +1655,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
               <p className="font-medium">{bubbleText}</p>
               {petCount > 1 && pose !== 'attack' && pose !== 'carried' && (
                 <span
-                  className="font-mono-hud mt-0.5 block text-[10px]"
-                  style={{ color: 'var(--accent-primary)' }}
+                  className="font-mono-hud mt-0.5 block text-[10px] font-semibold"
+                  style={{ color: 'var(--text-highlight)' }}
                 >
                   Bond Purrs: {petCount} {petCount >= 7 ? '· MAX RANK' : ''}
                 </span>
@@ -1697,8 +1712,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           </span>
         )}
 
-        {/* Draggable / Pettable Void Cat */}
-        <div className="group pointer-events-auto relative inline-flex flex-col items-center">
+        {/* Draggable / Pettable Void Cat (slightly compact on phones so they never crowd cards) */}
+        <div className="group pointer-events-auto relative inline-flex origin-bottom-left scale-[0.82] flex-col items-center sm:scale-100">
           <button
             type="button"
             onClick={onHideAll}
