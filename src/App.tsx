@@ -51,6 +51,7 @@ const PortfolioShell: React.FC = () => {
   // Secret Easter Egg state
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [crownUnlocked, setCrownUnlocked] = useState(false);
+  const [catsHidden, setCatsHidden] = useState(false);
   const [zoomiesSignal, setZoomiesSignal] = useState(0);
   const [tutongZoomiesSignal, setTutongZoomiesSignal] = useState(0);
   const [shadowZoomiesSignal, setShadowZoomiesSignal] = useState(0);
@@ -294,22 +295,39 @@ const PortfolioShell: React.FC = () => {
             © 2026 {PROFILE.name} · {PROFILE.location}
             {foundSecrets.length > 0 && ` · Secrets ${foundSecrets.length}/${TOTAL_SECRETS}`}
           </span>
-          <a
-            href="#status"
-            onClick={(e) => {
-              e.preventDefault();
-              navigateTo('status');
-            }}
-            className="font-bold underline-offset-4 hover:underline"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            Back to top ↑
-          </a>
+          <div className="flex items-center gap-4">
+            {catsHidden && (
+              <button
+                type="button"
+                onClick={() => {
+                  audio.playConfirm();
+                  setCatsHidden(false);
+                }}
+                className="font-bold underline-offset-4 hover:underline cursor-pointer"
+                style={{ color: 'var(--accent-primary)' }}
+              >
+                Show Tutong &amp; Shadow
+              </button>
+            )}
+            <a
+              href="#status"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('status');
+              }}
+              className="font-bold underline-offset-4 hover:underline"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Back to top ↑
+            </a>
+          </div>
         </div>
       </footer>
 
       {/* Roaming Pixel-Art Cat Companions: Tutong & Shadow (Clean Mode + Persona Mode Cameos!) */}
       <StudioCat
+        hidden={catsHidden}
+        onHideAll={() => setCatsHidden(true)}
         crownUnlocked={crownUnlocked}
         zoomiesSignal={zoomiesSignal}
         tutongZoomiesSignal={tutongZoomiesSignal}

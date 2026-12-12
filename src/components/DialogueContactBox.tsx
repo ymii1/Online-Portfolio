@@ -31,8 +31,16 @@ const AVATAR_STATUS_META: Record<
   sent: { label: 'RANK UP!', Icon: Award },
 };
 
+const PROJECT_TYPES = [
+  'Custom Web App',
+  'Storefront / Landing Page',
+  'Backend / API',
+  'Bug Fix / Redesign',
+] as const;
+
 export const DialogueContactBox: React.FC = () => {
   const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
+  const [projectType, setProjectType] = useState<string>(PROJECT_TYPES[0]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -75,6 +83,7 @@ export const DialogueContactBox: React.FC = () => {
 
   const handleReset = () => {
     audio.playConfirm();
+    setProjectType(PROJECT_TYPES[0]);
     setName('');
     setEmail('');
     setMessage('');
@@ -118,7 +127,8 @@ export const DialogueContactBox: React.FC = () => {
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
-          subject: 'Persona Portfolio Social Link',
+          projectType,
+          subject: `[${projectType}] Portfolio Inquiry from ${trimmedName}`,
           message: trimmedMessage,
         }),
       });
@@ -275,6 +285,42 @@ export const DialogueContactBox: React.FC = () => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* Quick Project-Type Selector Chips */}
+            <div>
+              <span
+                className="font-mono-hud mb-1.5 block text-xs font-bold uppercase tracking-wider"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {isPersonaMode ? 'MISSION TYPE' : 'Project Type'}
+              </span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Project Type">
+                {PROJECT_TYPES.map((type) => {
+                  const selected = projectType === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onMouseEnter={() => audio.playTick()}
+                      onClick={() => {
+                        audio.playTick();
+                        setProjectType(type);
+                      }}
+                      className="persona-btn px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                      style={{
+                        background: selected ? 'var(--accent-primary)' : 'var(--bg-elevated)',
+                        color: selected ? 'var(--text-on-accent)' : 'var(--text-primary)',
+                        border: `1.5px solid ${selected ? 'var(--border-sharp)' : 'var(--border-subtle)'}`,
+                      }}
+                    >
+                      {type}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
@@ -297,7 +343,7 @@ export const DialogueContactBox: React.FC = () => {
                       setFieldErrors((prev) => ({ ...prev, name: undefined }));
                     }
                   }}
-                  placeholder="Makoto Yuki"
+                  placeholder={isPersonaMode ? 'Makoto Yuki' : 'Alex Rivera'}
                   aria-invalid={Boolean(fieldErrors.name)}
                   className="w-full rounded-none px-3.5 py-2.5 text-sm font-medium"
                   style={{
@@ -387,7 +433,7 @@ export const DialogueContactBox: React.FC = () => {
                     setFieldErrors((prev) => ({ ...prev, message: undefined }));
                   }
                 }}
-                placeholder="Share details about the role, internship, or project..."
+                placeholder="Tell me about your web app, storefront, rough timeline, or goals..."
                 aria-invalid={Boolean(fieldErrors.message)}
                 className="w-full resize-y rounded-none px-3.5 py-2.5 text-sm font-medium"
                 style={{

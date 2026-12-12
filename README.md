@@ -1,26 +1,31 @@
-# Alcaeus Lucero — Persona 3 / 4 / 5 Developer Portfolio
+# Alcaeus Lucero — Freelance Full-Stack & Web Systems Portfolio
 
-Interactive developer portfolio built with **React, Vite, TypeScript, Tailwind CSS, Framer Motion, and Lucide React**, featuring live theme switching across **Persona 3 (Dark Hour / Reload)**, **Persona 4 (Midnight Channel / Golden)**, and **Persona 5 (Metaverse / Royal)**.
+Interactive developer portfolio built with **React, Vite, TypeScript, Tailwind CSS v4, Framer Motion, and Lucide React**. Defaults to a calm, client-friendly **Clean Studio** layout (Light & Dark) with an optional **UI Lab · Persona** mode showcasing a live CSS-token design system across **Persona 3 (Reload)**, **Persona 4 (Golden)**, and **Persona 5 (Royal)**.
 
-**Live site:** https://ymii1.github.io/Online-Portfolio/
+**Live Site:** https://ymii1.github.io/Online-Portfolio/
 
-## Features
+## Featured Live Projects
 
-- **Velvet Theme Switcher (`P3` / `P4` / `P5`):** Live CSS variable theme switching persisted in `localStorage` with a Framer Motion diagonal wipe transition, plus an optional P4 CRT scanlines toggle and Web Audio API RPG SFX toggle (muted by default).
-- **Live Persona HUD:** Real-time local date, day of week, time-of-day indicator (`Morning`, `Afternoon`, `Evening`, `Dark Hour`), and dynamic lunar Moon Phase icon.
-- **Keyboard-Navigable Command Menu:** Arrow-key + `Enter` navigation (`STATUS`, `SKILLS`, `MISSIONS`, `SOCIAL LINKS`) with responsive mobile Persona drawer.
-- **5-Axis Social Stats Radar:** Interactive SVG radar chart (`Backend`, `Frontend`, `Databases`, `System Design`, `UI/UX`) that morphs per theme with hover/focus tooltips.
-- **Skills Compendium:** Filterable RPG skill cards with Lucide icons, category tabs, and animated proficiency gauges.
-- **Missions Showcase & Briefing Modal:** Skewed card deck for **PrintPro**, **ISKOnek SIS**, **GrowBit**, **FitFuel**, and **QuickCart** with interactive Mission Briefing modals.
-- **Social Links & Dialogue Box Contact Form:** Confidant rank cards paired with an in-game Persona dialogue contact form featuring client-side validation and a typewriter confirmation message.
+- **PrintPro — B2B Commercial Print Order Management System** · [Live Demo](http://printproshop.onlinewebshop.net) · [GitHub](https://github.com/ymii1/PrintPro)
+- **QuickCart — Online Grocery Storefront & Delivery App** · [Live Demo](https://quickcartapp.vercel.app/)
+- **FitFuel — Nutrition & Meal Tracking App** · [Live Demo](https://ymii1.github.io/FitFuel/) · [GitHub](https://github.com/ymii1/FitFuel)
+- **ISKOnek SIS — Student Information System** · [GitHub](https://github.com/riyakko/Iskonek)
+- **GrowBit — Gamified Habit Tracker** · [GitHub](https://github.com/shawnlauren/GrowBit)
+
+## Key Features
+
+- **Calm Clean Mode (Light & Dark):** Low-fatigue editorial portfolio with a generative 3D dot-wave canvas backdrop, draggable 3D tech cube, 3D tilt-glare project cards, WebP-optimized thumbnails, and a 4-step **How We Work Together** freelance workflow.
+- **Interactive UI Engineering Lab (`UI Lab · Persona`):** Opt-in live theme engine switching between **P3**, **P4**, and **P5** via CSS custom properties (`data-theme`), eye-comfort scrims, custom pointer-tracked reticles, Major Arcana 3D Tarot flip cards, a Calling Card resume modal with one-click pitch copy, and synthesized Web Audio UI SFX (muted by default, toggleable in both Clean and Persona modes).
+- **Tutong & Shadow Companions:** Dual roaming, carryable pixel-art void cats with 19 animation frames (blinking, tail swishes, breathing naps, pre-pounce wiggles, hops, belly-up flops, stretches, and grooming), plus era-specific P3/P4/P5 pixel accessories and hidden Easter eggs.
+- **Verified Credential & ATS Resume:** Displays **PMI Project Management Ready®** with direct Credly verification plus a crisp 1-page ATS PDF resume (`public/Alcaeus_Lucero_ATS_Resume.pdf`).
+- **Performance Optimized:** Zero-rerender DOM transforms for 60fps animations, lazy-loaded Persona chunks, vendor bundle splitting, and preloaded WebP project screenshots.
 
 ## Editing Portfolio Content
 
-All copy, stats, skills, projects, and links are centralized in `src/data/`:
+All copy, stats, skills, certifications, workflow steps, social links, and projects are centralized in `src/data/`:
 
-- `src/data/profile.ts` — Name, bio, portrait slot, resume path, 5-axis Social Stats, experience/education, and Social Links
-- `src/data/skills.ts` — Filterable tech stack compendium
-- `src/data/projects.ts` — Mission cards, overviews, features, and GitHub / Live Demo URLs
+- `src/data/profile.ts` — Name, bio, availability, 5-axis Core Parameters, skills, PMI certification, 4-step client workflow, and contact/social links
+- `src/data/projects.ts` — Featured projects, tech stacks, objectives, WebP screenshots, and GitHub / Live Demo URLs
 
 ## Local Development
 
@@ -43,4 +48,4 @@ npm run preview
 
 ## GitHub Pages Deployment
 
-Push to `main` to trigger `.github/workflows/deploy.yml` (set **Settings → Pages → Source** to **GitHub Actions** once).
+Pushing to `main` automatically builds and deploys via `.github/workflows/deploy.yml`.

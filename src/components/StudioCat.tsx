@@ -1758,6 +1758,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
 };
 
 interface StudioCatProps {
+  hidden?: boolean;
+  onHideAll?: () => void;
   crownUnlocked?: boolean;
   zoomiesSignal?: number;
   tutongZoomiesSignal?: number;
@@ -1767,6 +1769,8 @@ interface StudioCatProps {
 }
 
 export const StudioCat: React.FC<StudioCatProps> = ({
+  hidden: controlledHidden,
+  onHideAll,
   crownUnlocked = false,
   zoomiesSignal = 0,
   tutongZoomiesSignal = 0,
@@ -1775,14 +1779,20 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   onSecretPetMilestone,
 }) => {
   const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
-  const [hidden, setHidden] = useState(false);
+  const [internalHidden, setInternalHidden] = useState(false);
   const [petCount, setPetCount] = useState(0);
   const [activeSpeaker, setActiveSpeaker] = useState<CatId | null>(null);
 
   const tutongXRef = useRef<number>(180);
   const shadowXRef = useRef<number>(300);
 
-  if (hidden) return null;
+  const isHidden = controlledHidden ?? internalHidden;
+  const handleHideAll = () => {
+    if (onHideAll) onHideAll();
+    else setInternalHidden(true);
+  };
+
+  if (isHidden) return null;
 
   const personaEra: PersonaEra | null = isPersonaMode ? (theme as PersonaEra) : null;
 
@@ -1809,7 +1819,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         activeSpeaker={activeSpeaker}
         onClaimSpeech={setActiveSpeaker}
         onPetIncrement={handlePetIncrement}
-        onHideAll={() => setHidden(true)}
+        onHideAll={handleHideAll}
         reducedMotion={reducedMotion}
         onPlayTick={audio.playTick}
         onPlaySlash={audio.playSlash}
@@ -1829,7 +1839,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         activeSpeaker={activeSpeaker}
         onClaimSpeech={setActiveSpeaker}
         onPetIncrement={handlePetIncrement}
-        onHideAll={() => setHidden(true)}
+        onHideAll={handleHideAll}
         reducedMotion={reducedMotion}
         onPlayTick={audio.playTick}
         onPlaySlash={audio.playSlash}
