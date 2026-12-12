@@ -214,38 +214,62 @@ export const MissionBriefingModal: React.FC<MissionBriefingModalProps> = ({
               className="mt-6 flex flex-wrap items-center gap-3 pt-5"
               style={{ borderTop: '2px solid var(--border-subtle)' }}
             >
-              <a
-                href={mission.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onMouseEnter={() => audio.playTick()}
-                onClick={() => audio.playConfirm()}
-                className="persona-btn persona-active-frame inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase"
-                style={{
-                  background: 'var(--accent-primary)',
-                  color: 'var(--text-on-accent)',
-                }}
-              >
-                <Github className="h-4 w-4" />
-                GitHub Repo
-              </a>
+              {mission.liveDemoUrl && (
+                <a
+                  href={mission.liveDemoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onMouseEnter={() => audio.playTick()}
+                  onClick={() => audio.playConfirm()}
+                  className="persona-btn persona-active-frame inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase"
+                  style={{
+                    background: 'var(--accent-primary)',
+                    color: 'var(--text-on-accent)',
+                  }}
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Live Demo
+                </a>
+              )}
 
-              <a
-                href={mission.liveDemoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onMouseEnter={() => audio.playTick()}
-                onClick={() => audio.playConfirm()}
-                className="persona-btn inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase"
-                style={{
-                  background: 'var(--bg-elevated)',
-                  color: 'var(--text-primary)',
-                  border: '2px solid var(--border-sharp)',
-                }}
-              >
-                <ExternalLink className="h-4 w-4" />
-                Live Demo
-              </a>
+              {mission.githubUrl ? (
+                <a
+                  href={mission.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onMouseEnter={() => audio.playTick()}
+                  onClick={() => audio.playConfirm()}
+                  className={`persona-btn inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase ${
+                    mission.liveDemoUrl ? '' : 'persona-active-frame'
+                  }`}
+                  style={
+                    mission.liveDemoUrl
+                      ? {
+                          background: 'var(--bg-elevated)',
+                          color: 'var(--text-primary)',
+                          border: '2px solid var(--border-sharp)',
+                        }
+                      : {
+                          background: 'var(--accent-primary)',
+                          color: 'var(--text-on-accent)',
+                        }
+                  }
+                >
+                  <Github className="h-4 w-4" />
+                  GitHub Repo
+                </a>
+              ) : (
+                <span
+                  className="font-mono-hud inline-flex items-center px-3 py-2 text-xs font-medium uppercase tracking-wider"
+                  style={{
+                    background: 'var(--bg-elevated)',
+                    color: 'var(--text-muted)',
+                    border: '1px solid var(--border-subtle)',
+                  }}
+                >
+                  Private / Team Repository
+                </span>
+              )}
             </div>
           </motion.div>
         </motion.div>

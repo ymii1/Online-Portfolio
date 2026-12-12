@@ -12,8 +12,8 @@ export interface ProjectMission {
   objectives: string[];
   techStack: string[];
   image?: string;
-  githubUrl: string;
-  liveDemoUrl: string;
+  githubUrl?: string;
+  liveDemoUrl?: string;
 }
 
 export const PROJECTS: ProjectMission[] = [
@@ -24,20 +24,20 @@ export const PROJECTS: ProjectMission[] = [
     codename: 'OP // CHROMATIC PRESS',
     rank: 'S-RANK',
     status: 'CLEARED',
-    target: 'Custom Print Production & Storefront Ops',
-    title: 'PrintPro',
-    role: 'Full-Stack & Brand Systems',
+    target: 'B2B Commercial Print Operations',
+    title: 'PrintPro — B2B Commercial Print Order Management System',
+    role: 'Full-Stack & Backend Systems',
     briefing:
-      'End-to-end digital storefront and order workflow engineered for custom print production.',
+      'Full-stack B2B commercial print ordering and production platform featuring a dynamic tiered quote calculator, proof upload & client approval workflow, printable job tickets, client credits/subscriptions, and a role-based admin analytics dashboard.',
     objectives: [
-      'Streamlined custom job intake and asset handoff',
-      'Structured order-state tracking across customer and admin views',
-      'Cohesive brand visuals and responsive layout architecture',
+      'Dynamic tiered quote calculator and RESTful JSON API powered by PHP (PDO) & MySQL',
+      'Proof upload, client approval workflow, and printable production job tickets',
+      'Client credits/subscriptions and role-based Chart.js admin analytics dashboard',
     ],
-    techStack: ['PHP', 'JavaScript', 'HTML/CSS', 'MySQL'],
+    techStack: ['PHP (PDO)', 'MySQL', 'JavaScript', 'Bootstrap 5', 'Chart.js', 'RESTful JSON API'],
     image: './PrintProSS.png',
-    githubUrl: 'https://github.com/Haru0117/printpro',
-    liveDemoUrl: 'https://github.com/Haru0117/printpro',
+    githubUrl: 'https://github.com/ymii1/PrintPro',
+    liveDemoUrl: 'http://printproshop.onlinewebshop.net',
   },
   {
     id: 'iskonek-sis',
@@ -58,7 +58,6 @@ export const PROJECTS: ProjectMission[] = [
     ],
     techStack: ['Java', 'PHP', 'MySQL', 'JavaScript', 'HTML/CSS'],
     githubUrl: 'https://github.com/riyakko/Iskonek',
-    liveDemoUrl: 'https://github.com/riyakko/Iskonek',
   },
   {
     id: 'growbit',
@@ -80,7 +79,6 @@ export const PROJECTS: ProjectMission[] = [
     techStack: ['JavaScript', 'HTML/CSS', 'PHP', 'MySQL'],
     image: './GrowbitSS.png',
     githubUrl: 'https://github.com/shawnlauren/GrowBit',
-    liveDemoUrl: 'https://github.com/shawnlauren/GrowBit',
   },
   {
     id: 'fitfuel',
@@ -102,7 +100,6 @@ export const PROJECTS: ProjectMission[] = [
     techStack: ['JavaScript', 'PHP', 'HTML/CSS', 'MySQL'],
     image: './FitFuelSS.png',
     githubUrl: 'https://github.com/ymii1/FitFuel',
-    liveDemoUrl: 'https://github.com/ymii1/FitFuel',
   },
   {
     id: 'quickcart',
@@ -123,7 +120,6 @@ export const PROJECTS: ProjectMission[] = [
     ],
     techStack: ['JavaScript', 'PHP', 'MySQL', 'HTML/CSS'],
     image: './QuickCartSS.png',
-    githubUrl: 'https://github.com/ymii1',
     liveDemoUrl: 'https://quickcartapp.vercel.app/',
   },
 ];

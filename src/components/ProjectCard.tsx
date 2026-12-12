@@ -181,6 +181,17 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
             ) : (
               <MissionFallbackVisual mission={mission} />
             )}
+            {mission.liveDemoUrl && (
+              <span
+                className="font-mono-hud absolute right-2.5 top-2.5 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase shadow-sm"
+                style={{
+                  background: 'var(--accent-primary)',
+                  color: 'var(--text-on-accent)',
+                }}
+              >
+                Live Demo
+              </span>
+            )}
           </div>
 
           <div className="flex flex-1 flex-col justify-between p-5">
@@ -317,7 +328,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
                   {mission.role}
                 </p>
                 <p
-                  className="mt-2.5 text-sm leading-relaxed"
+                  className="mt-2.5 line-clamp-3 text-sm leading-relaxed"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {mission.briefing}
