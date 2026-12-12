@@ -1,20 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, Sparkles, X } from 'lucide-react';
 import { usePersonaTheme } from '../context/ThemeContext';
+import { PROFILE } from '../data/profile';
 import { PersonaHud } from './PersonaHud';
 
 export interface NavItem {
   id: 'status' | 'skills' | 'missions' | 'social';
   label: string;
+  cleanLabel: string;
   keyHint: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'status', label: 'STATUS', keyHint: '01' },
-  { id: 'skills', label: 'SKILLS', keyHint: '02' },
-  { id: 'missions', label: 'MISSIONS', keyHint: '03' },
-  { id: 'social', label: 'SOCIAL LINKS', keyHint: '04' },
+  { id: 'status', label: 'STATUS', cleanLabel: 'About', keyHint: '01' },
+  { id: 'skills', label: 'SKILLS', cleanLabel: 'Skills', keyHint: '02' },
+  { id: 'missions', label: 'MISSIONS', cleanLabel: 'Projects', keyHint: '03' },
+  { id: 'social', label: 'SOCIAL LINKS', cleanLabel: 'Contact', keyHint: '04' },
 ];
 
 interface CommandNavProps {
@@ -23,7 +25,7 @@ interface CommandNavProps {
 }
 
 export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigate }) => {
-  const { theme, reducedMotion, audio } = usePersonaTheme();
+  const { theme, isPersonaMode, togglePersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const desktopBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -79,74 +81,142 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
 
   return (
     <header
-      className="sticky top-2 z-50 w-full"
+      className={`sticky z-50 w-full ${isPersonaMode ? 'top-2' : 'top-0'}`}
       style={{
         background: 'var(--header-bg)',
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        borderBottom: '2px solid var(--border-sharp)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        borderBottom: isPersonaMode ? '2px solid var(--border-sharp)' : '1px solid var(--border-subtle)',
       }}
     >
       <div className="p4-stripe-bar" aria-hidden="true" />
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 pb-3 pt-4 sm:px-6">
-        <PersonaHud />
-
-        {/* Desktop Command Menu */}
-        <nav aria-label="Command Menu" className="hidden lg:block">
-          <ul role="menubar" aria-orientation="horizontal" className="flex items-center gap-2">
-            {NAV_ITEMS.map((item, idx) => {
-              const isActive = activeSection === item.id;
-              return (
-                <li key={item.id} role="none">
-                  <button
-                    ref={(el) => {
-                      desktopBtnRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    role="menuitem"
-                    aria-current={isActive ? 'page' : undefined}
-                    tabIndex={focusedIndex === idx ? 0 : -1}
-                    onMouseEnter={() => audio.playTick()}
-                    onFocus={() => setFocusedIndex(idx)}
-                    onKeyDown={(e) => handleMenuKeyDown(e, idx, desktopBtnRefs)}
-                    onClick={() => handleSelect(item.id)}
-                    className={`persona-btn relative flex items-center gap-2 px-4 py-2 font-display text-base tracking-wider uppercase cursor-pointer ${
-                      isActive ? 'persona-active-frame' : ''
-                    } ${!reducedMotion ? '-skew-x-12 hover:-translate-y-0.5' : ''}`}
-                    style={{
-                      background: isActive ? 'var(--accent-primary)' : 'var(--surface-panel)',
-                      color: isActive ? 'var(--text-on-accent)' : 'var(--text-primary)',
-                      borderColor: isActive ? undefined : 'var(--border-subtle)',
-                      borderWidth: isActive ? undefined : '2px',
-                      borderStyle: 'solid',
-                    }}
-                  >
-                    <span
-                      className={`font-mono-hud text-[10px] font-bold opacity-85 ${
-                        !reducedMotion ? 'skew-x-12' : ''
-                      }`}
-                    >
-                      {item.keyHint}
-                    </span>
-                    <span className={!reducedMotion ? 'skew-x-12' : ''}>{item.label}</span>
-                    {isActive && theme !== 'p5' && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-1 left-2 right-2 h-[3px]"
-                        style={{ background: 'var(--accent-secondary)' }}
-                      />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <p
-            className="font-mono-hud mt-1 text-right text-[10px] tracking-wider"
-            style={{ color: 'var(--text-muted)' }}
+      <div
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 ${
+          isPersonaMode ? 'pb-3 pt-4' : 'h-16'
+        }`}
+      >
+        {isPersonaMode ? (
+          <PersonaHud />
+        ) : (
+          <a
+            href="#status"
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelect('status');
+            }}
+            className="text-base font-bold tracking-tight"
+            style={{ color: 'var(--text-primary)' }}
           >
-            USE ← / → ARROWS + ENTER
-          </p>
+            {PROFILE.name}
+          </a>
+        )}
+
+        {/* Desktop Nav */}
+        <nav aria-label={isPersonaMode ? 'Command Menu' : 'Primary Navigation'} className="hidden lg:flex lg:items-center lg:gap-4">
+          {isPersonaMode ? (
+            <div>
+              <ul role="menubar" aria-orientation="horizontal" className="flex items-center gap-2">
+                {NAV_ITEMS.map((item, idx) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <li key={item.id} role="none">
+                      <button
+                        ref={(el) => {
+                          desktopBtnRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        role="menuitem"
+                        aria-current={isActive ? 'page' : undefined}
+                        tabIndex={focusedIndex === idx ? 0 : -1}
+                        onMouseEnter={() => audio.playTick()}
+                        onFocus={() => setFocusedIndex(idx)}
+                        onKeyDown={(e) => handleMenuKeyDown(e, idx, desktopBtnRefs)}
+                        onClick={() => handleSelect(item.id)}
+                        className={`persona-btn relative flex items-center gap-2 px-4 py-2 font-display text-base tracking-wider uppercase cursor-pointer ${
+                          isActive ? 'persona-active-frame' : ''
+                        } ${!reducedMotion ? '-skew-x-12 hover:-translate-y-0.5' : ''}`}
+                        style={{
+                          background: isActive ? 'var(--accent-primary)' : 'var(--surface-panel)',
+                          color: isActive ? 'var(--text-on-accent)' : 'var(--text-primary)',
+                          borderColor: isActive ? undefined : 'var(--border-subtle)',
+                          borderWidth: isActive ? undefined : '2px',
+                          borderStyle: 'solid',
+                        }}
+                      >
+                        <span
+                          className={`font-mono-hud text-[10px] font-bold opacity-85 ${
+                            !reducedMotion ? 'skew-x-12' : ''
+                          }`}
+                        >
+                          {item.keyHint}
+                        </span>
+                        <span className={!reducedMotion ? 'skew-x-12' : ''}>{item.label}</span>
+                        {isActive && theme !== 'p5' && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute -bottom-1 left-2 right-2 h-[3px]"
+                            style={{ background: 'var(--accent-secondary)' }}
+                          />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p
+                className="font-mono-hud mt-1 text-right text-[10px] tracking-wider"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                USE ← / → ARROWS + ENTER
+              </p>
+            </div>
+          ) : (
+            <>
+              <ul role="menubar" aria-orientation="horizontal" className="flex items-center gap-1">
+                {NAV_ITEMS.map((item, idx) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <li key={item.id} role="none">
+                      <button
+                        ref={(el) => {
+                          desktopBtnRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        role="menuitem"
+                        aria-current={isActive ? 'page' : undefined}
+                        tabIndex={focusedIndex === idx ? 0 : -1}
+                        onFocus={() => setFocusedIndex(idx)}
+                        onKeyDown={(e) => handleMenuKeyDown(e, idx, desktopBtnRefs)}
+                        onClick={() => handleSelect(item.id)}
+                        className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer"
+                        style={{
+                          background: isActive ? 'var(--bg-elevated)' : 'transparent',
+                          color: isActive ? 'var(--accent-primary)' : 'var(--text-muted)',
+                        }}
+                      >
+                        {item.cleanLabel}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <button
+                type="button"
+                onClick={togglePersonaMode}
+                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                style={{
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+                title="Try interactive Persona 3 / 4 / 5 RPG showcase theme"
+              >
+                <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--accent-primary)' }} />
+                Persona Mode
+              </button>
+            </>
+          )}
         </nav>
 
         {/* Mobile Drawer Trigger */}
@@ -158,34 +228,34 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
           }}
           aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={drawerOpen}
-          className="persona-btn flex h-11 w-11 items-center justify-center lg:hidden cursor-pointer"
+          className="persona-btn flex h-10 w-10 items-center justify-center lg:hidden cursor-pointer"
           style={{
-            background: 'var(--accent-primary)',
-            color: 'var(--text-on-accent)',
-            border: '2px solid var(--border-sharp)',
+            background: isPersonaMode ? 'var(--accent-primary)' : 'var(--bg-surface)',
+            color: isPersonaMode ? 'var(--text-on-accent)' : 'var(--text-primary)',
+            border: `1.5px solid ${isPersonaMode ? 'var(--border-sharp)' : 'var(--border-subtle)'}`,
           }}
         >
           {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Persona Drawer */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {drawerOpen && (
           <motion.div
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: 0.16 }}
             className="lg:hidden px-4 pb-5 pt-3"
             style={{
               background: 'var(--bg-surface)',
-              borderTop: '2px solid var(--border-sharp)',
-              borderBottom: '4px solid var(--accent-primary)',
+              borderTop: '1px solid var(--border-subtle)',
+              borderBottom: isPersonaMode ? '4px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
             }}
           >
-            <nav aria-label="Mobile Command Menu">
-              <ul role="menu" className="flex flex-col gap-2.5">
+            <nav aria-label="Mobile Navigation">
+              <ul role="menu" className="flex flex-col gap-2">
                 {NAV_ITEMS.map((item, idx) => {
                   const isActive = activeSection === item.id;
                   return (
@@ -198,21 +268,21 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
                         role="menuitem"
                         onKeyDown={(e) => handleMenuKeyDown(e, idx, mobileBtnRefs)}
                         onClick={() => handleSelect(item.id)}
-                        className={`persona-btn flex min-h-[44px] w-full items-center justify-between px-4 py-2.5 text-left font-display text-xl tracking-wider cursor-pointer ${
-                          isActive ? 'persona-active-frame' : ''
+                        className={`persona-btn flex min-h-[44px] w-full items-center justify-between px-4 py-2.5 text-left cursor-pointer ${
+                          isPersonaMode ? 'font-display text-xl tracking-wider' : 'text-sm font-semibold'
                         }`}
                         style={{
                           background: isActive ? 'var(--accent-primary)' : 'var(--bg-elevated)',
                           color: isActive ? 'var(--text-on-accent)' : 'var(--text-primary)',
-                          borderColor: isActive ? undefined : 'var(--border-subtle)',
-                          borderWidth: isActive ? undefined : '2px',
-                          borderStyle: 'solid',
+                          border: isPersonaMode ? '2px solid var(--border-sharp)' : '1px solid var(--border-subtle)',
                         }}
                       >
-                        <span>{item.label}</span>
-                        <span className="font-mono-hud text-xs font-bold opacity-85">
-                          {item.keyHint}
-                        </span>
+                        <span>{isPersonaMode ? item.label : item.cleanLabel}</span>
+                        {isPersonaMode && (
+                          <span className="font-mono-hud text-xs font-bold opacity-85">
+                            {item.keyHint}
+                          </span>
+                        )}
                       </button>
                     </li>
                   );

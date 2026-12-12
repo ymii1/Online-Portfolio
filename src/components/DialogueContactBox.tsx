@@ -32,7 +32,7 @@ const AVATAR_STATUS_META: Record<
 };
 
 export const DialogueContactBox: React.FC = () => {
-  const { reducedMotion, audio } = usePersonaTheme();
+  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -44,8 +44,8 @@ export const DialogueContactBox: React.FC = () => {
   const { displayed, isTyping, skip } = useTypewriter({
     text: activePrompt,
     speedMs: 18,
-    reducedMotion,
-    onChar: audio.playBlip,
+    reducedMotion: reducedMotion || !isPersonaMode,
+    onChar: isPersonaMode ? audio.playBlip : undefined,
   });
 
   // Allow pressing Space outside inputs/textareas to skip typewriter to full text
@@ -139,92 +139,103 @@ export const DialogueContactBox: React.FC = () => {
   const { label: avatarStatusLabel, Icon: AvatarIcon } = AVATAR_STATUS_META[dialogueState];
 
   return (
-    <div className="relative pt-5">
-      {/* Angled Speaker Nameplate */}
-      <div
-        className="persona-badge persona-active-frame absolute left-4 top-0 z-10 px-4 py-1 text-xs sm:text-sm"
-      >
-        <span>{PROFILE.dialogue.speaker}</span>
-      </div>
+    <div className={`relative ${isPersonaMode ? 'pt-5' : ''}`}>
+      {/* Angled Speaker Nameplate (Persona Mode only) */}
+      {isPersonaMode && (
+        <div className="persona-badge persona-active-frame absolute left-4 top-0 z-10 px-4 py-1 text-xs sm:text-sm">
+          <span>{PROFILE.dialogue.speaker}</span>
+        </div>
+      )}
 
-      <div className="persona-panel p-5 pt-8 sm:p-7 sm:pt-9">
-        {/* Persona Speech Header: Reactive Status Avatar + Typewriter Prompt */}
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Dialogue prompt box. Click or press Space to skip typewriter animation."
-          onClick={() => isTyping && skip()}
-          onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.code === 'Space') && isTyping) {
-              e.preventDefault();
-              skip();
-            }
-          }}
-          className="mb-6 flex flex-col gap-4 border-2 p-4 sm:flex-row sm:items-center cursor-pointer"
-          style={{
-            background: 'var(--bg-elevated)',
-            borderColor: 'var(--border-sharp)',
-          }}
-        >
-          {/* Era-Styled Reactive Status Avatar Frame */}
-          <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:gap-1.5">
-            <div
-              className="persona-active-frame flex h-14 w-14 items-center justify-center"
-              style={{
-                background:
-                  dialogueState === 'error' || dialogueState === 'sent'
-                    ? 'var(--accent-primary)'
-                    : 'var(--bg-surface)',
-                color:
-                  dialogueState === 'error' || dialogueState === 'sent'
-                    ? 'var(--text-on-accent)'
-                    : 'var(--text-primary)',
-              }}
-            >
-              <AvatarIcon className="h-6 w-6" />
-            </div>
-            <span
-              className="font-mono-hud text-[10px] font-bold tracking-wider uppercase"
-              style={{ color: 'var(--text-highlight)' }}
-            >
-              {avatarStatusLabel}
-            </span>
-          </div>
-
-          {/* Typewriter Speech Text */}
-          <div className="min-w-0 flex-1" aria-live="polite">
-            <p
-              className="min-h-[3rem] text-sm sm:text-base font-medium leading-relaxed"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              “{displayed}”
-              {isTyping && (
-                <span
-                  aria-hidden="true"
-                  className="ml-1 inline-block h-4 w-2 align-middle animate-pulse"
-                  style={{ background: 'var(--accent-primary)' }}
-                />
-              )}
-            </p>
-            <div className="mt-1.5 flex items-center justify-between gap-2">
-              <span
-                className="font-mono-hud text-[10px] uppercase tracking-wider"
-                style={{ color: 'var(--text-muted)' }}
+      <div className={`persona-panel ${isPersonaMode ? 'p-5 pt-8 sm:p-7 sm:pt-9' : 'p-6 sm:p-7'}`}>
+        {/* Persona Speech Header (Persona Mode) vs. Calm Intro (Clean Mode) */}
+        {isPersonaMode ? (
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Dialogue prompt box. Click or press Space to skip typewriter animation."
+            onClick={() => isTyping && skip()}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.code === 'Space') && isTyping) {
+                e.preventDefault();
+                skip();
+              }
+            }}
+            className="mb-6 flex flex-col gap-4 border-2 p-4 sm:flex-row sm:items-center cursor-pointer"
+            style={{
+              background: 'var(--bg-elevated)',
+              borderColor: 'var(--border-sharp)',
+            }}
+          >
+            {/* Era-Styled Reactive Status Avatar Frame */}
+            <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:gap-1.5">
+              <div
+                className="persona-active-frame flex h-14 w-14 items-center justify-center"
+                style={{
+                  background:
+                    dialogueState === 'error' || dialogueState === 'sent'
+                      ? 'var(--accent-primary)'
+                      : 'var(--bg-surface)',
+                  color:
+                    dialogueState === 'error' || dialogueState === 'sent'
+                      ? 'var(--text-on-accent)'
+                      : 'var(--text-primary)',
+                }}
               >
-                {isTyping ? 'CLICK OR PRESS SPACE TO SKIP' : 'READY FOR INPUT'}
-              </span>
+                <AvatarIcon className="h-6 w-6" />
+              </div>
               <span
-                aria-hidden="true"
-                className={`inline-flex items-center font-mono-hud text-xs font-bold ${
-                  !reducedMotion ? 'animate-pulse' : ''
-                }`}
+                className="font-mono-hud text-[10px] font-bold tracking-wider uppercase"
                 style={{ color: 'var(--text-highlight)' }}
               >
-                NEXT <ChevronRight className="h-4 w-4" />
+                {avatarStatusLabel}
               </span>
             </div>
+
+            {/* Typewriter Speech Text */}
+            <div className="min-w-0 flex-1" aria-live="polite">
+              <p
+                className="min-h-[3rem] text-sm sm:text-base font-medium leading-relaxed"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                “{displayed}”
+                {isTyping && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-1 inline-block h-4 w-2 align-middle animate-pulse"
+                    style={{ background: 'var(--accent-primary)' }}
+                  />
+                )}
+              </p>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <span
+                  className="font-mono-hud text-[10px] uppercase tracking-wider"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {isTyping ? 'CLICK OR PRESS SPACE TO SKIP' : 'READY FOR INPUT'}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex items-center font-mono-hud text-xs font-bold ${
+                    !reducedMotion ? 'animate-pulse' : ''
+                  }`}
+                  style={{ color: 'var(--text-highlight)' }}
+                >
+                  NEXT <ChevronRight className="h-4 w-4" />
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mb-5">
+            <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              Send a Project Brief
+            </h3>
+            <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
+              Share what you need built or improved and I'll reply with a timeline and estimate.
+            </p>
+          </div>
+        )}
 
         {/* Mission Sent Celebratory State vs. Interactive Form */}
         {dialogueState === 'sent' ? (

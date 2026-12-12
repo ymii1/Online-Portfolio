@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, usePersonaTheme } from './context/ThemeContext';
 import { PersonaBackdrop } from './components/PersonaBackdrop';
 import { LevelProgress } from './components/LevelProgress';
 import { CommandNav, NAV_ITEMS, NavItem } from './components/CommandNav';
@@ -14,6 +14,7 @@ import { ThemeTransitionOverlay } from './components/ThemeTransitionOverlay';
 import { PROFILE } from './data/profile';
 
 const PortfolioShell: React.FC = () => {
+  const { isPersonaMode } = usePersonaTheme();
   const [activeSection, setActiveSection] = useState<NavItem['id']>('status');
 
   const navigateTo = useCallback((id: NavItem['id']) => {
@@ -62,16 +63,12 @@ const PortfolioShell: React.FC = () => {
         SKIP TO CONTENT
       </a>
 
-      {/* Top Fixed Level-Up XP Scroll Progress Bar */}
-      <LevelProgress activeSection={activeSection} />
+      {/* Persona-Only RPG Overlays (completely hidden in calm Clean Mode) */}
+      {isPersonaMode && <LevelProgress activeSection={activeSection} />}
+      {isPersonaMode && <PersonaCursor />}
+      {isPersonaMode && <PersonaBackdrop />}
 
-      {/* Custom Era Reticle Cursor (Desktop fine pointers only; disabled on touch & reduced motion) */}
-      <PersonaCursor />
-
-      {/* Full-bleed Persona Era Artwork + Ambient Motes / CRT / Parallax */}
-      <PersonaBackdrop />
-
-      {/* Sticky Navigation + Persistent Top-Left HUD */}
+      {/* Navigation (Clean minimalist studio bar by default, angled RPG Command Menu in Persona Mode) */}
       <CommandNav activeSection={activeSection} onNavigate={navigateTo} />
 
       {/* Core Sections */}
@@ -87,15 +84,15 @@ const PortfolioShell: React.FC = () => {
 
       {/* Footer */}
       <footer
-        className="relative z-10 py-6 pb-24 sm:pb-20"
+        className={`relative z-10 py-6 ${isPersonaMode ? 'pb-24 sm:pb-20' : 'pb-16 sm:pb-8'}`}
         style={{
-          borderTop: '2px solid var(--border-sharp)',
+          borderTop: '1px solid var(--border-subtle)',
           background: 'var(--bg-surface)',
         }}
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 font-mono-hud text-xs sm:px-6">
           <span style={{ color: 'var(--text-muted)' }}>
-            © 2026 {PROFILE.name.toUpperCase()} · {PROFILE.affiliation}
+            © 2026 {PROFILE.name} · {PROFILE.location}
           </span>
           <a
             href="#status"
@@ -106,15 +103,15 @@ const PortfolioShell: React.FC = () => {
             className="font-bold underline-offset-4 hover:underline"
             style={{ color: 'var(--text-primary)' }}
           >
-            RETURN TO TOP ↑
+            Back to top ↑
           </a>
         </div>
       </footer>
 
-      {/* Protagonist Vintage MP3 Player Mini-HUD (Bottom-Left) */}
-      <Mp3PlayerHUD />
+      {/* Protagonist Vintage MP3 Player Mini-HUD (Persona Mode only) */}
+      {isPersonaMode && <Mp3PlayerHUD />}
 
-      {/* Floating Velvet Era Switcher (Bottom-Right) & 3-Era Splash Overlay */}
+      {/* Clean "Persona Mode" toggle pill / Full Velvet Era Switcher */}
       <VelvetSwitcher />
       <ThemeTransitionOverlay />
     </div>

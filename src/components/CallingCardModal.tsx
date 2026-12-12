@@ -13,7 +13,7 @@ interface CallingCardModalProps {
 const RANSOM_TEXT = 'TAKE YOUR RESUME';
 
 export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClose }) => {
-  const { theme, reducedMotion, audio } = usePersonaTheme();
+  const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
 
   useEffect(() => {
     if (!open) return;
@@ -34,15 +34,21 @@ export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClos
 
   if (typeof document === 'undefined') return null;
 
-  const modeTag =
-    theme === 'p5'
+  const modeTag = !isPersonaMode
+    ? 'RESUME PREVIEW'
+    : theme === 'p5'
       ? 'PHANTOM CALLING CARD // CV'
       : theme === 'p3'
         ? 'REQUEST ARCHIVE // SEES DOSSIER'
         : 'BROADCAST INTEL // MIDNIGHT CHANNEL';
 
-  const headline =
-    theme === 'p3' ? 'REQUEST ARCHIVE' : theme === 'p4' ? 'BROADCAST INTEL' : RANSOM_TEXT;
+  const headline = !isPersonaMode
+    ? 'Resume Overview'
+    : theme === 'p3'
+      ? 'REQUEST ARCHIVE'
+      : theme === 'p4'
+        ? 'BROADCAST INTEL'
+        : RANSOM_TEXT;
 
   return createPortal(
     <AnimatePresence>

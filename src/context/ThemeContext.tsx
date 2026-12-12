@@ -1,10 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { PersonaAudioApi, usePersonaAudio } from '../hooks/usePersonaAudio';
 
-export type PersonaTheme = 'p3' | 'p4' | 'p5';
+export type PersonaEra = 'p3' | 'p4' | 'p5';
+export type PortfolioTheme = 'clean' | PersonaEra;
+export type PersonaTheme = PersonaEra; // backward-compatible alias for tracks/era maps
 
 export interface EraMeta {
-  id: PersonaTheme;
+  id: PortfolioTheme;
   shortLabel: string;
   eraName: string;
   subtitle: string;
@@ -12,14 +14,14 @@ export interface EraMeta {
   trackTitle: string;
 }
 
-export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
+export const PERSONA_ERAS: Record<PersonaEra, EraMeta> = {
   p3: {
     id: 'p3',
     shortLabel: 'P3',
     eraName: 'DARK HOUR',
     subtitle: 'Reload',
     splashText: 'DARK HOUR // 00:00',
-    trackTitle: 'NOW PLAYING // MASS DESTRUCTION (LO-FI)',
+    trackTitle: "NOW PLAYING // IT'S GOING DOWN NOW",
   },
   p4: {
     id: 'p4',
@@ -39,11 +41,22 @@ export const PERSONA_ERAS: Record<PersonaTheme, EraMeta> = {
   },
 };
 
+const CLEAN_META: EraMeta = {
+  id: 'clean',
+  shortLabel: 'CLEAN',
+  eraName: 'STUDIO',
+  subtitle: 'Calm Editorial',
+  splashText: 'STUDIO MODE',
+  trackTitle: '',
+};
+
 interface ThemeContextValue {
-  theme: PersonaTheme;
+  theme: PortfolioTheme;
+  isPersonaMode: boolean;
   eraMeta: EraMeta;
-  setTheme: (next: PersonaTheme) => void;
-  transitionTarget: PersonaTheme | null;
+  setTheme: (next: PortfolioTheme) => void;
+  togglePersonaMode: () => void;
+  transitionTarget: PersonaEra | null;
   crtEnabled: boolean;
   toggleCrt: () => void;
   reducedMotion: boolean;
@@ -52,24 +65,29 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function getInitialTheme(): PersonaTheme {
-  if (typeof window === 'undefined') return 'p5';
+function getInitialTheme(): PortfolioTheme {
+  if (typeof window === 'undefined') return 'clean';
   try {
     const saved = localStorage.getItem('persona-theme');
-    if (saved === 'p3' || saved === 'p4' || saved === 'p5') return saved;
+    if (saved === 'clean' || saved === 'p3' || saved === 'p4' || saved === 'p5') {
+      return saved;
+    }
   } catch {
     // ignore storage errors
   }
-  return 'p5';
+  return 'clean';
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<PersonaTheme>(getInitialTheme);
-  const [transitionTarget, setTransitionTarget] = useState<PersonaTheme | null>(null);
+  const [theme, setThemeState] = useState<PortfolioTheme>(getInitialTheme);
+  const [lastPersonaEra, setLastPersonaEra] = useState<PersonaEra>('p5');
+  const [transitionTarget, setTransitionTarget] = useState<PersonaEra | null>(null);
   const [crtEnabled, setCrtEnabled] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const audio = usePersonaAudio();
   const timersRef = useRef<number[]>([]);
+
+  const isPersonaMode = theme !== 'clean';
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -77,6 +95,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       localStorage.setItem('persona-theme', theme);
     } catch {
       // ignore storage errors
+    }
+    if (theme !== 'clean') {
+      setLastPersonaEra(theme);
     }
   }, [theme]);
 
@@ -95,15 +116,22 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const setTheme = useCallback(
-    (next: PersonaTheme) => {
+    (next: PortfolioTheme) => {
       if (next === theme) return;
 
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
+
+      // Switching back to Clean Mode is instant and calm (no loud splash)
+      if (next === 'clean') {
+        setTransitionTarget(null);
+        setThemeState('clean');
+        return;
+      }
+
       audio.playSlash();
 
       if (reducedMotion) {
-        // 150ms crossfade fallback under prefers-reduced-motion
         setTransitionTarget(next);
         const t1 = window.setTimeout(() => setThemeState(next), 75);
         const t2 = window.setTimeout(() => setTransitionTarget(null), 160);
@@ -111,7 +139,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return;
       }
 
-      // Full-screen era splash (640ms total), swapping data-theme at exact 100% coverage midpoint (320ms)
       setTransitionTarget(next);
       const tMid = window.setTimeout(() => {
         setThemeState(next);
@@ -124,6 +151,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [theme, reducedMotion, audio],
   );
 
+  const togglePersonaMode = useCallback(() => {
+    if (theme === 'clean') {
+      setTheme(lastPersonaEra);
+    } else {
+      setTheme('clean');
+    }
+  }, [theme, lastPersonaEra, setTheme]);
+
   const toggleCrt = useCallback(() => {
     audio.playTick();
     setCrtEnabled((prev) => !prev);
@@ -133,8 +168,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ThemeContext.Provider
       value={{
         theme,
-        eraMeta: PERSONA_ERAS[theme],
+        isPersonaMode,
+        eraMeta: theme === 'clean' ? CLEAN_META : PERSONA_ERAS[theme],
         setTheme,
+        togglePersonaMode,
         transitionTarget,
         crtEnabled,
         toggleCrt,

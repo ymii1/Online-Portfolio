@@ -5,8 +5,8 @@ const INTERACTIVE_SELECTOR =
   'a, button, input, textarea, select, [role="button"], .persona-card';
 
 export const PersonaCursor: React.FC = () => {
-  const { theme, reducedMotion } = usePersonaTheme();
-  const [domTheme, setDomTheme] = useState<PersonaTheme>(theme);
+  const { theme, isPersonaMode, reducedMotion } = usePersonaTheme();
+  const [domTheme, setDomTheme] = useState<PersonaTheme>(theme === 'clean' ? 'p5' : theme);
   const [enabled, setEnabled] = useState<boolean>(false);
   const [visible, setVisible] = useState<boolean>(false);
   const [isHovering, setIsHovering] = useState<boolean>(false);
@@ -18,7 +18,7 @@ export const PersonaCursor: React.FC = () => {
 
   // Sync with ThemeContext AND MutationObserver on documentElement[data-theme]
   useEffect(() => {
-    setDomTheme(theme);
+    if (theme !== 'clean') setDomTheme(theme);
   }, [theme]);
 
   useEffect(() => {
@@ -37,9 +37,9 @@ export const PersonaCursor: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Enable strictly on desktop fine-pointer devices when reduced motion is NOT active
+  // Enable strictly in Persona Mode on desktop fine-pointer devices when reduced motion is NOT active
   useEffect(() => {
-    if (reducedMotion) {
+    if (!isPersonaMode || reducedMotion) {
       setEnabled(false);
       return;
     }
@@ -48,7 +48,7 @@ export const PersonaCursor: React.FC = () => {
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, [reducedMotion]);
+  }, [isPersonaMode, reducedMotion]);
 
   // Zero-lag translate3d tracking + global hover/click state detection
   useEffect(() => {

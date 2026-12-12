@@ -15,10 +15,14 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
   onGoToMissions,
   onGoToContact,
 }) => {
-  const { theme, reducedMotion, audio } = usePersonaTheme();
+  const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [callingCardOpen, setCallingCardOpen] = useState(false);
 
-  const resumeCtaLabel = theme === 'p5' ? 'TAKE RESUME' : 'ACQUIRE RESUME';
+  const resumeCtaLabel = !isPersonaMode
+    ? 'Resume'
+    : theme === 'p5'
+      ? 'TAKE RESUME'
+      : 'ACQUIRE RESUME';
 
   return (
     <section id="status" className="relative z-10 py-10 sm:py-16">
@@ -26,18 +30,29 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Left Hero / Identity Column */}
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32 }}
+            transition={{ duration: 0.28 }}
             className="lg:col-span-7 flex flex-col gap-6"
           >
             <div className="flex flex-wrap items-center gap-3">
-              <span className="persona-badge px-3 py-1 text-xs">
-                <span>STATUS // {PROFILE.codename}</span>
-              </span>
+              {isPersonaMode ? (
+                <span className="persona-badge px-3 py-1 text-xs">
+                  <span>STATUS // {PROFILE.codename}</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: 'var(--accent-primary)' }}
+                    aria-hidden="true"
+                  />
+                  Available for Freelance Projects
+                </span>
+              )}
               <span
-                className="font-mono-hud inline-flex items-center gap-1.5 text-xs font-bold tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
+                className="font-mono-hud inline-flex items-center gap-1.5 text-xs font-medium tracking-wide"
+                style={{ color: 'var(--text-muted)' }}
               >
                 <MapPin className="h-3.5 w-3.5" style={{ color: 'var(--text-highlight)' }} />
                 {PROFILE.location}
@@ -46,67 +61,79 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
 
             {/* Angled Portrait Frame + Identity Lockup */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              <div
-                className="relative shrink-0"
-                style={{
-                  transform:
-                    !reducedMotion && theme === 'p5'
-                      ? 'rotate(-3deg)'
-                      : !reducedMotion && theme === 'p3'
-                        ? 'skewX(-6deg)'
-                        : 'none',
-                }}
-              >
+              {isPersonaMode && (
                 <div
-                  className="persona-panel flex h-32 w-28 sm:h-36 sm:w-32 flex-col items-center justify-center overflow-hidden p-2"
-                  style={{ background: 'var(--bg-elevated)' }}
+                  className="relative shrink-0"
+                  style={{
+                    transform:
+                      !reducedMotion && theme === 'p5'
+                        ? 'rotate(-3deg)'
+                        : !reducedMotion && theme === 'p3'
+                          ? 'skewX(-6deg)'
+                          : 'none',
+                  }}
                 >
-                  {PROFILE.portrait.imageUrl ? (
-                    <img
-                      src={PROFILE.portrait.imageUrl}
-                      alt={PROFILE.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex flex-col items-center justify-center text-center">
-                      <div
-                        className="flex h-12 w-12 items-center justify-center border-2"
-                        style={{
-                          borderColor: 'var(--border-sharp)',
-                          background: 'var(--accent-primary)',
-                          color: 'var(--text-on-accent)',
-                        }}
-                      >
-                        <User className="h-6 w-6" />
+                  <div
+                    className="persona-panel flex h-32 w-28 sm:h-36 sm:w-32 flex-col items-center justify-center overflow-hidden p-2"
+                    style={{ background: 'var(--bg-elevated)' }}
+                  >
+                    {PROFILE.portrait.imageUrl ? (
+                      <img
+                        src={PROFILE.portrait.imageUrl}
+                        alt={PROFILE.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-center">
+                        <div
+                          className="flex h-12 w-12 items-center justify-center border-2"
+                          style={{
+                            borderColor: 'var(--border-sharp)',
+                            background: 'var(--accent-primary)',
+                            color: 'var(--text-on-accent)',
+                          }}
+                        >
+                          <User className="h-6 w-6" />
+                        </div>
+                        <span
+                          className="font-display mt-2 text-xl tracking-widest"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {PROFILE.portrait.initials}
+                        </span>
                       </div>
-                      <span
-                        className="font-display mt-2 text-xl tracking-widest"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        {PROFILE.portrait.initials}
-                      </span>
-                    </div>
-                  )}
+                    )}
+                  </div>
+                  <span className="persona-badge absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[10px] whitespace-nowrap">
+                    <span>{PROFILE.portrait.badge}</span>
+                  </span>
                 </div>
-                <span className="persona-badge absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[10px] whitespace-nowrap">
-                  <span>{PROFILE.portrait.badge}</span>
-                </span>
-              </div>
+              )}
 
               <div className="min-w-0">
                 <h1
-                  className="persona-heading text-5xl sm:text-6xl lg:text-7xl leading-[0.95]"
+                  className={`persona-heading leading-[1.02] ${
+                    isPersonaMode
+                      ? 'text-5xl sm:text-6xl lg:text-7xl'
+                      : 'text-4xl sm:text-5xl'
+                  }`}
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {PROFILE.name}
                 </h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <span className="persona-badge px-2.5 py-0.5 text-xs">
-                    <span>{PROFILE.title}</span>
-                  </span>
+                  {isPersonaMode ? (
+                    <span className="persona-badge px-2.5 py-0.5 text-xs">
+                      <span>{PROFILE.title}</span>
+                    </span>
+                  ) : (
+                    <p className="text-base sm:text-lg font-semibold" style={{ color: 'var(--accent-primary)' }}>
+                      {PROFILE.title}
+                    </p>
+                  )}
                 </div>
                 <p
-                  className="mt-2 text-xs sm:text-sm font-medium"
+                  className="mt-1.5 text-xs sm:text-sm font-medium"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {PROFILE.affiliation}

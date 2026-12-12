@@ -12,20 +12,22 @@ const SOCIAL_ICON_MAP: Record<SocialLinkItem['icon'], React.FC<{ className?: str
 };
 
 export const SocialLinksSection: React.FC = () => {
-  const { reducedMotion, audio } = usePersonaTheme();
+  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
 
   return (
     <section id="social" className="relative z-10 py-14 pb-28 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8">
-          <span className="persona-badge px-3 py-1 text-xs">
-            <span>04 // CONFIDANTS</span>
-          </span>
+          {isPersonaMode && (
+            <span className="persona-badge px-3 py-1 text-xs">
+              <span>04 // CONFIDANTS</span>
+            </span>
+          )}
           <h2
-            className="persona-heading mt-2 block text-4xl sm:text-5xl"
+            className={`persona-heading ${isPersonaMode ? 'mt-2 text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}`}
             style={{ color: 'var(--text-primary)' }}
           >
-            SOCIAL LINKS &amp; CONTACT
+            {isPersonaMode ? 'SOCIAL LINKS & CONTACT' : 'Contact & Links'}
           </h2>
         </div>
 

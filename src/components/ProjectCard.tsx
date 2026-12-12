@@ -84,14 +84,16 @@ const MissionFallbackVisual: React.FC<{ mission: ProjectMission }> = ({ mission 
 };
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSelect }) => {
-  const { theme, reducedMotion, audio } = usePersonaTheme();
+  const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [flipped, setFlipped] = useState(false);
 
+  const canFlip = isPersonaMode && !reducedMotion;
+
   const handleEnter = () => {
-    if (!reducedMotion) {
+    if (canFlip) {
       setFlipped(true);
       audio.playCardFlip();
-    } else {
+    } else if (isPersonaMode) {
       audio.playTick();
     }
   };
@@ -101,10 +103,78 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
   };
 
   const handleClick = () => {
-    audio.playCardFlip();
-    audio.playConfirm();
+    if (isPersonaMode) {
+      audio.playCardFlip();
+      audio.playConfirm();
+    }
     onSelect(mission);
   };
+
+  if (!isPersonaMode) {
+    return (
+      <button
+        type="button"
+        data-mission-id={mission.id}
+        onClick={handleClick}
+        aria-label={`${mission.title} — ${mission.role}. View project details.`}
+        className="persona-card persona-panel persona-panel-interactive group flex h-full flex-col overflow-hidden text-left cursor-pointer"
+      >
+        <div
+          className="relative aspect-[16/10] w-full overflow-hidden border-b"
+          style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-elevated)' }}
+        >
+          {mission.image ? (
+            <img
+              src={mission.image}
+              alt={`${mission.title} screenshot`}
+              loading="lazy"
+              className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <MissionFallbackVisual mission={mission} />
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                {mission.title}
+              </h3>
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                style={{ color: 'var(--accent-primary)' }}
+              />
+            </div>
+            <p className="mt-0.5 text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>
+              {mission.role}
+            </p>
+            <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              {mission.briefing}
+            </p>
+          </div>
+
+          <div
+            className="mt-4 flex flex-wrap gap-1.5 pt-3"
+            style={{ borderTop: '1px solid var(--border-subtle)' }}
+          >
+            {mission.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="font-mono-hud rounded px-2 py-0.5 text-[11px] font-medium"
+                style={{
+                  background: 'var(--bg-elevated)',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      </button>
+    );
+  }
 
   return (
     <motion.div

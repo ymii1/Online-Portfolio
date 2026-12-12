@@ -140,7 +140,6 @@ export const PersonaBackdrop: React.FC = () => {
     const onMouseMove = (e: MouseEvent) => {
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
-      // Clamped strictly to max 10px offset so scaled full-bleed artwork never exposes edges
       const cx = Math.max(-10, Math.min(10, nx * 20));
       const cy = Math.max(-10, Math.min(10, ny * 20));
       setParallax({ x: cx, y: cy });
@@ -150,6 +149,8 @@ export const PersonaBackdrop: React.FC = () => {
     return () => window.removeEventListener('mousemove', onMouseMove);
   }, [theme, reducedMotion]);
 
+  if (theme === 'clean') return null;
+
   return (
     <>
       <div
@@ -157,10 +158,11 @@ export const PersonaBackdrop: React.FC = () => {
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         style={{ background: 'var(--bg-base)' }}
       >
-        {/* Full-bleed Persona Era Artwork Layer */}
+        {/* Full-bleed Persona Era Artwork Layer (softened slightly for eye comfort) */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-150 ease-out"
           style={{
+            opacity: theme === 'p4' ? 0.72 : 0.82,
             backgroundImage: `url(${ERA_BACKGROUNDS[theme]})`,
             transform:
               theme === 'p5' && !reducedMotion

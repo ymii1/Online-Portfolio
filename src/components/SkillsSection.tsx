@@ -30,7 +30,7 @@ const ICON_MAP: Record<SkillIconKey, React.FC<{ className?: string }>> = {
 };
 
 export const SkillsSection: React.FC = () => {
-  const { reducedMotion, audio } = usePersonaTheme();
+  const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [activeCategory, setActiveCategory] = useState<SkillCategory>('All');
 
   const filteredSkills =
@@ -43,14 +43,16 @@ export const SkillsSection: React.FC = () => {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="persona-badge px-3 py-1 text-xs">
-              <span>02 // COMPENDIUM</span>
-            </span>
+            {isPersonaMode && (
+              <span className="persona-badge px-3 py-1 text-xs">
+                <span>02 // COMPENDIUM</span>
+              </span>
+            )}
             <h2
-              className="persona-heading mt-2 block text-4xl sm:text-5xl"
+              className={`persona-heading ${isPersonaMode ? 'mt-2 text-4xl sm:text-5xl' : 'text-2xl sm:text-3xl'}`}
               style={{ color: 'var(--text-primary)' }}
             >
-              SKILLS &amp; TECH STACK
+              {isPersonaMode ? 'SKILLS & TECH STACK' : 'Technical Stack'}
             </h2>
           </div>
 

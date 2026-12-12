@@ -52,7 +52,8 @@ function resolveTrackUrl(rawSrc: string): string {
 
 export const Mp3PlayerHUD: React.FC = () => {
   const { theme, reducedMotion, audio: sfx } = usePersonaTheme();
-  const [trackId, setTrackId] = useState<PersonaTheme>(theme);
+  const initialEra: PersonaTheme = theme === 'clean' ? 'p5' : theme;
+  const [trackId, setTrackId] = useState<PersonaTheme>(initialEra);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.35);
   const [isMuted, setIsMuted] = useState<boolean>(false);
@@ -136,6 +137,7 @@ export const Mp3PlayerHUD: React.FC = () => {
 
   // Automatically sync track to active Persona theme; smoothly continue if currently playing
   useEffect(() => {
+    if (theme === 'clean') return;
     setTrackId(theme);
     setMissingFile(false);
     if (isPlayingRef.current) {
