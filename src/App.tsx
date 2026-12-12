@@ -40,6 +40,8 @@ const PortfolioShell: React.FC = () => {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [crownUnlocked, setCrownUnlocked] = useState(false);
   const [zoomiesSignal, setZoomiesSignal] = useState(0);
+  const [tutongZoomiesSignal, setTutongZoomiesSignal] = useState(0);
+  const [shadowZoomiesSignal, setShadowZoomiesSignal] = useState(0);
   const [morganaSignal, setMorganaSignal] = useState(0);
   const [foundSecrets, setFoundSecrets] = useState<string[]>([]);
   const [toast, setToast] = useState<{ title: string; subtitle: string; count: number } | null>(
@@ -258,18 +260,20 @@ const PortfolioShell: React.FC = () => {
         </div>
       </footer>
 
-      {/* Roaming Pixel-Art Cat Companion (Clean Mode only) */}
+      {/* Roaming Pixel-Art Cat Companions: Tutong & Shadow (Clean Mode only) */}
       {!isPersonaMode && (
         <StudioCat
           crownUnlocked={crownUnlocked}
           zoomiesSignal={zoomiesSignal}
+          tutongZoomiesSignal={tutongZoomiesSignal}
+          shadowZoomiesSignal={shadowZoomiesSignal}
           morganaSignal={morganaSignal}
           onSecretPetMilestone={() => {
             setCrownUnlocked(true);
             unlockSecret(
               'cat-rank',
-              'TUTONG · SHADOW (MAX)',
-              'Golden pixel crown & catnip zoomies unlocked!',
+              'TUTONG & SHADOW (MAX)',
+              'Golden crowns unlocked for both Tutong and Shadow!',
             );
           }}
         />
@@ -279,7 +283,11 @@ const PortfolioShell: React.FC = () => {
       <SecretTerminalModal
         open={terminalOpen}
         onClose={() => setTerminalOpen(false)}
-        onTriggerCatZoomies={() => setZoomiesSignal((n) => n + 1)}
+        onTriggerCatZoomies={(target = 'both') => {
+          if (target === 'tutong') setTutongZoomiesSignal((n) => n + 1);
+          else if (target === 'shadow') setShadowZoomiesSignal((n) => n + 1);
+          else setZoomiesSignal((n) => n + 1);
+        }}
         onGoToContact={() => navigateTo('social')}
       />
 

@@ -3,43 +3,155 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { usePersonaTheme } from '../context/ThemeContext';
 
-const CAT_NAME = 'Tutong (Shadow)';
+type CatId = 'tutong' | 'shadow';
+type CatPose =
+  | 'walk1'
+  | 'walk2'
+  | 'sit'
+  | 'sleep'
+  | 'happy'
+  | 'carried'
+  | 'attack'
+  | 'blep'
+  | 'jump'
+  | 'flop'
+  | 'stretch'
+  | 'groom';
 
-const CAT_LINES = [
-  "Meow! I'm Tutong (Shadow). Need a custom web app or backend built?",
-  'Try dragging the 3D tech cube in the hero!',
-  'Click any project card to inspect the stack & deliverables.',
-  'Psst—try clicking "Alcaeus Lucero" 5 times...',
-  'Rumour has it the Konami Code works here too.',
-];
+type CatBehaviorState =
+  | 'walk'
+  | 'sit'
+  | 'sleep'
+  | 'happy'
+  | 'carried'
+  | 'falling'
+  | 'attack'
+  | 'blep'
+  | 'jump'
+  | 'flop'
+  | 'stretch'
+  | 'groom';
 
-const DROP_LINES = [
-  'Hey!! Careful with Tutong!',
-  'Put Shadow down gently, human!',
-  'Okay... flying was kinda fun.',
-  'Shake me too hard and Tutong swats the cursor!',
-];
+interface CatConfig {
+  id: CatId;
+  name: string;
+  subtitle: string;
+  width: number;
+  height: number;
+  walkSpeed: number;
+  zoomieSpeed: number;
+  initialOffsetFromRight: number;
+  initialPose: CatPose;
+  initialHoldMs: number;
+  teaseGain: number;
+  carryGain: number;
+  shakeGain: number;
+  chillDecay: number;
+  petLines: string[];
+  carryLine: string;
+  dropLines: string[];
+  attackLines: string[];
+  idleQuips: Partial<Record<CatPose, string>>;
+  crownLine: string;
+  zoomiesLine: string;
+}
 
-const ATTACK_LINES = [
-  'BAP! Tutong says personal space, cursor!',
-  'HISS! Shadow strikes back!',
-  '*swat swat* Stop poking Tutong!',
-  'Spicy void mode engaged! Feed me fish!',
-];
-
-type CatPose = 'walk1' | 'walk2' | 'sit' | 'sleep' | 'happy' | 'carried' | 'attack';
+const CAT_CONFIGS: Record<CatId, CatConfig> = {
+  tutong: {
+    id: 'tutong',
+    name: 'Tutong',
+    subtitle: 'Little Void · 1 Brain Cell',
+    width: 72,
+    height: 65,
+    walkSpeed: 108,
+    zoomieSpeed: 245,
+    initialOffsetFromRight: 235,
+    initialPose: 'blep',
+    initialHoldMs: 1400,
+    teaseGain: 5.5,
+    carryGain: 10,
+    shakeGain: 12,
+    chillDecay: 16,
+    petLines: [
+      'NO THOUGHTS JUST PURRS!! Hi!!',
+      'I saw a dust speck! Did you see it?!',
+      'Try dragging the 3D tech cube in the hero!',
+      'Click any project card to see what Alcaeus built!',
+      'Psst—try clicking "Alcaeus Lucero" 5 times...',
+    ],
+    carryLine: 'WHEEE!! I AM A FLYING TUTONG!!',
+    dropLines: [
+      'Boing!! Do that again!!',
+      'Tutong landed! (mostly on purpose)',
+      'Brain cell rattled! Still happy!',
+      'Shake me too hard and I do a tiny bap!',
+    ],
+    attackLines: [
+      'BAP! 0 brain cells, 100% playful claws!',
+      '*pounce!* Caught the cursor!',
+      'Spicy gremlin mode! Feed Tutong!',
+    ],
+    idleQuips: {
+      blep: '*stares at nothing* ...blep.',
+      flop: '*dramatic floor flop* I forgot how legs work.',
+      jump: 'BOING!! Invisible greeble spotted!',
+    },
+    crownLine: 'KING TUTONG!! Golden Crown unlocked!',
+    zoomiesLine: 'MAXIMUM ONE-BRAIN-CELL ZOOMIES!!',
+  },
+  shadow: {
+    id: 'shadow',
+    name: 'Shadow',
+    subtitle: 'Big Void · Unbothered King',
+    width: 96,
+    height: 87,
+    walkSpeed: 54,
+    zoomieSpeed: 135,
+    initialOffsetFromRight: 118,
+    initialPose: 'sit',
+    initialHoldMs: 2800,
+    teaseGain: 2.5,
+    carryGain: 5,
+    shakeGain: 7,
+    chillDecay: 22,
+    petLines: [
+      '*slow blink* ...yeah, I love you too.',
+      'Need a clean web app or backend? Alcaeus builds those.',
+      "I'm too chill to move, but you're alright.",
+      'Tutong is zooming again. I will simply watch.',
+      'Rumour has it the Konami Code works here.',
+    ],
+    carryLine: '...eh. Free ride. Carry me gently.',
+    dropLines: [
+      '...cool. Back to napping.',
+      'Unbothered. Moisturized. Still love you.',
+      '*quiet purr* Acceptable landing.',
+      'Okay, maybe chill with the shaking.',
+    ],
+    attackLines: [
+      '*lazy bap* ...too much energy, human.',
+      'Alright, personal space. Still love you though.',
+    ],
+    idleQuips: {
+      stretch: 'Oooh... big stretch.',
+      groom: '*unbothered paw grooming*',
+      sleep: '*deep chill purring*',
+    },
+    crownLine: '*slow blink* ...A crown? Nice. Love you.',
+    zoomiesLine: '...Fine. One dignified jog for the catnip.',
+  },
+};
 
 // Faithful 22x20 pixel-art Void Cat inspired by the user's graph-paper drawing!
-// All poses are authored facing RIGHT so `scaleX(-1)` (default facingLeft=true)
-// mirrors them cleanly into the exact orientation of the graph-paper reference.
+// All poses are authored facing RIGHT so `scaleX(-1)` mirrors them cleanly
+// into the exact orientation of the graph-paper reference.
 // K = void black coat (--cat-void)
 // Y = signature pale-yellow ringed eyes & inner ear (--cat-eye)
 // H = crisp curled-tail highlight (--cat-tail-hi)
+// P = cute pink blep / grooming tongue (--cat-pink)
 // G = unlockable golden crown (--cat-gold)
 // R = spicy red anger mark / hiss (--cat-angry)
 const SPRITES: Record<CatPose, string[]> = {
-  // Exact silhouette, big pointed ears with yellow inner triangle, huge separated
-  // pale-yellow ringed oval eyes, and curled tail highlight from the reference drawing
   sit: [
     '......................',
     '...............KK.....',
@@ -54,6 +166,29 @@ const SPRITES: Record<CatPose, string[]> = {
     '.........KKYYKKKYYKK..',
     '..........KKKKKKKKK...',
     '...KKKK..KKKKKKK......',
+    '..KKKKKKKKKKKKKKK.....',
+    '..KKKHHHKKKKKKKKK.....',
+    '..KKKHHHHKKKKKKKK.....',
+    '..KKKKHHKKKKKKKK......',
+    '...KKKKKKKKKKKK.......',
+    '....KKKKKKKKKK........',
+    '......................',
+  ],
+  // Tutong's signature one-brain-cell blank stare with a tiny pink blep tongue!
+  blep: [
+    '......................',
+    '...............KK.....',
+    '..............KKKK....',
+    '.....KKKKK...KKKKK....',
+    '....KKKKKKKKKKKKKKK...',
+    '....KYYYYKKKKKKKKKKK..',
+    '.....KYYYKKYYKKKYYKK..',
+    '.....KYYKKYKKYKYKKYKK.',
+    '.......KKKYKKYKYKKYKK.',
+    '........KKYKKYKYKKYKK.',
+    '.........KKYYKKKYYKK..',
+    '..........KKKKPPKKK...',
+    '...KKKK..KKKKKPK......',
     '..KKKKKKKKKKKKKKK.....',
     '..KKKHHHKKKKKKKKK.....',
     '..KKKHHHHKKKKKKKK.....',
@@ -104,6 +239,98 @@ const SPRITES: Record<CatPose, string[]> = {
     '......KKK...KKK.......',
     '......KKK...KKK.......',
     '......KK.....KK.......',
+    '......................',
+  ],
+  // Mid-air playful pounce/hop!
+  jump: [
+    '...............KK.....',
+    '..............KKKK....',
+    '......KKKK...KKKKK....',
+    '.....KKKKKKKKKKKKKK...',
+    '.....KYYYKKKKKKKKKKK..',
+    '......KYYKKYYKKKYYKK..',
+    '.......KKKYKKYKYKKYKK.',
+    '........KKYKKYKYKKYKK.',
+    '........KKYKKYKYKKYKK.',
+    '.KK......KKYYKKKYYKK..',
+    'KKK......KKKKKKKKKK...',
+    '..KKKKKKKKKKKKKKKKKK..',
+    '...KKKKKKKKKKKKKKKKKK.',
+    '....KKKKKKKKKKKKKK..KK',
+    '...KKKKKKKKKKKK.......',
+    '..KKK.................',
+    '.KK...................',
+    '......................',
+    '......................',
+    '......................',
+  ],
+  // Dramatic belly-up floor flop with little paws in the air!
+  flop: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......KK....KK........',
+    '......KK....KK...KK...',
+    '.....KKK...KKK..KK....',
+    '..KK.KKKKKKKKKKKKKK...',
+    '.KKKKKKKKKKKKYYKKKYYK.',
+    '.KKKHHHKKKKKYKKYKYKKYK',
+    '..KKKKKKKKKKYKKYKYKKYK',
+    '...KKKKKKKKKKYYKKKYYK.',
+    '....KKKKKKKKKKKKKKKK..',
+    '.....KKKKKKKKKKKKKK...',
+    '......................',
+    '......................',
+  ],
+  // Shadow's iconic "oooh big stretch" with tail raised high & front paws flat!
+  stretch: [
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '...KK.................',
+    '..KKK.................',
+    '..KK..................',
+    '...KK.................',
+    '...KKKKK..............',
+    '...KKKKKKKK...........',
+    '...KKKKKKKK...KK..KK..',
+    '....KKKKKKKK.KKKKKKKK.',
+    '....KKKKKKKKKKYYKKKKK.',
+    '....KKK..KKKKKKKKKKKK.',
+    '....KKK...KKYYKKKYYKK.',
+    '....KKK....KKKKKKKKKK.',
+    '....KKK.....KKKKKKKKKK',
+    '....KK.......KKKKKKKKK',
+    '....KK........KKKKKKK.',
+    '......................',
+  ],
+  // Shadow's chill paw-grooming pose with closed eyes & pink tongue!
+  groom: [
+    '......................',
+    '...............KK.....',
+    '..............KKKK....',
+    '.....KKKKK...KKKKK....',
+    '....KKKKKKKKKKKKKKK...',
+    '....KYYYYKKKKKKKKKKK..',
+    '.....KYYYKKKKKKKKKKK..',
+    '.....KYYKKKYYKKKYYKKK.',
+    '.......KKKKKKKKKKKKKK.',
+    '........KKKKKKPPKKKKK.',
+    '.........KKKKKKKKKKK..',
+    '..........KKKKKKKKKKK.',
+    '...KKKK..KKKKKKKKKKKK.',
+    '..KKKKKKKKKKKKKKKKKK..',
+    '..KKKHHHKKKKKKKKK.....',
+    '..KKKHHHHKKKKKKKK.....',
+    '..KKKKHHKKKKKKKK......',
+    '...KKKKKKKKKKKK.......',
+    '....KKKKKKKKKK........',
     '......................',
   ],
   happy: [
@@ -212,24 +439,43 @@ const COLOR_MAP: Record<string, string> = {
   K: 'var(--cat-void)',
   Y: 'var(--cat-eye)',
   H: 'var(--cat-tail-hi)',
+  P: 'var(--cat-pink)',
   G: 'var(--cat-gold)',
   R: 'var(--cat-angry)',
 };
 
 const PixelCatSprite: React.FC<{
   pose: CatPose;
+  width: number;
+  height: number;
   facingLeft: boolean;
   hasCrown: boolean;
   tiltDeg: number;
-}> = ({ pose, facingLeft, hasCrown, tiltDeg }) => {
+}> = ({ pose, width, height, facingLeft, hasCrown, tiltDeg }) => {
   const rows = SPRITES[pose];
-  const crownOffsetX = pose === 'carried' || pose === 'attack' ? -2 : pose === 'sleep' ? 2 : 0;
-  const crownOffsetY = pose === 'walk2' ? 1 : pose === 'sleep' ? 7 : pose === 'attack' ? 2 : 0;
+  const crownOffsetX =
+    pose === 'carried' || pose === 'attack'
+      ? -2
+      : pose === 'sleep'
+        ? 2
+        : pose === 'stretch' || pose === 'flop'
+          ? 4
+          : 0;
+  const crownOffsetY =
+    pose === 'walk2'
+      ? 1
+      : pose === 'sleep'
+        ? 7
+        : pose === 'attack'
+          ? 2
+          : pose === 'stretch' || pose === 'flop'
+            ? 8
+            : 0;
 
   return (
     <svg
-      width="88"
-      height="80"
+      width={width}
+      height={height}
       viewBox="0 0 22 20"
       shapeRendering="crispEdges"
       aria-hidden="true"
@@ -262,29 +508,48 @@ const PixelCatSprite: React.FC<{
   );
 };
 
-interface StudioCatProps {
-  crownUnlocked?: boolean;
-  zoomiesSignal?: number;
-  morganaSignal?: number;
-  onSecretPetMilestone?: () => void;
+interface SingleCatProps {
+  config: CatConfig;
+  siblingXRef: React.MutableRefObject<number>;
+  ownXRef: React.MutableRefObject<number>;
+  crownUnlocked: boolean;
+  zoomiesSignal: number;
+  morganaSignal: number;
+  petCount: number;
+  activeSpeaker: CatId | null;
+  onClaimSpeech: (id: CatId) => void;
+  onPetIncrement: () => number;
+  onHideAll: () => void;
+  reducedMotion: boolean;
+  zIndexClass: string;
 }
 
-export const StudioCat: React.FC<StudioCatProps> = ({
-  crownUnlocked = false,
-  zoomiesSignal = 0,
-  morganaSignal = 0,
-  onSecretPetMilestone,
+const VoidCatCompanion: React.FC<SingleCatProps> = ({
+  config,
+  siblingXRef,
+  ownXRef,
+  crownUnlocked,
+  zoomiesSignal,
+  morganaSignal,
+  petCount,
+  activeSpeaker,
+  onClaimSpeech,
+  onPetIncrement,
+  onHideAll,
+  reducedMotion,
+  zIndexClass,
 }) => {
-  const { isPersonaMode, reducedMotion } = usePersonaTheme();
-  const [hidden, setHidden] = useState(false);
-  const [pos, setPos] = useState<{ x: number; y: number }>(() => ({
-    x: typeof window !== 'undefined' ? Math.max(24, window.innerWidth - 160) : 240,
-    y: 0, // y = elevation above bottom floor (0 = standing on floor, positive = lifted up!)
-  }));
+  const [pos, setPos] = useState<{ x: number; y: number }>(() => {
+    const startX =
+      typeof window !== 'undefined'
+        ? Math.max(24, window.innerWidth - config.initialOffsetFromRight)
+        : 220;
+    ownXRef.current = startX;
+    return { x: startX, y: 0 };
+  });
   const [facingLeft, setFacingLeft] = useState<boolean>(true);
-  const [pose, setPose] = useState<CatPose>('sit');
+  const [pose, setPose] = useState<CatPose>(config.initialPose);
   const [tiltDeg, setTiltDeg] = useState<number>(0);
-  const [petCount, setPetCount] = useState<number>(0);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [zoomies, setZoomies] = useState<boolean>(false);
   const [slashEffect, setSlashEffect] = useState<{ x: number; y: number; key: number } | null>(null);
@@ -292,7 +557,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   const posRef = useRef<{ x: number; y: number }>(pos);
   const velYRef = useRef<number>(0);
   const targetXRef = useRef<number>(pos.x);
-  const stateRef = useRef<'walk' | 'sit' | 'sleep' | 'happy' | 'carried' | 'falling' | 'attack'>('sit');
+  const stateRef = useRef<CatBehaviorState>(config.initialPose === 'blep' ? 'blep' : 'sit');
   const stateUntilRef = useRef<number>(0);
   const lastFrameSwapRef = useRef<number>(0);
   const walkToggleRef = useRef<boolean>(false);
@@ -310,7 +575,6 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     startY: number;
     moved: boolean;
     lastX: number;
-    dropIdx: number;
   } | null>(null);
   const dropCountRef = useRef<number>(0);
   const attackCountRef = useRef<number>(0);
@@ -319,7 +583,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
   const zoomiesTimerRef = useRef<number | null>(null);
   const slashTimerRef = useRef<number | null>(null);
 
-  const showBubble = (text: string, duration = 3500) => {
+  const showBubble = (text: string, duration = 3400) => {
+    onClaimSpeech(config.id);
     setBubbleText(text);
     if (bubbleTimerRef.current !== null) window.clearTimeout(bubbleTimerRef.current);
     bubbleTimerRef.current = window.setTimeout(() => setBubbleText(null), duration);
@@ -329,17 +594,15 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     const now = performance.now();
     stateRef.current = 'attack';
     setPose('attack');
-    setFacingLeft(cursorX < posRef.current.x + 42);
+    setFacingLeft(cursorX < posRef.current.x + config.width / 2);
     annoyanceRef.current = 0;
-    attackCooldownUntilRef.current = now + 4500;
+    attackCooldownUntilRef.current = now + 5000;
 
-    // Tiny playful hop toward the cursor
-    velYRef.current = 190;
-    const msg = ATTACK_LINES[attackCountRef.current % ATTACK_LINES.length];
+    velYRef.current = config.id === 'tutong' ? 220 : 140;
+    const msg = config.attackLines[attackCountRef.current % config.attackLines.length];
     attackCountRef.current += 1;
     showBubble(msg, 3200);
 
-    // Show crisp pixel claw slash near the cursor!
     setSlashEffect({
       x: Math.max(24, Math.min(window.innerWidth - 48, cursorX)),
       y: Math.max(24, Math.min(window.innerHeight - 48, cursorY)),
@@ -351,35 +614,44 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     stateUntilRef.current = now + 950;
   };
 
-  // Trigger catnip zoomies from Secret Terminal (`cat`)
+  // Trigger catnip zoomies from Secret Terminal
   useEffect(() => {
-    if (zoomiesSignal === 0 || isPersonaMode || hidden) return;
+    if (zoomiesSignal === 0) return;
     zoomiesRef.current = true;
     setZoomies(true);
     stateRef.current = 'walk';
-    targetXRef.current = posRef.current.x > window.innerWidth / 2 ? 32 : window.innerWidth - 120;
+    targetXRef.current =
+      posRef.current.x > window.innerWidth / 2 ? 36 : window.innerWidth - config.width - 40;
     stateUntilRef.current = performance.now() + 5000;
-    showBubble('CATNIP ZOOMIES ACTIVATED!!', 3800);
+    if (config.id === 'tutong' && !reducedMotion) {
+      velYRef.current = 240;
+    }
+    showBubble(config.zoomiesLine, 3800);
 
     if (zoomiesTimerRef.current !== null) window.clearTimeout(zoomiesTimerRef.current);
     zoomiesTimerRef.current = window.setTimeout(() => {
       zoomiesRef.current = false;
       setZoomies(false);
     }, 5200);
-  }, [zoomiesSignal, isPersonaMode, hidden]);
+  }, [zoomiesSignal, config.id, config.width, config.zoomiesLine, reducedMotion]);
 
-  // Trigger Morgana secret
+  // Trigger Morgana bedtime secret
   useEffect(() => {
-    if (morganaSignal === 0 || isPersonaMode || hidden) return;
+    if (morganaSignal === 0) return;
     stateRef.current = 'sleep';
     setPose('sleep');
     stateUntilRef.current = performance.now() + 5500;
-    showBubble('I am NOT a cat! ...Okay maybe a little. Go to sleep!', 4600);
-  }, [morganaSignal, isPersonaMode, hidden]);
+    showBubble(
+      config.id === 'shadow'
+        ? "Way ahead of you... I was already napping."
+        : "I'm NOT sleepy!! ...okay maybe a little zZz",
+      4400,
+    );
+  }, [morganaSignal, config.id]);
 
-  // Track mouse position & detect persistent cursor teasing right on top of Tutong
+  // Track mouse position & detect persistent cursor teasing right over this cat
   useEffect(() => {
-    if (isPersonaMode || hidden || reducedMotion) return;
+    if (reducedMotion) return;
 
     const onMouseMove = (e: MouseEvent) => {
       const prev = mouseRef.current;
@@ -390,7 +662,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         stateRef.current === 'carried' ||
         stateRef.current === 'attack' ||
         stateRef.current === 'happy' ||
-        stateRef.current === 'sleep'
+        stateRef.current === 'sleep' ||
+        stateRef.current === 'groom'
       ) {
         return;
       }
@@ -398,14 +671,13 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       const now = performance.now();
       if (now < attackCooldownUntilRef.current) return;
 
-      const catCenterX = posRef.current.x + 44;
-      const catCenterY = window.innerHeight - posRef.current.y - 40;
+      const catCenterX = posRef.current.x + config.width / 2;
+      const catCenterY = window.innerHeight - posRef.current.y - config.height / 2;
       const dist = Math.hypot(e.clientX - catCenterX, e.clientY - catCenterY);
 
-      // Only build annoyance when actively wiggling/poking right over him (throttled)
-      if (dist < 72 && moveDist >= 10 && now - lastTeaseRef.current >= 160) {
+      if (dist < 68 && moveDist >= 10 && now - lastTeaseRef.current >= 170) {
         lastTeaseRef.current = now;
-        annoyanceRef.current = Math.min(100, annoyanceRef.current + 5.5);
+        annoyanceRef.current = Math.min(100, annoyanceRef.current + config.teaseGain);
         if (annoyanceRef.current >= 96) {
           triggerCursorAttack(e.clientX, e.clientY);
         }
@@ -414,48 +686,102 @@ export const StudioCat: React.FC<StudioCatProps> = ({
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', onMouseMove);
-  }, [isPersonaMode, hidden, reducedMotion]);
+  }, [reducedMotion, config.height, config.teaseGain, config.width]);
 
-  // Autonomous roaming, gravity drop, and annoyance cooldown loop
+  // Autonomous roaming, personality-driven animations & gravity physics loop
   useEffect(() => {
-    if (isPersonaMode || hidden) return;
     if (reducedMotion) {
-      setPose('sit');
+      setPose(config.initialPose);
       return;
     }
 
     let rafId = 0;
     let lastTime = performance.now();
-    // Start seated briefly so visitors see the iconic void-cat silhouette before he roams
-    stateRef.current = 'sit';
-    setPose('sit');
-    stateUntilRef.current = lastTime + 1800;
+    stateRef.current = config.initialPose === 'blep' ? 'blep' : 'sit';
+    setPose(config.initialPose);
+    stateUntilRef.current = lastTime + config.initialHoldMs;
 
     const pickNextAction = (now: number) => {
-      const maxX = Math.max(40, window.innerWidth - 104);
+      const maxX = Math.max(40, window.innerWidth - config.width - 20);
       const roll = Math.random();
 
-      if (zoomiesRef.current || roll < 0.65) {
-        let nextTarget = 24 + Math.random() * (maxX - 24);
-        // Occasionally trot curiously toward mouse X
-        if (!zoomiesRef.current && mouseRef.current.y > window.innerHeight * 0.55 && Math.random() < 0.45) {
-          nextTarget = Math.max(20, Math.min(maxX, mouseRef.current.x - 42));
+      if (config.id === 'tutong') {
+        // TUTONG: Active, bouncy, goofy one-brain-cell personality!
+        if (zoomiesRef.current || roll < 0.56) {
+          let nextTarget = 24 + Math.random() * (maxX - 24);
+          // Often trots over to say hi to big brother Shadow!
+          if (!zoomiesRef.current && Math.random() < 0.35) {
+            const offset = Math.random() < 0.5 ? -84 : 96;
+            nextTarget = Math.max(20, Math.min(maxX, siblingXRef.current + offset));
+          } else if (
+            !zoomiesRef.current &&
+            mouseRef.current.y > window.innerHeight * 0.55 &&
+            Math.random() < 0.35
+          ) {
+            nextTarget = Math.max(20, Math.min(maxX, mouseRef.current.x - config.width / 2));
+          }
+          if (Math.abs(nextTarget - posRef.current.x) < 70) {
+            nextTarget =
+              posRef.current.x > maxX / 2 ? 36 + Math.random() * 190 : maxX - 36 - Math.random() * 190;
+          }
+          targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
+          stateRef.current = 'walk';
+          stateUntilRef.current = now + 6000;
+        } else if (roll < 0.72) {
+          // Random joyful greeble hop!
+          stateRef.current = 'jump';
+          setPose('jump');
+          velYRef.current = 255;
+          setFacingLeft(Math.random() < 0.5);
+          stateUntilRef.current = now + 900;
+        } else if (roll < 0.86) {
+          // Blank one-brain-cell blep stare!
+          stateRef.current = 'blep';
+          setPose('blep');
+          stateUntilRef.current = now + 2200 + Math.random() * 1800;
+        } else if (roll < 0.96) {
+          // Dramatic belly-up flop!
+          stateRef.current = 'flop';
+          setPose('flop');
+          stateUntilRef.current = now + 2400 + Math.random() * 1800;
+        } else {
+          // Brief power nap before chaos resumes
+          stateRef.current = 'sleep';
+          setPose('sleep');
+          stateUntilRef.current = now + 2000 + Math.random() * 1400;
         }
-        if (Math.abs(nextTarget - posRef.current.x) < 95) {
-          nextTarget =
-            posRef.current.x > maxX / 2 ? 36 + Math.random() * 190 : maxX - 36 - Math.random() * 190;
-        }
-        targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
-        stateRef.current = 'walk';
-        stateUntilRef.current = now + 7000;
-      } else if (roll < 0.88) {
-        stateRef.current = 'sit';
-        setPose('sit');
-        stateUntilRef.current = now + 2400 + Math.random() * 2400;
       } else {
-        stateRef.current = 'sleep';
-        setPose('sleep');
-        stateUntilRef.current = now + 3200 + Math.random() * 2400;
+        // SHADOW: Bigger, super chill, unbothered king who loves you anyway!
+        if (zoomiesRef.current || roll < 0.28) {
+          let nextTarget = 24 + Math.random() * (maxX - 24);
+          if (Math.abs(nextTarget - posRef.current.x) < 70) {
+            nextTarget =
+              posRef.current.x > maxX / 2 ? 50 + Math.random() * 200 : maxX - 50 - Math.random() * 200;
+          }
+          targetXRef.current = Math.max(20, Math.min(maxX, nextTarget));
+          stateRef.current = 'walk';
+          stateUntilRef.current = now + 7500;
+        } else if (roll < 0.48) {
+          // Calm regal sit watching over the page
+          stateRef.current = 'sit';
+          setPose('sit');
+          stateUntilRef.current = now + 3400 + Math.random() * 2800;
+        } else if (roll < 0.66) {
+          // Oooh big stretch!
+          stateRef.current = 'stretch';
+          setPose('stretch');
+          stateUntilRef.current = now + 2600 + Math.random() * 1400;
+        } else if (roll < 0.83) {
+          // Unbothered paw grooming
+          stateRef.current = 'groom';
+          setPose('groom');
+          stateUntilRef.current = now + 2800 + Math.random() * 2000;
+        } else {
+          // Long cozy nap
+          stateRef.current = 'sleep';
+          setPose('sleep');
+          stateUntilRef.current = now + 4400 + Math.random() * 3200;
+        }
       }
     };
 
@@ -469,35 +795,47 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       const dt = Math.min(50, now - lastTime) / 1000;
       lastTime = now;
 
-      // Relaxed annoyance cooldown when left alone
       if (annoyanceRef.current > 0 && stateRef.current !== 'carried') {
-        annoyanceRef.current = Math.max(0, annoyanceRef.current - dt * 15);
+        annoyanceRef.current = Math.max(0, annoyanceRef.current - dt * config.chillDecay);
       }
 
-      const maxX = Math.max(40, window.innerWidth - 104);
+      const maxX = Math.max(40, window.innerWidth - config.width - 20);
       if (posRef.current.x > maxX && stateRef.current !== 'carried') {
         posRef.current.x = maxX;
+        ownXRef.current = maxX;
         setPos({ ...posRef.current });
       }
 
-      // Gravity physics when falling from a carry or landing from an attack pounce
+      // Gravity physics for jumps, falls, and playful pounces
       if (posRef.current.y > 0 || velYRef.current > 0) {
         if (stateRef.current !== 'carried') {
           velYRef.current -= 980 * dt;
           posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
+
+          // Tiny horizontal hop momentum during Tutong's greeble jump
+          if (stateRef.current === 'jump') {
+            const hopDir = facingLeft ? -1 : 1;
+            posRef.current.x = Math.max(20, Math.min(maxX, posRef.current.x + hopDir * 72 * dt));
+            ownXRef.current = posRef.current.x;
+          }
+
           setPos({ ...posRef.current });
 
           if (posRef.current.y === 0) {
             velYRef.current = 0;
             if (stateRef.current === 'falling') {
-              // Only swat on landing if Tutong was shaken hard while carried
-              if (annoyanceRef.current >= 88) {
+              if (annoyanceRef.current >= 90) {
                 triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
               } else {
-                stateRef.current = 'sit';
-                setPose('sit');
+                const landPose: CatBehaviorState = config.id === 'tutong' ? 'blep' : 'sit';
+                stateRef.current = landPose;
+                setPose(landPose);
                 stateUntilRef.current = now + 1800;
               }
+            } else if (stateRef.current === 'jump') {
+              stateRef.current = 'blep';
+              setPose('blep');
+              stateUntilRef.current = now + 1500;
             }
           }
         }
@@ -506,26 +844,45 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       if (stateRef.current === 'attack') {
         if (now > stateUntilRef.current && posRef.current.y === 0) {
           stateRef.current = 'walk';
-          targetXRef.current = posRef.current.x > maxX / 2 ? 40 : maxX - 40;
+          targetXRef.current = posRef.current.x > maxX / 2 ? 48 : maxX - 48;
           stateUntilRef.current = now + 3500;
+        }
+      } else if (stateRef.current === 'groom') {
+        // Subtle head/paw bob while Shadow grooms
+        if (now - lastFrameSwapRef.current > 460) {
+          lastFrameSwapRef.current = now;
+          walkToggleRef.current = !walkToggleRef.current;
+          setPose(walkToggleRef.current ? 'groom' : 'sit');
+        }
+        if (now > stateUntilRef.current) {
+          pickNextAction(now);
         }
       } else if (stateRef.current === 'walk') {
         const diff = targetXRef.current - posRef.current.x;
-        const speed = zoomiesRef.current ? 215 : 76;
-        const frameMs = zoomiesRef.current ? 110 : 200;
+        const speed = zoomiesRef.current ? config.zoomieSpeed : config.walkSpeed;
+        const frameMs = zoomiesRef.current ? 95 : config.id === 'tutong' ? 150 : 240;
 
         if (Math.abs(diff) <= 5 || now > stateUntilRef.current) {
           if (zoomiesRef.current) {
             pickNextAction(now);
           } else {
-            stateRef.current = 'sit';
-            setPose('sit');
-            stateUntilRef.current = now + 2200 + Math.random() * 2200;
+            const restPose: CatBehaviorState =
+              config.id === 'tutong'
+                ? Math.random() < 0.55
+                  ? 'blep'
+                  : 'flop'
+                : Math.random() < 0.5
+                  ? 'stretch'
+                  : 'sit';
+            stateRef.current = restPose;
+            setPose(restPose);
+            stateUntilRef.current = now + 2200 + Math.random() * 2000;
           }
         } else {
           const dir = diff > 0 ? 1 : -1;
           setFacingLeft(dir < 0);
           posRef.current.x = Math.max(20, Math.min(maxX, posRef.current.x + dir * speed * dt));
+          ownXRef.current = posRef.current.x;
           setPos({ ...posRef.current });
 
           if (now - lastFrameSwapRef.current > frameMs) {
@@ -538,6 +895,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         stateRef.current !== 'happy' &&
         stateRef.current !== 'carried' &&
         stateRef.current !== 'falling' &&
+        stateRef.current !== 'jump' &&
         now > stateUntilRef.current
       ) {
         pickNextAction(now);
@@ -548,7 +906,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isPersonaMode, hidden, reducedMotion]);
+  }, [config, ownXRef, reducedMotion, siblingXRef]);
 
   useEffect(() => {
     return () => {
@@ -559,21 +917,17 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     };
   }, []);
 
-  if (isPersonaMode || hidden) return null;
-
   const handlePet = () => {
     const now = performance.now();
-    const isRapidSpam = now - lastPetTimeRef.current < 450;
+    const isRapidSpam = now - lastPetTimeRef.current < 420;
     lastPetTimeRef.current = now;
 
-    const nextCount = petCount + 1;
-    setPetCount(nextCount);
+    const nextCount = onPetIncrement();
 
-    // Calm pets soothe Tutong; only rapid-fire spam poking makes him spicy
     if (isRapidSpam) {
-      annoyanceRef.current = Math.min(100, annoyanceRef.current + 14);
+      annoyanceRef.current = Math.min(100, annoyanceRef.current + (config.id === 'tutong' ? 14 : 7));
     } else {
-      annoyanceRef.current = Math.max(0, annoyanceRef.current - 12);
+      annoyanceRef.current = Math.max(0, annoyanceRef.current - 16);
     }
 
     if (
@@ -586,35 +940,45 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       return;
     }
 
+    const currentQuip = config.idleQuips[pose];
     stateRef.current = 'happy';
     setPose('happy');
+    if (config.id === 'tutong' && !reducedMotion) {
+      velYRef.current = 155; // Excited little happy hop when petted!
+    }
 
     if (nextCount === 7) {
       annoyanceRef.current = 0;
-      onSecretPetMilestone?.();
       zoomiesRef.current = true;
       setZoomies(true);
-      showBubble('TUTONG MAX RANK! Golden Crown unlocked for Shadow!', 4500);
+      showBubble(config.crownLine, 4500);
       if (zoomiesTimerRef.current !== null) window.clearTimeout(zoomiesTimerRef.current);
       zoomiesTimerRef.current = window.setTimeout(() => {
         zoomiesRef.current = false;
         setZoomies(false);
       }, 5000);
+    } else if (currentQuip && nextCount % 3 === 0) {
+      showBubble(currentQuip);
     } else {
-      showBubble(CAT_LINES[(nextCount - 1) % CAT_LINES.length]);
+      showBubble(config.petLines[(nextCount - 1) % config.petLines.length]);
     }
 
     if (happyTimerRef.current !== null) window.clearTimeout(happyTimerRef.current);
     happyTimerRef.current = window.setTimeout(() => {
       if (stateRef.current === 'happy') {
-        stateRef.current = zoomiesRef.current ? 'walk' : 'sit';
-        setPose(zoomiesRef.current ? 'walk1' : 'sit');
+        const nextRest: CatBehaviorState = zoomiesRef.current
+          ? 'walk'
+          : config.id === 'tutong'
+            ? 'blep'
+            : 'sit';
+        stateRef.current = nextRest;
+        setPose(nextRest === 'walk' ? 'walk1' : nextRest);
         stateUntilRef.current = performance.now() + 1800;
       }
-    }, 1450);
+    }, 1500);
   };
 
-  // Drag / Carry by the scruff using reliable window-level pointer tracking
+  // Drag / Carry by the scruff
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
@@ -625,7 +989,6 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       startY: posRef.current.y,
       moved: false,
       lastX: e.clientX,
-      dropIdx: dropCountRef.current,
     };
 
     const onWindowMove = (ev: PointerEvent) => {
@@ -640,8 +1003,8 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         stateRef.current = 'carried';
         setPose('carried');
         velYRef.current = 0;
-        annoyanceRef.current = Math.min(100, annoyanceRef.current + 12);
-        showBubble('Mrrrow?! Put me down!', 1600);
+        annoyanceRef.current = Math.min(100, annoyanceRef.current + config.carryGain);
+        showBubble(config.carryLine, 1800);
       }
 
       if (drag.moved) {
@@ -651,17 +1014,18 @@ export const StudioCat: React.FC<StudioCatProps> = ({
           setTiltDeg(Math.max(-18, Math.min(18, vx * 1.4)));
         }
         const now = performance.now();
-        if (Math.abs(vx) > 22 && now - lastShakeRef.current >= 85) {
+        if (Math.abs(vx) > 22 && now - lastShakeRef.current >= 90) {
           lastShakeRef.current = now;
-          annoyanceRef.current = Math.min(100, annoyanceRef.current + 12);
+          annoyanceRef.current = Math.min(100, annoyanceRef.current + config.shakeGain);
         }
 
-        const maxX = Math.max(40, window.innerWidth - 96);
-        const maxY = Math.max(60, window.innerHeight - 100);
+        const maxX = Math.max(40, window.innerWidth - config.width - 8);
+        const maxY = Math.max(60, window.innerHeight - config.height - 20);
         posRef.current = {
           x: Math.max(12, Math.min(maxX, drag.startX + dx)),
           y: Math.max(0, Math.min(maxY, drag.startY - dy)),
         };
+        ownXRef.current = posRef.current.x;
         setPos({ ...posRef.current });
       }
     };
@@ -683,7 +1047,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       }
 
       dropCountRef.current += 1;
-      showBubble(DROP_LINES[(dropCountRef.current - 1) % DROP_LINES.length], 2800);
+      showBubble(config.dropLines[(dropCountRef.current - 1) % config.dropLines.length], 2800);
 
       if (posRef.current.y > 4 && !reducedMotion) {
         stateRef.current = 'falling';
@@ -691,11 +1055,12 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       } else {
         posRef.current.y = 0;
         setPos({ ...posRef.current });
-        if (annoyanceRef.current >= 65 && !reducedMotion) {
+        if (annoyanceRef.current >= 90 && !reducedMotion) {
           triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
         } else {
-          stateRef.current = 'sit';
-          setPose('sit');
+          const restPose: CatBehaviorState = config.id === 'tutong' ? 'blep' : 'sit';
+          stateRef.current = restPose;
+          setPose(restPose);
           stateUntilRef.current = performance.now() + 1800;
         }
       }
@@ -706,17 +1071,16 @@ export const StudioCat: React.FC<StudioCatProps> = ({
     window.addEventListener('pointercancel', onWindowUp);
   };
 
-  const nearRightEdge = typeof window !== 'undefined' && pos.x > window.innerWidth - 270;
+  const nearRightEdge = typeof window !== 'undefined' && pos.x > window.innerWidth - 260;
 
   return (
     <>
-      {/* Playful Pixel Claw Slash Effect at Cursor when Cat Attacks */}
       <AnimatePresence>
         {slashEffect && !reducedMotion && (
           <motion.div
             key={slashEffect.key}
             aria-hidden="true"
-            data-testid="cat-claw-slash"
+            data-testid={`cat-claw-slash-${config.id}`}
             initial={{ opacity: 0, scale: 0.6, rotate: -25 }}
             animate={{ opacity: [0, 1, 0], scale: [0.7, 1.15, 1.3], rotate: -10 }}
             exit={{ opacity: 0 }}
@@ -746,12 +1110,13 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       </AnimatePresence>
 
       <aside
-        aria-label={`${CAT_NAME} — Roaming Pixel Cat Companion`}
-        data-testid="studio-cat"
-        data-cat-name={CAT_NAME}
+        aria-label={`${config.name} — ${config.subtitle}`}
+        data-testid={config.id === 'shadow' ? 'studio-cat' : 'studio-cat-tutong'}
+        data-cat-id={config.id}
+        data-cat-name={config.name}
         data-cat-pose={pose}
         data-cat-crown={crownUnlocked || petCount >= 7 ? 'true' : 'false'}
-        className="pointer-events-none fixed bottom-2 left-0 z-[60]"
+        className={`pointer-events-none fixed bottom-2 left-0 ${zIndexClass}`}
         style={{
           transform: `translate3d(${Math.round(pos.x)}px, ${Math.round(-pos.y)}px, 0)`,
           willChange: 'transform',
@@ -759,7 +1124,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
       >
         {/* Speech Bubble */}
         <AnimatePresence>
-          {bubbleText && (
+          {bubbleText && activeSpeaker === config.id && (
             <motion.div
               initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -775,7 +1140,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
                 className="font-mono-hud mb-0.5 block text-[10px] font-semibold tracking-wider uppercase"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Tutong · Shadow
+                {config.name} · {config.subtitle}
               </span>
               <p className="font-medium">{bubbleText}</p>
               {petCount > 1 && pose !== 'attack' && pose !== 'carried' && (
@@ -783,7 +1148,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
                   className="font-mono-hud mt-0.5 block text-[10px]"
                   style={{ color: 'var(--accent-primary)' }}
                 >
-                  Purrs: {petCount} {petCount >= 7 ? '· MAX RANK' : ''}
+                  Bond Purrs: {petCount} {petCount >= 7 ? '· MAX RANK' : ''}
                 </span>
               )}
             </motion.div>
@@ -794,7 +1159,7 @@ export const StudioCat: React.FC<StudioCatProps> = ({
         {pose === 'happy' && !reducedMotion && (
           <span
             aria-hidden="true"
-            className="font-mono-hud absolute -top-4 left-8 text-sm font-bold animate-bounce"
+            className="font-mono-hud absolute -top-4 left-6 text-sm font-bold animate-bounce"
             style={{ color: 'var(--cat-pink)' }}
           >
             ♥
@@ -809,6 +1174,24 @@ export const StudioCat: React.FC<StudioCatProps> = ({
             zZ
           </span>
         )}
+        {pose === 'blep' && !reducedMotion && (
+          <span
+            aria-hidden="true"
+            className="font-mono-hud absolute -top-3 left-4 text-[10px] font-bold opacity-80"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            ?
+          </span>
+        )}
+        {pose === 'stretch' && !reducedMotion && (
+          <span
+            aria-hidden="true"
+            className="font-mono-hud absolute -top-2 left-2 text-[10px] font-bold opacity-75"
+            style={{ color: 'var(--accent-primary)' }}
+          >
+            ~
+          </span>
+        )}
         {zoomies && !reducedMotion && (
           <span
             aria-hidden="true"
@@ -819,13 +1202,13 @@ export const StudioCat: React.FC<StudioCatProps> = ({
           </span>
         )}
 
-        {/* Draggable / Pettable Pixel Cat */}
-        <div className="group pointer-events-auto relative inline-flex items-end">
+        {/* Draggable / Pettable Void Cat */}
+        <div className="group pointer-events-auto relative inline-flex flex-col items-center">
           <button
             type="button"
-            onClick={() => setHidden(true)}
-            aria-label={`Hide ${CAT_NAME}`}
-            title={`Hide ${CAT_NAME}`}
+            onClick={onHideAll}
+            aria-label="Hide Tutong and Shadow"
+            title="Hide cats"
             className="absolute -right-1 top-0 z-10 flex h-5 w-5 items-center justify-center rounded-full border opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 cursor-pointer"
             style={{
               background: 'var(--bg-surface)',
@@ -839,21 +1222,112 @@ export const StudioCat: React.FC<StudioCatProps> = ({
           <button
             type="button"
             onPointerDown={handlePointerDown}
-            aria-label={`Pet or drag ${CAT_NAME}, the roaming pixel cat`}
-            title={`${CAT_NAME} — Click to pet · Drag to carry!`}
-            className={`flex h-[76px] w-[86px] touch-none items-end justify-center bg-transparent p-0 select-none ${
+            aria-label={`Pet or drag ${config.name} (${config.subtitle})`}
+            title={`${config.name} (${config.subtitle}) — Click to pet · Drag to carry!`}
+            style={{ width: config.width, height: config.height }}
+            className={`flex touch-none items-end justify-center bg-transparent p-0 select-none ${
               pose === 'carried' ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
             <PixelCatSprite
               pose={pose}
+              width={config.width}
+              height={config.height}
               facingLeft={facingLeft}
               hasCrown={crownUnlocked || petCount >= 7}
               tiltDeg={tiltDeg}
             />
           </button>
+
+          {/* Subtle hover name badge so visitors immediately know who is Tutong vs Shadow */}
+          <span
+            aria-hidden="true"
+            className="font-mono-hud pointer-events-none -mt-1 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold tracking-wider uppercase opacity-0 transition-opacity group-hover:opacity-100"
+            style={{
+              background: 'var(--bg-surface)',
+              color: 'var(--text-muted)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            {config.name}
+          </span>
         </div>
       </aside>
+    </>
+  );
+};
+
+interface StudioCatProps {
+  crownUnlocked?: boolean;
+  zoomiesSignal?: number;
+  tutongZoomiesSignal?: number;
+  shadowZoomiesSignal?: number;
+  morganaSignal?: number;
+  onSecretPetMilestone?: () => void;
+}
+
+export const StudioCat: React.FC<StudioCatProps> = ({
+  crownUnlocked = false,
+  zoomiesSignal = 0,
+  tutongZoomiesSignal = 0,
+  shadowZoomiesSignal = 0,
+  morganaSignal = 0,
+  onSecretPetMilestone,
+}) => {
+  const { isPersonaMode, reducedMotion } = usePersonaTheme();
+  const [hidden, setHidden] = useState(false);
+  const [petCount, setPetCount] = useState(0);
+  const [activeSpeaker, setActiveSpeaker] = useState<CatId | null>(null);
+
+  const tutongXRef = useRef<number>(180);
+  const shadowXRef = useRef<number>(300);
+
+  if (isPersonaMode || hidden) return null;
+
+  const handlePetIncrement = () => {
+    const next = petCount + 1;
+    setPetCount(next);
+    if (next === 7) {
+      onSecretPetMilestone?.();
+    }
+    return next;
+  };
+
+  return (
+    <>
+      {/* Shadow — the bigger, chill, unbothered older brother who loves you anyway */}
+      <VoidCatCompanion
+        config={CAT_CONFIGS.shadow}
+        ownXRef={shadowXRef}
+        siblingXRef={tutongXRef}
+        crownUnlocked={crownUnlocked}
+        zoomiesSignal={zoomiesSignal + shadowZoomiesSignal}
+        morganaSignal={morganaSignal}
+        petCount={petCount}
+        activeSpeaker={activeSpeaker}
+        onClaimSpeech={setActiveSpeaker}
+        onPetIncrement={handlePetIncrement}
+        onHideAll={() => setHidden(true)}
+        reducedMotion={reducedMotion}
+        zIndexClass="z-[60]"
+      />
+
+      {/* Tutong — smaller, active, chaotic-cute one-brain-cell sibling */}
+      <VoidCatCompanion
+        config={CAT_CONFIGS.tutong}
+        ownXRef={tutongXRef}
+        siblingXRef={shadowXRef}
+        crownUnlocked={crownUnlocked}
+        zoomiesSignal={zoomiesSignal + tutongZoomiesSignal}
+        morganaSignal={morganaSignal}
+        petCount={petCount}
+        activeSpeaker={activeSpeaker}
+        onClaimSpeech={setActiveSpeaker}
+        onPetIncrement={handlePetIncrement}
+        onHideAll={() => setHidden(true)}
+        reducedMotion={reducedMotion}
+        zIndexClass="z-[61]"
+      />
     </>
   );
 };

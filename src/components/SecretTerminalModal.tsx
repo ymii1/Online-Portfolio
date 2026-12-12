@@ -9,7 +9,7 @@ import { usePersonaTheme } from '../context/ThemeContext';
 interface SecretTerminalModalProps {
   open: boolean;
   onClose: () => void;
-  onTriggerCatZoomies: () => void;
+  onTriggerCatZoomies: (target?: 'both' | 'tutong' | 'shadow') => void;
   onGoToContact: () => void;
 }
 
@@ -89,7 +89,9 @@ export const SecretTerminalModal: React.FC<SecretTerminalModalProps> = ({
         { kind: 'out', text: '  whoami   — Developer overview & availability' },
         { kind: 'out', text: '  skills   — Core backend & frontend stack' },
         { kind: 'out', text: '  projects — List shipped portfolio builds' },
-        { kind: 'out', text: '  tutong   — Give Tutong (Shadow) catnip zoomies (alias: shadow, cat)' },
+        { kind: 'out', text: '  tutong   — Give Tutong one-brain-cell zoomies' },
+        { kind: 'out', text: '  shadow   — Give Shadow a catnip treat' },
+        { kind: 'out', text: '  catnip   — Deploy catnip for both Tutong & Shadow' },
         { kind: 'out', text: '  persona  — Toggle Persona 3/4/5 RPG Mode' },
         { kind: 'out', text: '  hire     — Jump straight to the project brief form' },
         { kind: 'out', text: '  clear    — Reset terminal output' },
@@ -112,11 +114,23 @@ export const SecretTerminalModal: React.FC<SecretTerminalModalProps> = ({
           text: `[0${idx + 1}] ${p.title} (${p.role}) — ${p.techStack.join(', ')}`,
         });
       });
-    } else if (cmd === 'cat' || cmd === 'catnip' || cmd === 'tutong' || cmd === 'shadow') {
-      onTriggerCatZoomies();
+    } else if (cmd === 'tutong') {
+      onTriggerCatZoomies('tutong');
       out.push({
         kind: 'accent',
-        text: 'Catnip deployed! Watch Tutong (Shadow) zoom across the floor.',
+        text: 'Tutong activated maximum one-brain-cell zoomies!!',
+      });
+    } else if (cmd === 'shadow') {
+      onTriggerCatZoomies('shadow');
+      out.push({
+        kind: 'accent',
+        text: 'Shadow gives a slow approving blink and goes for a dignified jog.',
+      });
+    } else if (cmd === 'cat' || cmd === 'catnip' || cmd === 'cats') {
+      onTriggerCatZoomies('both');
+      out.push({
+        kind: 'accent',
+        text: 'Catnip deployed! Tutong is zooming and Shadow is mildly intrigued.',
       });
     } else if (cmd === 'persona') {
       togglePersonaMode();
