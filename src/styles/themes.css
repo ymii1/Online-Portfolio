@@ -36,14 +36,14 @@
   --badge-rotate: 0deg;
   --glass-blur: 0px;
 
-  /* Pixel cat 7-color shaded palette (Clean Light: crisp shaded tuxedo tabby) */
-  --cat-outline: #141417;
-  --cat-fur: #4b5563;
-  --cat-fur-dark: #27272a;
-  --cat-white: #ffffff;
+  /* Void pixel cat palette (inspired by graph-paper black cat with pale-yellow eyes) */
+  --cat-void: #141416;
+  --cat-eye: #f2ed96;
+  --cat-tail-hi: #e5e7eb;
   --cat-pink: #f472b6;
   --cat-gold: #f59e0b;
   --cat-angry: #ef4444;
+  --cat-halo: rgba(0, 0, 0, 0.22);
 }
 
 /* ─── CLEAN DARK: LOW-GLARE STUDIO CHARCOAL ─── */
@@ -78,14 +78,14 @@
   --badge-rotate: 0deg;
   --glass-blur: 0px;
 
-  /* Pixel cat 7-color shaded palette (Clean Dark: cozy warm cream & ginger-shaded cat) */
-  --cat-outline: #09090b;
-  --cat-fur: #e7e5e4;
-  --cat-fur-dark: #a8a29e;
-  --cat-white: #ffffff;
+  /* Void pixel cat palette (Clean Dark: true black void cat with glowing pale-yellow eyes & subtle rim) */
+  --cat-void: #08080a;
+  --cat-eye: #f7f29c;
+  --cat-tail-hi: #3f3f46;
   --cat-pink: #fb7185;
   --cat-gold: #fbbf24;
   --cat-angry: #f87171;
+  --cat-halo: rgba(247, 242, 156, 0.28);
 }
 
 /* Persona Mode restores Anton kinetic display font */
