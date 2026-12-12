@@ -254,16 +254,30 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
           )}
         </nav>
 
-        {/* Mobile Controls (SFX + Clean Dark Toggle + Drawer Trigger) */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* Mobile Controls (UI Lab + SFX + Clean Dark Toggle + Drawer Trigger) */}
+        <div className="flex items-center gap-1.5 lg:hidden">
           {!isPersonaMode && (
             <>
+              <button
+                type="button"
+                onClick={togglePersonaMode}
+                aria-label="Open Persona 3 / 4 / 5 UI Lab Mode"
+                className="persona-btn inline-flex h-9 items-center gap-1 px-2.5 text-xs font-semibold cursor-pointer"
+                style={{
+                  background: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  border: '1.5px solid var(--border-subtle)',
+                }}
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                <span>UI Lab</span>
+              </button>
               <button
                 type="button"
                 onClick={audio.toggleMute}
                 aria-label={audio.muted ? 'Enable UI sound effects' : 'Mute UI sound effects'}
                 aria-pressed={!audio.muted}
-                className="persona-btn flex h-10 w-10 items-center justify-center cursor-pointer"
+                className="persona-btn flex h-9 w-9 items-center justify-center cursor-pointer"
                 style={{
                   background: audio.muted ? 'var(--bg-surface)' : 'var(--bg-elevated)',
                   color: audio.muted ? 'var(--text-muted)' : 'var(--accent-primary)',
@@ -279,7 +293,7 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
                   toggleCleanDark();
                 }}
                 aria-label={isCleanDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                className="persona-btn flex h-10 w-10 items-center justify-center cursor-pointer"
+                className="persona-btn flex h-9 w-9 items-center justify-center cursor-pointer"
                 style={{
                   background: 'var(--bg-surface)',
                   color: 'var(--text-primary)',
@@ -298,7 +312,7 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
             }}
             aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={drawerOpen}
-            className="persona-btn flex h-10 w-10 items-center justify-center cursor-pointer"
+            className="persona-btn flex h-9 w-9 items-center justify-center cursor-pointer"
             style={{
               background: isPersonaMode ? 'var(--accent-primary)' : 'var(--bg-surface)',
               color: isPersonaMode ? 'var(--text-on-accent)' : 'var(--text-primary)',
@@ -359,6 +373,25 @@ export const CommandNav: React.FC<CommandNavProps> = ({ activeSection, onNavigat
                   );
                 })}
               </ul>
+
+              <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    togglePersonaMode();
+                  }}
+                  className="persona-btn flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold cursor-pointer"
+                  style={{
+                    background: isPersonaMode ? 'var(--bg-elevated)' : 'var(--accent-primary)',
+                    color: isPersonaMode ? 'var(--text-primary)' : 'var(--text-on-accent)',
+                    border: isPersonaMode ? '2px solid var(--border-sharp)' : '1px solid var(--accent-primary)',
+                  }}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {isPersonaMode ? '← Return to Clean Portfolio' : 'Launch UI Lab · Persona Mode'}
+                </button>
+              </div>
             </nav>
           </motion.div>
         )}
