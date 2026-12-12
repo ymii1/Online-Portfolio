@@ -53,8 +53,13 @@ export const PersonaCursor: React.FC = () => {
   }, [isPersonaMode, reducedMotion]);
 
   // Zero-lag translate3d tracking + global hover/click state detection
+  // Uses Pointer Events (capture phase) so dragging Tutong, Shadow, or any draggable element never freezes the cursor!
   useEffect(() => {
     if (!enabled) return;
+
+    let isVisibleLocal = false;
+    let isHoverLocal = false;
+    let isClickingLocal = false;
 
     const flushPosition = () => {
       rafRef.current = null;
@@ -64,58 +69,86 @@ export const PersonaCursor: React.FC = () => {
       }
     };
 
-    const onMouseMove = (e: MouseEvent) => {
+    const syncHoverFromTarget = (target: EventTarget | null) => {
+      const el = target instanceof Element ? target : null;
+      const nextHover = Boolean(el?.closest(INTERACTIVE_SELECTOR));
+      if (nextHover !== isHoverLocal) {
+        isHoverLocal = nextHover;
+        setIsHovering(nextHover);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       targetPosRef.current.x = e.clientX;
       targetPosRef.current.y = e.clientY;
-      setVisible(true);
-      const hit = document.elementFromPoint(e.clientX, e.clientY);
-      setIsHovering(Boolean(hit?.closest(INTERACTIVE_SELECTOR)));
+
+      if (!isVisibleLocal) {
+        isVisibleLocal = true;
+        setVisible(true);
+      }
+
+      if (!isClickingLocal) {
+        syncHoverFromTarget(e.target);
+      }
+
       if (rafRef.current === null) {
         rafRef.current = window.requestAnimationFrame(flushPosition);
       }
     };
 
-    const onMouseEnter = () => setVisible(true);
+    const onMouseEnter = () => {
+      if (!isVisibleLocal) {
+        isVisibleLocal = true;
+        setVisible(true);
+      }
+    };
+
     const onMouseLeave = () => {
+      isVisibleLocal = false;
+      isHoverLocal = false;
+      isClickingLocal = false;
       setVisible(false);
       setIsHovering(false);
       setIsClicking(false);
     };
 
-    const onMouseOver = (e: MouseEvent) => {
-      const target = e.target as Element | null;
-      setIsHovering(Boolean(target?.closest(INTERACTIVE_SELECTOR)));
-    };
-
-    const onMouseOut = (e: MouseEvent) => {
-      const related = e.relatedTarget as Element | null;
-      if (!related) {
-        setIsHovering(false);
-        return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      isClickingLocal = true;
+      setIsClicking(true);
+      targetPosRef.current.x = e.clientX;
+      targetPosRef.current.y = e.clientY;
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(flushPosition);
       }
-      setIsHovering(Boolean(related.closest(INTERACTIVE_SELECTOR)));
     };
 
-    const onMouseDown = () => setIsClicking(true);
-    const onMouseUp = () => setIsClicking(false);
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      isClickingLocal = false;
+      setIsClicking(false);
+      syncHoverFromTarget(e.target);
+    };
 
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true, capture: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true, capture: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true, capture: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true, capture: true });
     document.addEventListener('mouseenter', onMouseEnter);
     document.addEventListener('mouseleave', onMouseLeave);
-    document.addEventListener('mouseover', onMouseOver, { passive: true });
-    document.addEventListener('mouseout', onMouseOut, { passive: true });
-    window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
 
     return () => {
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('mousemove', onMouseMove);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      window.removeEventListener('pointermove', onPointerMove, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+      window.removeEventListener('pointercancel', onPointerUp, true);
       document.removeEventListener('mouseenter', onMouseEnter);
       document.removeEventListener('mouseleave', onMouseLeave);
-      document.removeEventListener('mouseover', onMouseOver);
-      document.removeEventListener('mouseout', onMouseOut);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
     };
   }, [enabled]);
 
