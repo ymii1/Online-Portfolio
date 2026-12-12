@@ -6,6 +6,7 @@ import {
   Braces,
   Coffee,
   Database,
+  ExternalLink,
   GitBranch,
   Layout,
   Server,
@@ -246,20 +247,40 @@ export const SkillsSection: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 sm:max-w-xs sm:justify-end">
-                    {cert.skills.map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono-hud px-2 py-0.5 text-[10px] font-semibold"
+                  <div className="flex flex-col items-start gap-3 sm:items-end">
+                    <div className="flex flex-wrap gap-1.5 sm:max-w-xs sm:justify-end">
+                      {cert.skills.map((tag) => (
+                        <span
+                          key={tag}
+                          className="font-mono-hud px-2 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            background: 'var(--bg-elevated)',
+                            color: 'var(--text-primary)',
+                            border: '1px solid var(--border-subtle)',
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {cert.credentialUrl && (
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onMouseEnter={() => audio.playTick()}
+                        onClick={() => audio.playConfirm()}
+                        className="persona-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
                         style={{
-                          background: 'var(--bg-elevated)',
-                          color: 'var(--text-primary)',
-                          border: '1px solid var(--border-subtle)',
+                          background: 'var(--accent-primary)',
+                          color: 'var(--text-on-accent)',
                         }}
                       >
-                        {tag}
-                      </span>
-                    ))}
+                        Verify on Credly
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               ))}

@@ -239,6 +239,21 @@ export const CallingCardModal: React.FC<CallingCardModalProps> = ({ open, onClos
                     />
                     <span>
                       <strong>{cert.title}</strong> ({cert.issuer} · {cert.issued})
+                      {cert.credentialUrl && (
+                        <>
+                          {' · '}
+                          <a
+                            href={cert.credentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => audio.playConfirm()}
+                            className="font-semibold underline underline-offset-2"
+                            style={{ color: 'var(--text-highlight)' }}
+                          >
+                            Verify on Credly ↗
+                          </a>
+                        </>
+                      )}
                     </span>
                   </li>
                 ))}

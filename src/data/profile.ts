@@ -308,6 +308,8 @@ export const PROFILE = {
       issuer: 'Project Management Institute',
       issued: 'Issued Sep 2026 · Expires Sep 2031',
       credentialId: 'c5ca2c9f-88dd-4be0-8d10-0d0c399d13ea',
+      credentialUrl:
+        'https://www.credly.com/badges/c5ca2c9f-88dd-4be0-8d10-0d0c399d13ea/linked_in_profile',
       skills: ['Project Scoping', 'Milestone Planning', 'Leadership Development', 'Team Leadership'],
     },
   ] satisfies CertificationItem[],
