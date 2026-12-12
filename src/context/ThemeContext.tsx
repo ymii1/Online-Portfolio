@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { PersonaAudioApi, usePersonaAudio } from '../hooks/usePersonaAudio';
+import { emitCatWorldEvent } from '../utils/catEvents';
 
 export type PersonaEra = 'p3' | 'p4' | 'p5';
 export type CleanVariant = 'clean' | 'clean-dark';
@@ -175,7 +176,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const toggleCleanDark = useCallback(() => {
-    setTheme(theme === 'clean-dark' ? 'clean' : 'clean-dark');
+    const next = theme === 'clean-dark' ? 'clean' : 'clean-dark';
+    setTheme(next);
+    emitCatWorldEvent({ type: 'theme-mode', mode: next === 'clean-dark' ? 'dark' : 'light' });
   }, [theme, setTheme]);
 
   const togglePersonaMode = useCallback(() => {

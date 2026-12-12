@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
+import { emitCatWorldEvent } from '../utils/catEvents';
 
 export const ClientJourneyWidget: React.FC = () => {
   const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
@@ -24,6 +25,15 @@ export const ClientJourneyWidget: React.FC = () => {
       audio.playLevelUp();
     } else {
       audio.playConfirm();
+    }
+    const chosen = stages.find((s) => s.rank === rank);
+    if (chosen) {
+      emitCatWorldEvent({
+        type: 'journey-rank',
+        rank,
+        isMax: rank === stages.length,
+        title: chosen.title,
+      });
     }
   };
 

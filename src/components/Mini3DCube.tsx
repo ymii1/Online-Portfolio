@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { usePersonaTheme } from '../context/ThemeContext';
+import { emitCatWorldEvent } from '../utils/catEvents';
 
 const FACES = [
   { label: 'PHP', transform: 'rotateY(0deg) translateZ(34px)' },
@@ -110,6 +111,8 @@ export const Mini3DCube: React.FC<Mini3DCubeProps> = React.memo(({ onSecretSpin 
   };
 
   const handlePointerUp = () => {
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    const cubeX = rect ? rect.left + rect.width / 2 : undefined;
     draggingRef.current = false;
     dragStartRef.current = null;
     if (!movedRef.current) {
@@ -118,10 +121,14 @@ export const Mini3DCube: React.FC<Mini3DCubeProps> = React.memo(({ onSecretSpin 
         onSecretSpin?.();
         audio.playLevelUp();
         animateSpin(-180, 540, 950, 'cubic-bezier(0.22, 1, 0.36, 1)');
+        emitCatWorldEvent({ type: 'cube-spin', hyper: true, x: cubeX });
       } else {
         audio.playTick();
         animateSpin(-24, 90, 260, 'ease-out');
+        emitCatWorldEvent({ type: 'cube-spin', hyper: false, x: cubeX });
       }
+    } else {
+      emitCatWorldEvent({ type: 'cube-spin', hyper: false, x: cubeX });
     }
   };
 

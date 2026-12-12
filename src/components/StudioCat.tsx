@@ -2,6 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { PersonaEra, usePersonaTheme } from '../context/ThemeContext';
+import {
+  CAT_SIBLING_EVENT,
+  CAT_WORLD_EVENT,
+  CatSiblingBoopDetail,
+  CatWorldEventDetail,
+  emitCatRipple,
+  emitCatSiblingBoop,
+} from '../utils/catEvents';
 
 type CatId = 'tutong' | 'shadow';
 type CatPose =
@@ -984,6 +992,13 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
   const happyTimerRef = useRef<number | null>(null);
   const zoomiesTimerRef = useRef<number | null>(null);
   const slashTimerRef = useRef<number | null>(null);
+  const perchElRef = useRef<HTMLElement | null>(null);
+  const perchUntilRef = useRef<number>(0);
+  const siblingCooldownRef = useRef<number>(0);
+  const lastWorldReactRef = useRef<number>(0);
+  const contactGreetedRef = useRef<boolean>(false);
+  const lastZoomieRippleRef = useRef<number>(0);
+  const worldCounterRef = useRef<number>(0);
 
   // Direct DOM transform helpers — ZERO React re-renders per animation frame!
   const applyPosToDom = () => {
@@ -1056,6 +1071,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     if (zoomiesSignal === 0) return;
     zoomiesRef.current = true;
     setZoomies(true);
+    perchElRef.current = null;
     stateRef.current = 'walk';
     targetXRef.current =
       posRef.current.x > window.innerWidth / 2 ? 36 : window.innerWidth - config.width - 40;
@@ -1124,6 +1140,216 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', onMouseMove);
   }, [reducedMotion, config.height, config.teaseGain, config.width]);
+
+  // React to portfolio interactions (3D cube spins, project clicks, contact form, Dark Mode, resume)
+  useEffect(() => {
+    const onWorldEvent = (e: Event) => {
+      const detail = (e as CustomEvent<CatWorldEventDetail>).detail;
+      if (!detail) return;
+      if (stateRef.current === 'carried' || stateRef.current === 'attack') return;
+
+      const now = performance.now();
+      const isHighPriority =
+        detail.type === 'contact-sent' || (detail.type === 'cube-spin' && detail.hyper);
+
+      if (!isHighPriority && now - lastWorldReactRef.current < 4500) {
+        return;
+      }
+
+      const reactHop = (vel = 175) => {
+        if (reducedMotion) return;
+        perchElRef.current = null;
+        velYRef.current = vel;
+      };
+
+      if (detail.type === 'cube-spin') {
+        if (detail.hyper) {
+          lastWorldReactRef.current = now;
+          zoomiesRef.current = true;
+          setZoomies(true);
+          perchElRef.current = null;
+          stateRef.current = 'walk';
+          targetXRef.current =
+            posRef.current.x > window.innerWidth / 2 ? 32 : window.innerWidth - config.width - 32;
+          stateUntilRef.current = now + 3400;
+          if (config.id === 'tutong') {
+            reactHop(240);
+            showBubble('WHOA!! HYPER-SPIN!! MY EYES CAN BARELY FOLLOW IT!!', 3400);
+          } else {
+            setPose('happy');
+          }
+          if (zoomiesTimerRef.current !== null) window.clearTimeout(zoomiesTimerRef.current);
+          zoomiesTimerRef.current = window.setTimeout(() => {
+            zoomiesRef.current = false;
+            setZoomies(false);
+          }, 3600);
+          return;
+        }
+
+        if (config.id === 'tutong') {
+          lastWorldReactRef.current = now;
+          if (typeof detail.x === 'number') {
+            setFacingLeft(detail.x < posRef.current.x + config.width / 2);
+          }
+          reactHop(165);
+          stateRef.current = 'happy';
+          setPose('happy');
+          stateUntilRef.current = now + 1800;
+          worldCounterRef.current += 1;
+          showBubble(
+            worldCounterRef.current % 2 === 1
+              ? 'Ooh!! The shiny 3D cube is spinning!!'
+              : 'Spin it again!! Spin it again!!',
+            2600,
+          );
+        }
+        return;
+      }
+
+      if (detail.type === 'project-open') {
+        const lower = detail.id.toLowerCase();
+        const isTutongProject = lower === 'printpro' || lower === 'quickcart' || lower === 'fitfuel';
+        if ((config.id === 'tutong') !== isTutongProject) return;
+
+        lastWorldReactRef.current = now;
+        const lines: Record<string, string> = {
+          printpro: 'PrintPro!! Can Alcaeus print a giant poster of me?!',
+          quickcart: 'QuickCart!! Add 50 cans of tuna to cart right now!!',
+          fitfuel: 'FitFuel!! Time for 3AM zoomies cardio!!',
+          iskonek: '...ISKOnek SIS. Clean role-based database design.',
+          growbit: '...GrowBit. My daily streak is 999 naps.',
+        };
+        const msg =
+          lines[lower] ??
+          (config.id === 'tutong'
+            ? `Ooh, ${detail.title}!! Alcaeus built that one!`
+            : `...${detail.title}. Solid work.`);
+
+        if (config.id === 'tutong') {
+          reactHop(150);
+          stateRef.current = 'happy';
+          setPose('happy');
+        } else {
+          stateRef.current = 'sit';
+          setPose('blink');
+        }
+        stateUntilRef.current = now + 2200;
+        showBubble(msg, 3400);
+        return;
+      }
+
+      if (detail.type === 'contact-focus') {
+        if (contactGreetedRef.current || config.id !== 'shadow') return;
+        contactGreetedRef.current = true;
+        lastWorldReactRef.current = now;
+        stateRef.current = 'sit';
+        setPose('sit');
+        stateUntilRef.current = now + 3200;
+        showBubble('*watches you type* ...Alcaeus replies fast, promise.', 3400);
+        return;
+      }
+
+      if (detail.type === 'contact-sent') {
+        lastWorldReactRef.current = now;
+        perchElRef.current = null;
+        stateRef.current = 'happy';
+        setPose('happy');
+        stateUntilRef.current = now + 3600;
+        if (config.id === 'tutong') {
+          reactHop(235);
+          showBubble('YAY!! Brief sent!! Alcaeus got mail!!', 4000);
+        } else {
+          emitCatRipple({
+            x: posRef.current.x + config.width * 0.5,
+            y: window.innerHeight - 8 - posRef.current.y,
+            strength: 0.9,
+          });
+        }
+        return;
+      }
+
+      if (detail.type === 'journey-rank' && detail.isMax && config.id === 'tutong') {
+        lastWorldReactRef.current = now;
+        reactHop(200);
+        stateRef.current = 'happy';
+        setPose('happy');
+        stateUntilRef.current = now + 2000;
+        showBubble('RANK MAX!! Launch & Handoff — ship it!!', 3000);
+        return;
+      }
+
+      if (detail.type === 'theme-mode') {
+        if (detail.mode === 'dark' && config.id === 'shadow') {
+          lastWorldReactRef.current = now;
+          stateRef.current = 'sit';
+          setPose('blink');
+          stateUntilRef.current = now + 2400;
+          showBubble('*blends completely into dark mode* ...Perfection.', 3000);
+        } else if (detail.mode === 'light' && config.id === 'shadow') {
+          lastWorldReactRef.current = now;
+          stateRef.current = 'stretch';
+          setPose('stretch');
+          stateUntilRef.current = now + 2600;
+          showBubble('*finds a warm sunbeam* ...Not bad.', 2800);
+        }
+        return;
+      }
+
+      if (detail.type === 'resume-open' && config.id === 'shadow') {
+        lastWorldReactRef.current = now;
+        stateRef.current = 'sit';
+        setPose('sit');
+        stateUntilRef.current = now + 2400;
+        showBubble('...Checking the resume? Solid choice.', 2800);
+      }
+    };
+
+    const onSiblingBoop = (e: Event) => {
+      const detail = (e as CustomEvent<CatSiblingBoopDetail>).detail;
+      if (!detail || detail.from === config.id) return;
+      if (stateRef.current === 'carried' || stateRef.current === 'attack') return;
+
+      const now = performance.now();
+      setFacingLeft(detail.fromX < posRef.current.x);
+
+      if (detail.landing) {
+        if (config.id === 'shadow') {
+          stateRef.current = 'happy';
+          setPose('blink');
+          stateUntilRef.current = now + 2200;
+          showBubble('*unbothered sigh* ...You landed on me, Tutong.', 2800);
+        } else {
+          if (!reducedMotion) velYRef.current = 180;
+          stateRef.current = 'blep';
+          setPose('blep');
+          stateUntilRef.current = now + 2000;
+          showBubble('Mrrp!! Big bro squished me!!', 2600);
+        }
+        return;
+      }
+
+      // Autonomous sibling hangout reaction when Tutong boops Shadow
+      if (config.id === 'shadow') {
+        const chillGroom = Math.random() < 0.5;
+        stateRef.current = chillGroom ? 'groom' : 'happy';
+        setPose(chillGroom ? 'groom' : 'happy');
+        stateUntilRef.current = now + 2800;
+        showBubble(
+          chillGroom
+            ? "*grooms Tutong's forehead* ...Calm down, little bro."
+            : '*slow affectionate blink* ...Okay, okay, I see you.',
+          2900,
+        );
+      }
+    };
+
+    window.addEventListener(CAT_WORLD_EVENT, onWorldEvent);
+    window.addEventListener(CAT_SIBLING_EVENT, onSiblingBoop);
+    return () => {
+      window.removeEventListener(CAT_WORLD_EVENT, onWorldEvent);
+      window.removeEventListener(CAT_SIBLING_EVENT, onSiblingBoop);
+    };
+  }, [config.id, config.width, reducedMotion]);
 
   // Autonomous roaming, personality-driven animations & gravity physics loop
   useEffect(() => {
@@ -1258,36 +1484,152 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
         applyPosToDom();
       }
 
-      // Gravity physics for jumps, falls, and playful pounces
-      if (posRef.current.y > 0 || velYRef.current > 0) {
-        if (stateRef.current !== 'carried') {
-          velYRef.current -= 980 * dt;
-          posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
+      // Keep perched cats tracking their card's live top edge while scrolling, or hop down gently
+      if (perchElRef.current && stateRef.current !== 'carried' && stateRef.current !== 'falling') {
+        const rect = perchElRef.current.getBoundingClientRect();
+        const ledgeY = window.innerHeight - 8 - rect.top;
+        const centerX = posRef.current.x + config.width * 0.5;
+        const stillValid =
+          rect.width > 80 &&
+          centerX >= rect.left + 8 &&
+          centerX <= rect.right - 8 &&
+          ledgeY >= 18 &&
+          ledgeY <= window.innerHeight - config.height - 64 &&
+          now < perchUntilRef.current;
 
-          // Tiny horizontal hop momentum during Tutong's greeble jump
-          if (stateRef.current === 'jump') {
-            const hopDir = facingLeftRef.current ? -1 : 1;
-            posRef.current.x = Math.max(20, Math.min(maxX, posRef.current.x + hopDir * 72 * dt));
-            ownXRef.current = posRef.current.x;
+        if (stillValid) {
+          if (Math.abs(posRef.current.y - ledgeY) > 0.5) {
+            posRef.current.y = ledgeY;
+            applyPosToDom();
+          }
+        } else {
+          // Hop cleanly off the card ledge back to the floor
+          perchElRef.current = null;
+          stateRef.current = 'falling';
+          velYRef.current = 115;
+          setPose('jump');
+        }
+      }
+
+      // Gravity physics for jumps, falls, card perching, and playful pounces
+      if ((posRef.current.y > 0 || velYRef.current > 0) && !perchElRef.current) {
+        if (stateRef.current !== 'carried') {
+          const prevY = posRef.current.y;
+          velYRef.current -= 980 * dt;
+          const nextY = Math.max(0, prevY + velYRef.current * dt);
+
+          // Check if falling cat can land & perch on top of a visible portfolio card!
+          let landedOnCard = false;
+          if (stateRef.current === 'falling' && velYRef.current <= 0 && prevY > 22) {
+            const centerX = posRef.current.x + config.width * 0.5;
+            const panels = document.querySelectorAll<HTMLElement>('main .persona-panel');
+            let bestLedge: { el: HTMLElement; ledgeY: number } | null = null;
+            for (let i = 0; i < panels.length; i++) {
+              const panel = panels[i];
+              const rect = panel.getBoundingClientRect();
+              if (rect.width < 110 || rect.height < 40) continue;
+              if (centerX < rect.left + 12 || centerX > rect.right - 12) continue;
+              const ledgeY = window.innerHeight - 8 - rect.top;
+              if (ledgeY < 24 || ledgeY > window.innerHeight - config.height - 76) continue;
+              if (prevY >= ledgeY - 10 && nextY <= ledgeY + 8) {
+                if (!bestLedge || ledgeY > bestLedge.ledgeY) {
+                  bestLedge = { el: panel, ledgeY };
+                }
+              }
+            }
+
+            if (bestLedge) {
+              landedOnCard = true;
+              perchElRef.current = bestLedge.el;
+              perchUntilRef.current = now + (config.id === 'tutong' ? 6200 : 8000);
+              posRef.current.y = bestLedge.ledgeY;
+              velYRef.current = 0;
+              applyPosToDom();
+              emitCatRipple({
+                x: posRef.current.x + config.width * 0.5,
+                y: window.innerHeight - 8 - bestLedge.ledgeY,
+                strength: 0.9,
+              });
+
+              const perchPose: CatBehaviorState =
+                config.id === 'tutong'
+                  ? Math.random() < 0.5
+                    ? 'blep'
+                    : 'sit'
+                  : Math.random() < 0.5
+                    ? 'sleep'
+                    : 'sit';
+              stateRef.current = perchPose;
+              setPose(perchPose);
+              stateUntilRef.current = perchUntilRef.current;
+              showBubble(
+                config.id === 'tutong'
+                  ? 'King of the card!! Nobody scroll!!'
+                  : '...Comfy ledge. I live here now.',
+                3200,
+              );
+            }
           }
 
-          applyPosToDom();
+          if (!landedOnCard) {
+            posRef.current.y = nextY;
 
-          if (posRef.current.y === 0) {
-            velYRef.current = 0;
-            if (stateRef.current === 'falling') {
-              if (annoyanceRef.current >= 90) {
-                triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
-              } else {
-                const landPose: CatBehaviorState = config.id === 'tutong' ? 'blep' : 'sit';
-                stateRef.current = landPose;
-                setPose(landPose);
-                stateUntilRef.current = now + 1800;
+            // Tiny horizontal hop momentum during Tutong's greeble jump
+            if (stateRef.current === 'jump') {
+              const hopDir = facingLeftRef.current ? -1 : 1;
+              posRef.current.x = Math.max(20, Math.min(maxX, posRef.current.x + hopDir * 72 * dt));
+              ownXRef.current = posRef.current.x;
+            }
+
+            applyPosToDom();
+
+            if (posRef.current.y === 0) {
+              velYRef.current = 0;
+              emitCatRipple({
+                x: posRef.current.x + config.width * 0.5,
+                y: window.innerHeight - 10,
+                strength: stateRef.current === 'falling' ? 1.15 : 0.8,
+              });
+
+              // Fun sibling bounce if dropped directly onto the other cat!
+              if (
+                stateRef.current === 'falling' &&
+                Math.abs(posRef.current.x - siblingXRef.current) < 52
+              ) {
+                const pushDir = posRef.current.x >= siblingXRef.current ? 1 : -1;
+                posRef.current.x = Math.max(
+                  16,
+                  Math.min(maxX, posRef.current.x + pushDir * 42),
+                );
+                ownXRef.current = posRef.current.x;
+                velYRef.current = 175;
+                stateRef.current = 'jump';
+                setPose('jump');
+                emitCatSiblingBoop({
+                  from: config.id,
+                  fromX: posRef.current.x,
+                  landing: true,
+                });
+                showBubble(
+                  config.id === 'tutong'
+                    ? 'OOPS!! Soft pillow!! Sorry Shadow!!'
+                    : '...Excuse me, little bro.',
+                  2800,
+                );
+              } else if (stateRef.current === 'falling') {
+                if (annoyanceRef.current >= 90) {
+                  triggerCursorAttack(mouseRef.current.x, mouseRef.current.y);
+                } else {
+                  const landPose: CatBehaviorState = config.id === 'tutong' ? 'blep' : 'sit';
+                  stateRef.current = landPose;
+                  setPose(landPose);
+                  stateUntilRef.current = now + 1800;
+                }
+              } else if (stateRef.current === 'jump') {
+                stateRef.current = 'blep';
+                setPose('blep');
+                stateUntilRef.current = now + 1500;
               }
-            } else if (stateRef.current === 'jump') {
-              stateRef.current = 'blep';
-              setPose('blep');
-              stateUntilRef.current = now + 1500;
             }
           }
         }
@@ -1385,6 +1727,38 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           ownXRef.current = posRef.current.x;
           applyPosToDom();
 
+          // Subtle paw ripples on the Clean Mode 3D dot wave while sprinting with zoomies
+          if (zoomiesRef.current && now - lastZoomieRippleRef.current > 260) {
+            lastZoomieRippleRef.current = now;
+            emitCatRipple({
+              x: posRef.current.x + config.width * 0.5,
+              y: window.innerHeight - 12,
+              strength: 0.72,
+            });
+          }
+
+          // Autonomous sibling interaction: Tutong occasionally boops Shadow when crossing paths!
+          if (
+            config.id === 'tutong' &&
+            !zoomiesRef.current &&
+            posRef.current.y === 0 &&
+            Math.abs(posRef.current.x - siblingXRef.current) < 66 &&
+            now > siblingCooldownRef.current
+          ) {
+            siblingCooldownRef.current = now + 22000;
+            setFacingLeft(siblingXRef.current < posRef.current.x);
+            stateRef.current = 'wiggle';
+            setPose('wiggle');
+            stateUntilRef.current = now + 680;
+            emitCatSiblingBoop({ from: 'tutong', fromX: posRef.current.x });
+            showBubble(
+              Math.random() < 0.5
+                ? "*boops Shadow's tail* Hey!! Play with me!!"
+                : 'Shadow!! Watch this jump!!',
+              2600,
+            );
+          }
+
           if (now - lastFrameSwapRef.current > frameMs) {
             lastFrameSwapRef.current = now;
             walkToggleRef.current = !walkToggleRef.current;
@@ -1392,7 +1766,6 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
           }
         }
       } else if (
-        stateRef.current !== 'happy' &&
         stateRef.current !== 'carried' &&
         stateRef.current !== 'falling' &&
         stateRef.current !== 'jump' &&
@@ -1445,7 +1818,8 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
     setTiltDeg(0);
     stateRef.current = 'happy';
     setPose('happy');
-    if (config.id === 'tutong' && !reducedMotion) {
+    stateUntilRef.current = now + 1600;
+    if (config.id === 'tutong' && !reducedMotion && !perchElRef.current) {
       velYRef.current = 155; // Excited little happy hop when petted!
     }
 
@@ -1505,6 +1879,7 @@ const VoidCatCompanion: React.FC<SingleCatProps> = ({
       const dy = ev.clientY - drag.clientY;
       if (!drag.moved && Math.hypot(dx, dy) > 6) {
         drag.moved = true;
+        perchElRef.current = null;
         stateRef.current = 'carried';
         setPose('carried');
         velYRef.current = 0;

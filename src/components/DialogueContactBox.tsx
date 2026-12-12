@@ -14,6 +14,7 @@ import {
 import { PROFILE } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
 import { useTypewriter } from '../hooks/useTypewriter';
+import { emitCatWorldEvent } from '../utils/catEvents';
 
 type DialogueState = 'idle' | 'typing' | 'error' | 'sent';
 type FieldKey = 'name' | 'email' | 'message';
@@ -87,6 +88,7 @@ export const DialogueContactBox: React.FC = () => {
     setDialogueState('typing');
     setActivePrompt(PROFILE.dialogue.prompts[field]);
     audio.playTick();
+    emitCatWorldEvent({ type: 'contact-focus', field });
   };
 
   const hasOtherSelected = selectedTypes.includes('Other');
@@ -248,6 +250,7 @@ export const DialogueContactBox: React.FC = () => {
         `SOCIAL LINK RANK UP! Transmission from ${trimmedName} delivered—I will reply to ${trimmedEmail} soon.`,
       );
       audio.playLevelUp();
+      emitCatWorldEvent({ type: 'contact-sent', name: trimmedName });
     } catch (err) {
       window.clearTimeout(timeoutId);
       const isAbort = err instanceof DOMException && err.name === 'AbortError';

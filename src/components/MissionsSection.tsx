@@ -4,6 +4,7 @@ import { PROJECTS, ProjectMission } from '../data/projects';
 import { usePersonaTheme } from '../context/ThemeContext';
 import { ProjectCard } from './ProjectCard';
 import { MissionBriefingModal } from './MissionBriefingModal';
+import { emitCatWorldEvent } from '../utils/catEvents';
 
 export const MissionsSection: React.FC = () => {
   const { isPersonaMode } = usePersonaTheme();
@@ -48,7 +49,10 @@ export const MissionsSection: React.FC = () => {
               key={mission.id}
               mission={mission}
               index={idx}
-              onSelect={setSelectedMission}
+              onSelect={(m) => {
+                setSelectedMission(m);
+                emitCatWorldEvent({ type: 'project-open', id: m.id, title: m.title });
+              }}
             />
           ))}
         </div>

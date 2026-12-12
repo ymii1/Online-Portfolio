@@ -6,6 +6,7 @@ import { usePersonaTheme } from '../context/ThemeContext';
 import { SocialStatsRadar } from './SocialStatsRadar';
 import { CallingCardModal } from './CallingCardModal';
 import { Mini3DCube } from './Mini3DCube';
+import { emitCatWorldEvent } from '../utils/catEvents';
 
 interface StatusSectionProps {
   onGoToMissions: () => void;
@@ -216,6 +217,7 @@ export const StatusSection: React.FC<StatusSectionProps> = ({
                   onClick={() => {
                     audio.playConfirm();
                     setCallingCardOpen(true);
+                    emitCatWorldEvent({ type: 'resume-open' });
                   }}
                   className="persona-btn inline-flex items-center gap-2 px-4 py-2.5 font-display text-base tracking-wider uppercase cursor-pointer"
                   style={{

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { usePersonaTheme } from '../context/ThemeContext';
+import { CAT_RIPPLE_EVENT, CatRippleDetail } from '../utils/catEvents';
 
 interface DotSeed {
   u: number;
@@ -163,6 +164,21 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
     let scrollPhase = (window.scrollY || 0) * 0.0016;
     let smoothScroll = scrollPhase;
 
+    // Expanding concentric paw-ripples triggered when Tutong or Shadow lands/sprints!
+    const catRipples: Array<{ x: number; y: number; startMs: number; strength: number }> = [];
+    const onCatRipple = (e: Event) => {
+      if (reducedMotion) return;
+      const detail = (e as CustomEvent<CatRippleDetail>).detail;
+      if (!detail) return;
+      catRipples.push({
+        x: detail.x,
+        y: detail.y,
+        startMs: performance.now(),
+        strength: detail.strength ?? 1,
+      });
+      if (catRipples.length > 4) catRipples.shift();
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || reducedMotion) return;
       rawMouseX = e.clientX;
@@ -182,8 +198,15 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
       scrollPhase = (window.scrollY || 0) * 0.0016;
     };
 
-    const drawFrame = (timeSec: number) => {
+    const drawFrame = (timeSec: number, nowMs: number) => {
       ctx.clearRect(0, 0, width, height);
+
+      // Prune expired cat ripples (> 1150ms old)
+      for (let r = catRipples.length - 1; r >= 0; r--) {
+        if (nowMs - catRipples[r].startMs > 1150) {
+          catRipples.splice(r, 1);
+        }
+      }
 
       smoothMx += (targetMx - smoothMx) * 0.045;
       smoothMy += (targetMy - smoothMy) * 0.045;
@@ -264,6 +287,31 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
           }
         }
 
+        // Expanding paw-splash ripples from Tutong & Shadow landings/hops
+        if (catRipples.length > 0 && !reducedMotion) {
+          for (let r = 0; r < catRipples.length; r++) {
+            const rp = catRipples[r];
+            const age = (nowMs - rp.startMs) / 1150;
+            const ringR = 24 + age * 210;
+            const band = 58;
+            const dx = screenX - rp.x;
+            const dy = screenY - rp.y;
+            const distSq = dx * dx + dy * dy;
+            const maxR = ringR + band;
+            if (distSq < maxR * maxR && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const delta = Math.abs(dist - ringR);
+              if (delta < band) {
+                const wave = (1 - delta / band) * (1 - age) * rp.strength;
+                const boost = wave * wave;
+                rippleBoost = Math.min(1.2, rippleBoost + boost * 1.15);
+                screenY -= boost * 22;
+                screenX += (dx / dist) * boost * 10;
+              }
+            }
+          }
+        }
+
         const horizFade = Math.min(1, dot.u * 7, (1 - dot.u) * 7);
         const crestBoost = 0.58 + Math.max(0, crest) * 0.42;
         const ribbonScale = isSecondary ? 0.72 : 1;
@@ -295,7 +343,7 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
     };
 
     if (reducedMotion) {
-      drawFrame(1.8);
+      drawFrame(1.8, performance.now());
       window.addEventListener('resize', resize, { passive: true });
       return () => {
         window.removeEventListener('resize', resize);
@@ -309,17 +357,18 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
     const loop = (now: number) => {
       if (!document.hidden && now - lastDraw >= 32) {
         lastDraw = now;
-        drawFrame((now - start) / 1000);
+        drawFrame((now - start) / 1000, now);
       }
       rafId = window.requestAnimationFrame(loop);
     };
 
-    drawFrame(0);
+    drawFrame(0, start);
     rafId = window.requestAnimationFrame(loop);
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener(CAT_RIPPLE_EVENT, onCatRipple);
 
     return () => {
       window.cancelAnimationFrame(rafId);
@@ -327,6 +376,7 @@ export const CleanDotWaveBackdrop: React.FC = React.memo(() => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener(CAT_RIPPLE_EVENT, onCatRipple);
     };
   }, [isPersonaMode, reducedMotion, theme]);
 
