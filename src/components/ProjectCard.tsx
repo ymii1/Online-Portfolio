@@ -86,6 +86,7 @@ const MissionFallbackVisual: React.FC<{ mission: ProjectMission }> = ({ mission 
 export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSelect }) => {
   const { theme, isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [flipped, setFlipped] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
   const glareRef = useRef<HTMLDivElement | null>(null);
 
@@ -183,11 +184,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
             >
               {mission.image ? (
                 <img
+                  ref={(el) => {
+                    if (el?.complete && !imgLoaded) setImgLoaded(true);
+                  }}
                   src={mission.image}
                   alt={`${mission.title} screenshot`}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
-                  className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                  onLoad={() => setImgLoaded(true)}
+                  onError={() => setImgLoaded(true)}
+                  className={`h-full w-full object-cover object-top transition-all duration-300 group-hover:scale-[1.03] ${
+                    imgLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
                 />
               ) : (
                 <MissionFallbackVisual mission={mission} />
@@ -346,10 +354,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ mission, index, onSele
             >
               {mission.image ? (
                 <img
+                  ref={(el) => {
+                    if (el?.complete && !imgLoaded) setImgLoaded(true);
+                  }}
                   src={mission.image}
                   alt={`${mission.title} screenshot`}
-                  loading="lazy"
-                  className="h-full w-full object-cover object-top"
+                  loading="eager"
+                  decoding="async"
+                  onLoad={() => setImgLoaded(true)}
+                  onError={() => setImgLoaded(true)}
+                  className={`h-full w-full object-cover object-top transition-opacity duration-200 ${
+                    imgLoaded ? 'opacity-100' : 'opacity-0'
+                  }`}
                 />
               ) : (
                 <MissionFallbackVisual mission={mission} />
