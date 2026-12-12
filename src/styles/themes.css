@@ -36,12 +36,14 @@
   --badge-rotate: 0deg;
   --glass-blur: 0px;
 
-  /* Pixel cat 5-color shaded palette (Clean Light: warm charcoal tuxedo cat) */
-  --cat-outline: #18181b;
-  --cat-fur: #3f3f46;
+  /* Pixel cat 7-color shaded palette (Clean Light: crisp shaded tuxedo tabby) */
+  --cat-outline: #141417;
+  --cat-fur: #4b5563;
+  --cat-fur-dark: #27272a;
   --cat-white: #ffffff;
   --cat-pink: #f472b6;
   --cat-gold: #f59e0b;
+  --cat-angry: #ef4444;
 }
 
 /* ─── CLEAN DARK: LOW-GLARE STUDIO CHARCOAL ─── */
@@ -76,12 +78,14 @@
   --badge-rotate: 0deg;
   --glass-blur: 0px;
 
-  /* Pixel cat 5-color shaded palette (Clean Dark: cozy warm calico/cream cat) */
+  /* Pixel cat 7-color shaded palette (Clean Dark: cozy warm cream & ginger-shaded cat) */
   --cat-outline: #09090b;
-  --cat-fur: #d6d3d1;
-  --cat-white: #fafaf9;
+  --cat-fur: #e7e5e4;
+  --cat-fur-dark: #a8a29e;
+  --cat-white: #ffffff;
   --cat-pink: #fb7185;
   --cat-gold: #fbbf24;
+  --cat-angry: #f87171;
 }
 
 /* Persona Mode restores Anton kinetic display font */
