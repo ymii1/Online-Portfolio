@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
   Check,
   ChevronRight,
+  Clock,
   Copy,
   ExternalLink,
   MessageSquare,
   Radio,
   RotateCcw,
   Send,
+  Shield,
 } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { usePersonaTheme } from '../context/ThemeContext';
@@ -43,6 +45,47 @@ const PROJECT_TYPES = [
   'Other',
 ] as const;
 
+const RATE_LIMIT_STORAGE_KEY = 'portfolio-contact-sends';
+const LAST_HASH_STORAGE_KEY = 'portfolio-contact-last-hash';
+const MAX_DAILY_SENDS = 3;
+const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const COOLDOWN_MS = 60 * 1000;
+const MIN_HUMAN_FILL_MS = 2500;
+const MIN_MESSAGE_LENGTH = 10;
+const MAX_MESSAGE_LENGTH = 1500;
+
+function readRecentSendTimestamps(): number[] {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cutoff = Date.now() - DAILY_WINDOW_MS;
+    return parsed.filter((ts): ts is number => typeof ts === 'number' && ts > cutoff);
+  } catch {
+    return [];
+  }
+}
+
+function recordSendTimestamp(now: number, fingerprint: string): number[] {
+  const next = [...readRecentSendTimestamps(), now].slice(-MAX_DAILY_SENDS);
+  try {
+    localStorage.setItem(RATE_LIMIT_STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(LAST_HASH_STORAGE_KEY, fingerprint);
+  } catch {
+    // ignore storage errors in private browsing
+  }
+  return next;
+}
+
+function readLastFingerprint(): string {
+  try {
+    return localStorage.getItem(LAST_HASH_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
 export const DialogueContactBox: React.FC = () => {
   const { isPersonaMode, reducedMotion, audio } = usePersonaTheme();
   const [selectedTypes, setSelectedTypes] = useState<string[]>([PROJECT_TYPES[0]]);
@@ -50,6 +93,7 @@ export const DialogueContactBox: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [dialogueState, setDialogueState] = useState<DialogueState>('idle');
   const [activePrompt, setActivePrompt] = useState<string>(PROFILE.dialogue.prompts.idle);
@@ -57,6 +101,34 @@ export const DialogueContactBox: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedFallback, setCopiedFallback] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [recentSends, setRecentSends] = useState<number[]>(() => readRecentSendTimestamps());
+  const [cooldownSec, setCooldownSec] = useState<number>(() => {
+    const sends = readRecentSendTimestamps();
+    const last = sends[sends.length - 1];
+    if (!last) return 0;
+    return Math.max(0, Math.ceil((last + COOLDOWN_MS - Date.now()) / 1000));
+  });
+  const mountedAtRef = useRef<number>(Date.now());
+
+  const remainingDailySends = Math.max(0, MAX_DAILY_SENDS - recentSends.length);
+  const dailyLimitReached = remainingDailySends === 0;
+
+  // Live 1-second countdown during post-send cooldown
+  useEffect(() => {
+    if (cooldownSec <= 0) return;
+    const timer = window.setInterval(() => {
+      const sends = readRecentSendTimestamps();
+      setRecentSends(sends);
+      const last = sends[sends.length - 1];
+      if (!last) {
+        setCooldownSec(0);
+        return;
+      }
+      const next = Math.max(0, Math.ceil((last + COOLDOWN_MS - Date.now()) / 1000));
+      setCooldownSec(next);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownSec]);
 
   const { displayed, isTyping, skip } = useTypewriter({
     text: activePrompt,
@@ -152,6 +224,46 @@ export const DialogueContactBox: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // 1. Silent honeypot catch (bots fill hidden fields; don't burn API quota)
+    if (honeypot.trim().length > 0) {
+      setDialogueState('sent');
+      setSubmitNotice(`Your project brief was received. Thank you!`);
+      return;
+    }
+
+    // 2. Refresh rate-limit state from localStorage
+    const liveSends = readRecentSendTimestamps();
+    setRecentSends(liveSends);
+    const lastSend = liveSends[liveSends.length - 1];
+    const liveCooldown = lastSend ? Math.max(0, Math.ceil((lastSend + COOLDOWN_MS - Date.now()) / 1000)) : 0;
+    setCooldownSec(liveCooldown);
+
+    if (liveSends.length >= MAX_DAILY_SENDS) {
+      audio.playError();
+      setSubmitError(
+        `Daily message limit reached (${MAX_DAILY_SENDS}/${MAX_DAILY_SENDS} in 24h) to prevent spam. If you have an urgent follow-up, email directly via Gmail below.`,
+      );
+      setDialogueState('error');
+      setActivePrompt('RATE LIMIT ACTIVE — Daily transmission cap reached. Use direct Gmail below if urgent.');
+      return;
+    }
+
+    if (liveCooldown > 0) {
+      audio.playError();
+      setSubmitError(`Please wait ${liveCooldown}s before sending another message.`);
+      setDialogueState('error');
+      setActivePrompt(`COOLDOWN ACTIVE — Wait ${liveCooldown}s before transmitting again.`);
+      return;
+    }
+
+    // 3. Fast bot-submission guard (< 2.5s since page load)
+    if (Date.now() - mountedAtRef.current < MIN_HUMAN_FILL_MS) {
+      audio.playError();
+      setSubmitError('Please take a moment to review your message before sending.');
+      return;
+    }
+
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedMessage = message.trim();
@@ -161,7 +273,13 @@ export const DialogueContactBox: React.FC = () => {
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       nextErrors.email = 'MISSING INTEL: Enter a valid email address.';
     }
-    if (!trimmedMessage) nextErrors.message = 'MISSING INTEL: Write a brief message.';
+    if (!trimmedMessage) {
+      nextErrors.message = 'MISSING INTEL: Write a brief message.';
+    } else if (trimmedMessage.length < MIN_MESSAGE_LENGTH) {
+      nextErrors.message = `MISSING INTEL: Write at least ${MIN_MESSAGE_LENGTH} characters so I have context.`;
+    } else if (trimmedMessage.length > MAX_MESSAGE_LENGTH) {
+      nextErrors.message = `TOO LONG: Keep message under ${MAX_MESSAGE_LENGTH} characters.`;
+    }
 
     if (Object.keys(nextErrors).length > 0) {
       audio.playError();
@@ -169,6 +287,16 @@ export const DialogueContactBox: React.FC = () => {
       setSubmitError(null);
       setDialogueState('error');
       setActivePrompt(PROFILE.dialogue.prompts.error);
+      return;
+    }
+
+    // 4. Duplicate submission guard (prevents double-send spam of the exact same message)
+    const fingerprint = `${trimmedEmail.toLowerCase()}::${trimmedMessage.toLowerCase()}`;
+    if (liveSends.length > 0 && readLastFingerprint() === fingerprint) {
+      audio.playError();
+      setSubmitError('You already sent this exact message. Edit your brief if you want to send an update.');
+      setDialogueState('error');
+      setActivePrompt('DUPLICATE INTEL — That exact brief was already transmitted.');
       return;
     }
 
@@ -189,6 +317,7 @@ export const DialogueContactBox: React.FC = () => {
       const payload = useWeb3Forms
         ? {
             access_key: PROFILE.web3formsAccessKey,
+            botcheck: honeypot,
             from_name: 'Online Portfolio Inquiry',
             name: trimmedName,
             email: trimmedEmail,
@@ -241,6 +370,10 @@ export const DialogueContactBox: React.FC = () => {
         audio.playError();
         return;
       }
+
+      const updatedSends = recordSendTimestamp(Date.now(), fingerprint);
+      setRecentSends(updatedSends);
+      setCooldownSec(Math.ceil(COOLDOWN_MS / 1000));
 
       setSubmitNotice(
         `Your project brief (${projectSummary}) was sent to ${PROFILE.email}. I'll reply to ${trimmedEmail} soon!`,
@@ -390,22 +523,45 @@ export const DialogueContactBox: React.FC = () => {
             <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
               {submitNotice || `Your message has been delivered. You can also connect directly via ${PROFILE.email}.`}
             </p>
-            <button
-              type="button"
-              onClick={handleReset}
-              onMouseEnter={() => audio.playTick()}
-              className="persona-btn persona-active-frame mt-5 inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase cursor-pointer"
-              style={{
-                background: 'var(--accent-primary)',
-                color: 'var(--text-on-accent)',
-              }}
-            >
-              <RotateCcw className="h-4 w-4" />
-              Send Another Message
-            </button>
+            {dailyLimitReached ? (
+              <p
+                className="font-mono-hud mt-4 text-xs font-semibold"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Daily limit reached ({MAX_DAILY_SENDS}/{MAX_DAILY_SENDS} in 24h) to keep the inbox spam-free.
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={cooldownSec > 0}
+                onClick={handleReset}
+                onMouseEnter={() => audio.playTick()}
+                className="persona-btn persona-active-frame mt-5 inline-flex items-center gap-2 px-5 py-2.5 font-display text-lg tracking-wider uppercase cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                style={{
+                  background: 'var(--accent-primary)',
+                  color: 'var(--text-on-accent)',
+                }}
+              >
+                {cooldownSec > 0 ? <Clock className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
+                {cooldownSec > 0 ? `Wait ${cooldownSec}s to Send Another` : 'Send Another Message'}
+              </button>
+            )}
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* Invisible Honeypot Field (traps automated spam bots without annoying humans) */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="dialogue-company-website">Leave this blank</label>
+              <input
+                id="dialogue-company-website"
+                name="botcheck"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
             {/* Multi-Select Project-Type Chips + Optional "Other" Specification */}
             <div>
               <div className="mb-1.5 flex items-baseline justify-between gap-2">
@@ -482,6 +638,7 @@ export const DialogueContactBox: React.FC = () => {
                   id="dialogue-name"
                   type="text"
                   autoComplete="name"
+                  maxLength={80}
                   required
                   value={name}
                   onFocus={() => handleFieldFocus('name')}
@@ -527,6 +684,7 @@ export const DialogueContactBox: React.FC = () => {
                   id="dialogue-email"
                   type="email"
                   autoComplete="email"
+                  maxLength={120}
                   required
                   value={email}
                   onFocus={() => handleFieldFocus('email')}
@@ -562,16 +720,25 @@ export const DialogueContactBox: React.FC = () => {
             </div>
 
             <div>
-              <label
-                htmlFor="dialogue-message"
-                className="font-mono-hud mb-1.5 block text-xs font-bold uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Mission Message
-              </label>
+              <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                <label
+                  htmlFor="dialogue-message"
+                  className="font-mono-hud block text-xs font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  Mission Message
+                </label>
+                <span
+                  className="font-mono-hud text-[10px]"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {message.length}/{MAX_MESSAGE_LENGTH}
+                </span>
+              </div>
               <textarea
                 id="dialogue-message"
                 rows={4}
+                maxLength={MAX_MESSAGE_LENGTH}
                 required
                 value={message}
                 onFocus={() => handleFieldFocus('message')}
@@ -655,23 +822,34 @@ export const DialogueContactBox: React.FC = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <span
-                className="font-mono-hud text-[11px] uppercase tracking-wider"
+                className="font-mono-hud inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider"
                 style={{ color: 'var(--text-muted)' }}
               >
-                CLIENT-VALIDATED TRANSMISSION
+                <Shield className="h-3.5 w-3.5 shrink-0" />
+                {dailyLimitReached
+                  ? `DAILY LIMIT REACHED (${MAX_DAILY_SENDS}/${MAX_DAILY_SENDS})`
+                  : recentSends.length > 0
+                    ? `${remainingDailySends}/${MAX_DAILY_SENDS} SENDS LEFT TODAY`
+                    : `SPAM-PROTECTED · MAX ${MAX_DAILY_SENDS}/DAY`}
               </span>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || cooldownSec > 0 || dailyLimitReached}
                 onMouseEnter={() => audio.playTick()}
-                className="persona-btn persona-active-frame inline-flex items-center gap-2 px-6 py-2.5 font-display text-lg tracking-wider uppercase cursor-pointer disabled:opacity-60"
+                className="persona-btn persona-active-frame inline-flex items-center gap-2 px-6 py-2.5 font-display text-lg tracking-wider uppercase cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                 style={{
                   background: 'var(--accent-primary)',
                   color: 'var(--text-on-accent)',
                 }}
               >
-                <Send className="h-4 w-4" />
-                {submitting ? 'TRANSMITTING...' : 'SEND MESSAGE'}
+                {cooldownSec > 0 ? <Clock className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+                {submitting
+                  ? 'TRANSMITTING...'
+                  : dailyLimitReached
+                    ? 'DAILY LIMIT REACHED'
+                    : cooldownSec > 0
+                      ? `WAIT ${cooldownSec}S`
+                      : 'SEND MESSAGE'}
               </button>
             </div>
           </form>
