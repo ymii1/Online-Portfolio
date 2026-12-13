@@ -15,11 +15,14 @@
   <link rel="preload" as="image" href="./QuickCartSS.webp" type="image/webp" />
   <link rel="preload" as="image" href="./FitFuelSS.webp" type="image/webp" />
 
-  <title>Alcaeus Lucero — Freelance Full-Stack &amp; Web Systems Developer</title>
+  <title>Alcaeus Lucero Portfolio — Freelance Full-Stack &amp; Web Systems Developer</title>
   <meta name="description"
-    content="Freelance Full-Stack &amp; Web Systems Developer building fast, database-backed web apps, custom ordering platforms, storefronts, and admin dashboards. PMI Project Management Ready® certified." />
+    content="Online portfolio of Alcaeus Lucero (ymii1), Freelance Full-Stack &amp; Web Systems Developer building custom web apps, storefronts, and backend APIs in PHP, Java, React &amp; MySQL. PMI Project Management Ready® certified." />
+  <meta name="author" content="Alcaeus Lucero" />
+  <meta name="robots" content="index, follow" />
 
-  <meta property="og:title" content="Alcaeus Lucero — Freelance Full-Stack &amp; Web Systems Developer" />
+  <meta property="og:site_name" content="Alcaeus Lucero Portfolio" />
+  <meta property="og:title" content="Alcaeus Lucero Portfolio — Freelance Full-Stack &amp; Web Systems Developer" />
   <meta property="og:description"
     content="Custom web apps, storefronts, and backend APIs in PHP, Java, React &amp; MySQL. Explore live demos (PrintPro, QuickCart, FitFuel) and the interactive Persona UI Lab." />
   <meta property="og:type" content="website" />
@@ -28,21 +31,54 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Alcaeus Lucero — Freelance Full-Stack &amp; Web Systems Developer" />
+  <meta name="twitter:title" content="Alcaeus Lucero Portfolio — Freelance Full-Stack &amp; Web Systems Developer" />
   <meta name="twitter:description"
-    content="Custom web apps, storefronts, and backend APIs. Explore live demos of PrintPro, QuickCart, and FitFuel." />
+    content="Online portfolio of Alcaeus Lucero — custom web apps, storefronts, and backend APIs. Explore live demos of PrintPro, QuickCart, and FitFuel." />
   <meta name="twitter:image" content="https://ymii1.github.io/Online-Portfolio/preview_image.png" />
 
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Alcaeus Lucero",
-      "url": "https://ymii1.github.io/Online-Portfolio/",
-      "jobTitle": "Freelance Full-Stack & Web Systems Developer",
-      "sameAs": [
-        "https://github.com/ymii1",
-        "https://www.linkedin.com/in/alcaeus-lucero"
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Alcaeus Lucero Portfolio",
+          "alternateName": ["Alcaeus Portfolio", "Alcaeus Lucero Online Portfolio"],
+          "url": "https://ymii1.github.io/Online-Portfolio/"
+        },
+        {
+          "@type": "Person",
+          "name": "Alcaeus Lucero",
+          "alternateName": "ymii1",
+          "url": "https://ymii1.github.io/Online-Portfolio/",
+          "jobTitle": "Freelance Full-Stack & Web Systems Developer",
+          "address": {
+            "@type": "PostalAddress",
+            "addressRegion": "Cavite",
+            "addressCountry": "PH"
+          },
+          "knowsAbout": [
+            "PHP",
+            "Java",
+            "JavaScript",
+            "React",
+            "MySQL",
+            "Tailwind CSS",
+            "Full-Stack Web Development",
+            "Backend APIs"
+          ],
+          "hasCredential": {
+            "@type": "EducationalOccupationalCredential",
+            "name": "PMI Project Management Ready®",
+            "credentialCategory": "certification",
+            "url": "https://www.credly.com/badges/c5ca2c9f-88dd-4be0-8d10-0d0c399d13ea/linked_in_profile"
+          },
+          "sameAs": [
+            "https://github.com/ymii1",
+            "https://www.linkedin.com/in/alcaeus-lucero",
+            "https://www.credly.com/badges/c5ca2c9f-88dd-4be0-8d10-0d0c399d13ea/linked_in_profile"
+          ]
+        }
       ]
     }
   </script>
@@ -68,7 +104,70 @@
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <main style="max-width:72rem;margin:0 auto;padding:3rem 1.5rem;font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.6;">
+      <header>
+        <h1>Alcaeus Lucero — Freelance Full-Stack &amp; Web Systems Developer Portfolio</h1>
+        <p>
+          I build fast, database-backed web apps, custom ordering platforms, storefronts, and admin dashboards
+          for small businesses and founders using PHP, Java, JavaScript, React, and MySQL. Based in Cavite,
+          Philippines — available for remote freelance projects worldwide. PMI Project Management Ready® certified.
+        </p>
+      </header>
+
+      <section aria-label="Selected Projects">
+        <h2>Selected Projects</h2>
+        <ul>
+          <li>
+            <strong>PrintPro — B2B Commercial Print Order Management System</strong>: Full-stack B2B commercial print
+            ordering and production platform with a dynamic tiered quote calculator, proof approval workflow, printable
+            job tickets, and role-based admin analytics (PHP PDO, MySQL, JavaScript, Bootstrap 5, Chart.js).
+            <a href="http://printproshop.onlinewebshop.net">Live Demo</a> ·
+            <a href="https://github.com/ymii1/PrintPro">GitHub</a>
+          </li>
+          <li>
+            <strong>QuickCart — Online Grocery Storefront &amp; Delivery App</strong>: Responsive grocery e-commerce web
+            application with live cart mutations, category filtering, and REST API backend integration (React, Vite,
+            Tailwind CSS, JavaScript).
+            <a href="https://quickcartapp.vercel.app/">Live Demo</a>
+          </li>
+          <li>
+            <strong>FitFuel</strong>: Nutrition and workout companion for calorie/macro logging and daily training routines
+            (JavaScript, PHP, HTML/CSS, MySQL).
+            <a href="https://ymii1.github.io/FitFuel/">Live Demo</a> ·
+            <a href="https://github.com/ymii1/FitFuel">GitHub</a>
+          </li>
+          <li>
+            <strong>ISKOnek SIS</strong>: Role-based Student Information System unifying enrollment, schedules, and
+            academic records (Java, PHP, MySQL, JavaScript).
+            <a href="https://github.com/riyakko/Iskonek">GitHub</a>
+          </li>
+          <li>
+            <strong>GrowBit</strong>: Gamified habit and personal-growth tracker built around daily streaks and progress
+            metrics (JavaScript, PHP, HTML/CSS, MySQL).
+            <a href="https://github.com/shawnlauren/GrowBit">GitHub</a>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-label="Skills and Certification">
+        <h2>Core Skills &amp; Certification</h2>
+        <p>Java, JavaScript, PHP, HTML/CSS, MySQL, React, Tailwind CSS, Git.</p>
+        <p>
+          Certified: <a href="https://www.credly.com/badges/c5ca2c9f-88dd-4be0-8d10-0d0c399d13ea/linked_in_profile">PMI Project Management Ready®</a>
+        </p>
+      </section>
+
+      <footer>
+        <p>
+          Connect with Alcaeus Lucero:
+          <a href="https://github.com/ymii1">GitHub</a> ·
+          <a href="https://www.linkedin.com/in/alcaeus-lucero">LinkedIn</a> ·
+          <a href="./Alcaeus_Lucero_ATS_Resume.pdf">Download Resume (PDF)</a>
+        </p>
+      </footer>
+    </main>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
